@@ -1,4 +1,4 @@
-"""Integration fixtures: a real Postgres database and S3 bucket, both dedicated to tests.
+"""Shared integration fixtures: a real Postgres database, S3 bucket and Redis, all test-only.
 
 Locally these need `make up`; without it the tests skip. CI sets REQUIRE_INTEGRATION=1 so a
 missing service fails the run instead of silently skipping.
@@ -32,7 +32,7 @@ TEST_URL = f"{TEST_URL}/{TEST_DB}"
 S3_ENDPOINT = os.environ.get("TEST_S3_ENDPOINT", "http://localhost:9000")
 TEST_BUCKET = "hisaab-test"
 TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/15")
-ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
+ALEMBIC_INI = Path(__file__).resolve().parent / "apps" / "api" / "alembic.ini"
 
 
 def _unavailable(reason: str) -> None:

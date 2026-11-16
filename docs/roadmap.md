@@ -67,11 +67,11 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 - [x] RQ setup; `POST /documents` enqueues a job with id derived from `(document_id, tier)`
 - [x] `apps/worker` entrypoint and compose service (Tesseract in the image; PDFs render with pypdfium2, so no poppler)
-- [ ] Render PDF pages to PNG server-side and store them in object storage
+- [x] Render PDF pages to PNG server-side and store them in object storage
 - [x] `OCREngine` interface + Tesseract implementation returning text and word-level bounding boxes
-- [ ] Persist OCR output; status → `ocr_done`
-- [ ] Idempotency: job checks for finished work before starting; safe to re-run after a mid-job kill
-- [ ] Test: run the same job twice, assert no duplicate rows
+- [x] Persist OCR output; status → `ocr_done`
+- [x] Idempotency: job checks for finished work before starting; safe to re-run after a mid-job kill
+- [x] Test: run the same job twice, assert no duplicate rows
 
 **Done when:** an uploaded document reaches `ocr_done`, and a retried job writes no duplicate.
 

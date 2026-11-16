@@ -225,7 +225,7 @@ Mark each box when done. "Done when" is the acceptance test.
 - [x] **W1D2** Synthetic invoice generator v1: 3 layouts, valid GSTINs, seeded, ground-truth JSON. Done when: 20 labeled PDFs regenerate identically from a seed.
 - [x] **W1D3** Validators package, test-first (section 6). Done when: 30 or more unit tests pass, including known-valid and known-invalid GSTINs.
 - [x] **W1D4** Alembic migrations for `documents`, `extraction_attempts`, `field_values`, `final_fields`. Upload endpoint writing to object storage. Done when: a curl upload creates a stored file and a document row.
-- [ ] **W1D5** RQ queue and worker skeleton with idempotent jobs, Tesseract OCR step, page image rendering. Done when: an uploaded document reaches `ocr_done`, and a retried job writes no duplicate.
+- [x] **W1D5** RQ queue and worker skeleton with idempotent jobs, Tesseract OCR step, page image rendering. Done when: an uploaded document reaches `ocr_done`, and a retried job writes no duplicate.
 - [ ] **W1D6** `LLMClient` with spend cap and price table, then cheap-tier extraction with a strict Pydantic schema. Cost and latency recorded on every attempt. Done when: all 20 documents process end to end with a cost on every attempt.
 - [ ] **W1D7** First eval run for `cheap-only`, written to `eval_runs`. Numbers committed to `docs/results.md`. Done when: a per-field baseline table exists in the repo.
 
