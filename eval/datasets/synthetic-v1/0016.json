@@ -1,0 +1,64 @@
+{
+  "invoice_number": "INV/25-26/8201",
+  "invoice_date": "2025-04-27",
+  "seller_name": "Narayanan Distributors",
+  "seller_gstin": "24AKCTP3433L3ZV",
+  "buyer_name": "Om Agencies",
+  "buyer_gstin": "24MWIFA8394N5Z5",
+  "taxable_total": "1489236.76",
+  "cgst": "89354.21",
+  "sgst": "89354.21",
+  "igst": "0.00",
+  "grand_total": "1667945.00",
+  "line_items": [
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "1",
+      "rate": "164.31",
+      "taxable_value": "164.31"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "12",
+      "rate": "10746.33",
+      "taxable_value": "128955.96"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "2",
+      "rate": "634.47",
+      "taxable_value": "1268.94"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "3",
+      "rate": "1818.73",
+      "taxable_value": "5456.19"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "6",
+      "rate": "11649.28",
+      "taxable_value": "69895.68"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "4",
+      "rate": "5696.79",
+      "taxable_value": "22787.16"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "19",
+      "rate": "66353.08",
+      "taxable_value": "1260708.52"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "invoice_number": "INV/25-26/6819",
+  "invoice_date": "2025-08-11",
+  "seller_name": "Sibal Enterprises",
+  "seller_gstin": "27JULTR5861H6ZF",
+  "buyer_name": "Lad Solutions LLP",
+  "buyer_gstin": "27JVCFL0387W3ZY",
+  "taxable_total": "383513.16",
+  "cgst": "23010.79",
+  "sgst": "23010.79",
+  "igst": "0.00",
+  "grand_total": "429535.00",
+  "line_items": [
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "31571.23",
+      "taxable_value": "189427.38"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "3",
+      "rate": "251.67",
+      "taxable_value": "755.01"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "25",
+      "rate": "445.73",
+      "taxable_value": "11143.25"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "11",
+      "rate": "14343.65",
+      "taxable_value": "157780.15"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "2",
+      "rate": "3076.28",
+      "taxable_value": "6152.56"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "5",
+      "rate": "230.77",
+      "taxable_value": "1153.85"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "3",
+      "rate": "557.48",
+      "taxable_value": "1672.44"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "6",
+      "rate": "2571.42",
+      "taxable_value": "15428.52"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "invoice_number": "H/9323/25-26",
+  "invoice_date": "2026-03-03",
+  "seller_name": "Garg Solutions LLP",
+  "seller_gstin": "27ULIFP3024P4ZM",
+  "buyer_name": "Grover Distributors",
+  "buyer_gstin": "29IYVPB5673H8ZE",
+  "taxable_total": "1758002.25",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "210960.27",
+  "grand_total": "1968963.00",
+  "line_items": [
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "7",
+      "rate": "18602.33",
+      "taxable_value": "130216.31"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "17",
+      "rate": "8513.68",
+      "taxable_value": "144732.56"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "18",
+      "rate": "14379.36",
+      "taxable_value": "258828.48"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "13",
+      "rate": "3051.32",
+      "taxable_value": "39667.16"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "25",
+      "rate": "46842.27",
+      "taxable_value": "1171056.75"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "1",
+      "rate": "419.48",
+      "taxable_value": "419.48"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "3",
+      "rate": "213.57",
+      "taxable_value": "640.71"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "8",
+      "rate": "1555.10",
+      "taxable_value": "12440.80"
+    }
+  ]
+}

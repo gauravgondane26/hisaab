@@ -1,0 +1,85 @@
+{
+  "invoice_number": "INV/25-26/6909",
+  "invoice_date": "2026-03-14",
+  "seller_name": "Kumer Pvt Ltd",
+  "seller_gstin": "27NIAHO0675F9Z9",
+  "buyer_name": "Saini Solutions LLP",
+  "buyer_gstin": "19PALFG4326S3Z5",
+  "taxable_total": "3444773.73",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "413372.85",
+  "grand_total": "3858147.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "2",
+      "rate": "349.20",
+      "taxable_value": "698.40"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "18",
+      "rate": "11381.39",
+      "taxable_value": "204865.02"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "13",
+      "rate": "55245.40",
+      "taxable_value": "718190.20"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "14",
+      "rate": "8430.63",
+      "taxable_value": "118028.82"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "20",
+      "rate": "47560.36",
+      "taxable_value": "951207.20"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "22",
+      "rate": "3900.13",
+      "taxable_value": "85802.86"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "22",
+      "rate": "7416.24",
+      "taxable_value": "163157.28"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "21",
+      "rate": "56848.19",
+      "taxable_value": "1193811.99"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "15",
+      "rate": "489.08",
+      "taxable_value": "7336.20"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "8",
+      "rate": "209.47",
+      "taxable_value": "1675.76"
+    }
+  ]
+}

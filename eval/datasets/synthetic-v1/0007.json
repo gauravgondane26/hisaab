@@ -1,0 +1,43 @@
+{
+  "invoice_number": "E/9283/25-26",
+  "invoice_date": "2025-07-02",
+  "seller_name": "Kade Industries",
+  "seller_gstin": "33GCLPB5792Z2ZB",
+  "buyer_name": "Srivastava Enterprises",
+  "buyer_gstin": "19ZGTCB7306A3ZL",
+  "taxable_total": "530737.87",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "95532.82",
+  "grand_total": "626271.00",
+  "line_items": [
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "13",
+      "rate": "256.25",
+      "taxable_value": "3331.25"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "22",
+      "rate": "10115.10",
+      "taxable_value": "222532.20"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "44113.44",
+      "taxable_value": "264680.64"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "22",
+      "rate": "1826.99",
+      "taxable_value": "40193.78"
+    }
+  ]
+}

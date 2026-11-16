@@ -1,0 +1,86 @@
+{
+  "seed": 42,
+  "count": 20,
+  "documents": [
+    {
+      "id": "0001",
+      "layout": "classic"
+    },
+    {
+      "id": "0002",
+      "layout": "modern"
+    },
+    {
+      "id": "0003",
+      "layout": "compact"
+    },
+    {
+      "id": "0004",
+      "layout": "classic"
+    },
+    {
+      "id": "0005",
+      "layout": "modern"
+    },
+    {
+      "id": "0006",
+      "layout": "compact"
+    },
+    {
+      "id": "0007",
+      "layout": "classic"
+    },
+    {
+      "id": "0008",
+      "layout": "modern"
+    },
+    {
+      "id": "0009",
+      "layout": "compact"
+    },
+    {
+      "id": "0010",
+      "layout": "classic"
+    },
+    {
+      "id": "0011",
+      "layout": "modern"
+    },
+    {
+      "id": "0012",
+      "layout": "compact"
+    },
+    {
+      "id": "0013",
+      "layout": "classic"
+    },
+    {
+      "id": "0014",
+      "layout": "modern"
+    },
+    {
+      "id": "0015",
+      "layout": "compact"
+    },
+    {
+      "id": "0016",
+      "layout": "classic"
+    },
+    {
+      "id": "0017",
+      "layout": "modern"
+    },
+    {
+      "id": "0018",
+      "layout": "compact"
+    },
+    {
+      "id": "0019",
+      "layout": "classic"
+    },
+    {
+      "id": "0020",
+      "layout": "modern"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "invoice_number": "G/9901/25-26",
+  "invoice_date": "2025-06-17",
+  "seller_name": "Brar Agencies",
+  "seller_gstin": "36SKUFD0299R3Z9",
+  "buyer_name": "Dube Solutions LLP",
+  "buyer_gstin": "36YUHAN4136Z4ZN",
+  "taxable_total": "501196.20",
+  "cgst": "12529.91",
+  "sgst": "12529.91",
+  "igst": "0.00",
+  "grand_total": "526256.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "21",
+      "rate": "289.78",
+      "taxable_value": "6085.38"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "25",
+      "rate": "9698.34",
+      "taxable_value": "242458.50"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "8",
+      "rate": "11982.89",
+      "taxable_value": "95863.12"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "17",
+      "rate": "2734.72",
+      "taxable_value": "46490.24"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "18383.16",
+      "taxable_value": "110298.96"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "invoice_number": "INV/25-26/1556",
+  "invoice_date": "2025-10-19",
+  "seller_name": "Grover Enterprises",
+  "seller_gstin": "09YQYTC3027C7ZV",
+  "buyer_name": "Virk Pvt Ltd",
+  "buyer_gstin": "07ZMWAD9605T2Z4",
+  "taxable_total": "1835235.37",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "513865.90",
+  "grand_total": "2349101.00",
+  "line_items": [
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "6",
+      "rate": "27126.18",
+      "taxable_value": "162757.08"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "15",
+      "rate": "47226.34",
+      "taxable_value": "708395.10"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "11",
+      "rate": "302.90",
+      "taxable_value": "3331.90"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "6",
+      "rate": "223.84",
+      "taxable_value": "1343.04"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "16",
+      "rate": "264.01",
+      "taxable_value": "4224.16"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "11",
+      "rate": "86408.54",
+      "taxable_value": "950493.94"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "1",
+      "rate": "4690.15",
+      "taxable_value": "4690.15"
+    }
+  ]
+}
