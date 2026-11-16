@@ -1,14 +1,15 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
-from hisaab_api.models import Document
+from hisaab_api.models import Document, FinalField
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
-from hisaab_schemas.api import DocumentCreated
+from hisaab_schemas.api import DocumentCreated, DocumentDetail, DocumentSummary, FinalFieldOut
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -58,3 +59,32 @@ def upload_document(
     session.add(doc)
     session.commit()
     return DocumentCreated(id=doc.id, status=doc.status)
+
+
+def _summary(doc: Document) -> DocumentSummary:
+    return DocumentSummary.model_validate(doc, from_attributes=True)
+
+
+@router.get("", response_model=list[DocumentSummary])
+def list_documents(
+    session: Annotated[Session, Depends(get_session)],
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[DocumentSummary]:
+    docs = session.scalars(select(Document).order_by(Document.created_at.desc()).limit(limit))
+    return [_summary(d) for d in docs]
+
+
+@router.get("/{document_id}", response_model=DocumentDetail)
+def get_document(
+    document_id: uuid.UUID, session: Annotated[Session, Depends(get_session)]
+) -> DocumentDetail:
+    doc = session.get(Document, document_id)
+    if doc is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "document not found")
+    fields = session.scalars(
+        select(FinalField).where(FinalField.document_id == doc.id).order_by(FinalField.field_name)
+    )
+    return DocumentDetail(
+        **_summary(doc).model_dump(),
+        final_fields=[FinalFieldOut.model_validate(f, from_attributes=True) for f in fields],
+    )

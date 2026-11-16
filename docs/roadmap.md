@@ -58,8 +58,8 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] Migration: `documents`, `extraction_attempts` (unique on `document_id, tier`), `field_values`, `final_fields`
 - [x] S3 client wrapper (RustFS locally, see decision 001) configured from env
 - [x] `POST /documents`: validate file type/size, store object, create `documents` row with status `uploaded`, return id
-- [ ] `GET /documents` and `GET /documents/{id}` (basic version)
-- [ ] Integration test against compose Postgres + MinIO
+- [x] `GET /documents` and `GET /documents/{id}` (basic version)
+- [x] Integration test against compose Postgres + RustFS
 
 **Done when:** a curl upload creates a stored file and a document row.
 

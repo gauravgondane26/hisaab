@@ -8,6 +8,26 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
+    env:
+      REQUIRE_INTEGRATION: "1"
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hisaab
+          POSTGRES_PASSWORD: hisaab
+          POSTGRES_DB: hisaab
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hisaab" --health-interval 2s --health-timeout 3s --health-retries 30
+      objectstore:
+        image: rustfs/rustfs:1.0.4
+        env:
+          RUSTFS_ACCESS_KEY: hisaab
+          RUSTFS_SECRET_KEY: hisaab-secret
+        ports: ["9000:9000"]
+        options: >-
+          --health-cmd "curl -fs http://localhost:9000/health" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - name: WeasyPrint system libraries

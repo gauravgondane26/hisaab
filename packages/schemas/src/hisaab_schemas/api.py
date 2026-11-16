@@ -18,3 +18,14 @@ class DocumentSummary(BaseModel):
     doc_type: str
     status: str
     created_at: datetime
+
+
+class FinalFieldOut(BaseModel):
+    field_name: str
+    value: str | None
+    accepted_from_tier: str
+    needs_review: bool
+
+
+class DocumentDetail(DocumentSummary):
+    final_fields: list[FinalFieldOut]
