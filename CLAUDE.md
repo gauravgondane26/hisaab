@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-W1D1 and W1D2 done. uv workspace members: `apps/api`, `packages/schemas` (add `apps/worker`, `packages/validators` to `[tool.uv.workspace].members` in the root `pyproject.toml` when their day creates them). `eval/` is not a workspace member: it runs from the repo root as the `eval` package (`python -m eval.generator`), with its deps in the `eval` dependency group. Docker images use `uv sync --no-default-groups` so eval/dev deps stay out. Keep this section current.
+W1D1–W1D3 done. uv workspace members: `apps/api`, `packages/schemas`, `packages/validators` (add `apps/worker` to `[tool.uv.workspace].members` in the root `pyproject.toml` when W1D5 creates it; each new member's `pyproject.toml` + `src` must also be COPYed in both Dockerfiles under `deploy/docker/`). Validators: `hisaab_validators.run_all(extraction, today)` returns `ValidationResult`s whose `fields` list every field checked, pass or fail; validators with missing inputs return nothing. The GSTIN checksum lives only in `hisaab_validators.gstin`; the generator imports it. `eval/` is not a workspace member: it runs from the repo root as the `eval` package (`python -m eval.generator`), with its deps in the `eval` dependency group. Docker images use `uv sync --no-default-groups` so eval/dev deps stay out. Keep this section current.
 
 ## Commands
 

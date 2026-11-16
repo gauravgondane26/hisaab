@@ -46,9 +46,9 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] GSTIN format + checksum: failing tests first, including at least 3 known-valid GSTINs and invalid cases (bad length, bad state code, bad PAN pattern, missing `Z`, wrong check char)
 - [x] Tax consistency (same state → CGST = SGST, IGST 0; different state → IGST only)
 - [x] Totals (line items sum to `taxable_total`; components sum to `grand_total`; ₹1.00 tolerance, boundary tests at 1.00 and 1.01)
-- [ ] Dates (valid calendar date, not in the future; inject "today" for testability)
-- [ ] Required fields
-- [ ] `run_all(extraction) -> list[ValidationResult]`
+- [x] Dates (valid calendar date, not in the future; inject "today" for testability)
+- [x] Required fields
+- [x] `run_all(extraction) -> list[ValidationResult]`
 
 **Done when:** 30 or more unit tests pass, including known-valid and known-invalid GSTINs.
 
