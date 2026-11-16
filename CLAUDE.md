@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-W1D1 skeleton exists: uv workspace (only `apps/api` is a member so far; add `apps/worker`, `packages/*`, `eval` to `[tool.uv.workspace].members` in the root `pyproject.toml` when their day creates them), Vite web app, docker-compose, CI. Keep this section current.
+W1D1 and W1D2 done. uv workspace members: `apps/api`, `packages/schemas` (add `apps/worker`, `packages/validators` to `[tool.uv.workspace].members` in the root `pyproject.toml` when their day creates them). `eval/` is not a workspace member: it runs from the repo root as the `eval` package (`python -m eval.generator`), with its deps in the `eval` dependency group. Docker images use `uv sync --no-default-groups` so eval/dev deps stay out. Keep this section current.
 
 ## Commands
 
@@ -32,7 +32,9 @@ Tooling: `uv` for Python 3.12, `pnpm` for the frontend. On this Windows machine 
 - `make test`: pytest then Vitest. `make lint`: ruff check, ruff format check, ESLint.
 - Single Python test: `uv run pytest apps/api/tests/test_health.py::test_healthz`
 - Single web test: `cd apps/web && pnpm vitest run src/App.test.tsx -t "renders"`
-- `make migrate`, `make seed-data`, `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up` are stubs until their roadmap day; `make demo-k8s` comes in W5.
+- `make seed-data`: regenerates `eval/datasets/synthetic-v1` (seed 42, 20 invoices) inside the `generator` container. Output must be byte-identical to what's committed; `git status` should stay clean.
+- Generator tests including PDF rendering: `docker compose run --rm generator pytest -q eval`. Natively on Windows, WeasyPrint can't load Pango, so PDF tests skip (CI installs Pango and runs them). See `docs/decisions/002-pdf-rendering-in-docker.md`.
+- `make migrate`, `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up` are stubs until their roadmap day; `make demo-k8s` comes in W5.
 
 Local object storage is RustFS, not MinIO (MinIO images are no longer published; see `docs/decisions/001-local-object-storage.md`). Code must use only the S3 API.
 
