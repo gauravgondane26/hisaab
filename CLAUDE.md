@@ -1,0 +1,57 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Start here
+
+`PLAN.md` is the single source of truth. Read it fully before writing any code. This file only summarizes the parts that are easy to get wrong.
+
+- `roadmap.md` breaks each week into day-level sub-tasks. PLAN.md wins if they conflict.
+- Work through PLAN.md section 12 (Build order) in order, one task at a time. A task is done only when its "Done when" line is true and tests pass.
+- Tick the task's checkbox in PLAN.md and `roadmap.md` when done.
+
+## Git workflow
+
+- **One branch per feature.** A feature is one roadmap day (e.g. `W1D3`). Before starting it, branch off an up-to-date `main`: `git switch main && git switch -c w1d3-validators` (lowercase day ID + short slug).
+- **One commit per task.** Each sub-task checkbox in `roadmap.md` gets its own commit on the feature branch, prefixed with the day ID: `W1D3: GSTIN checksum validator`. Tests for that sub-task go in the same commit. Tick the checkbox in the same commit.
+- Never commit feature work directly to `main`. When the day's "Done when" holds, stop and let the user review the branch; merge to `main` (or open a PR if a remote exists) only after they approve.
+- Section 2 decisions are locked. Do not reopen them. Section 15 open questions have defaults: use the default and record it in `docs/decisions/NNN-title.md` (context, choice, why).
+- Stop and ask the user only at the gates in section 13 (Gate 1 at W2D14: does the cascade actually save cost? Gate 2 at W5: the KEDA kill-a-worker demo). Never force a savings number.
+- Keep code minimal. Do not add libraries, abstractions or features the current task does not need.
+- Use `DESIGN.md` (added by the user before W4) for all UI. No UI styling work before the W2D14 eval has produced numbers.
+
+## Status
+
+The repo currently contains only PLAN.md; W1D1 (monorepo skeleton) has not been done. Update this section and the Commands section as the skeleton lands.
+
+## Commands (planned, per PLAN.md section 5)
+
+Tooling: `uv` for Python 3.12, `pnpm` for the frontend. Tests: pytest (Python), Vitest (frontend).
+
+Makefile targets to provide and use: `make up`, `make down`, `make test`, `make migrate`, `make seed-data`, `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up`, and later `make demo-k8s`.
+
+## Architecture
+
+Indian GST invoice extraction with a **validator-gated model cascade**: OCR (Tesseract) → cheap LLM extracts all fields → deterministic validators + per-field confidence → only failing or low-confidence fields escalate to a strong LLM → fields still uncertain go to human review → human corrections become `eval_cases`. An eval harness replays labeled data under configs (`cheap-only`, `strong-only`, `cascade-0.6`…`0.9`) and reports per-field accuracy, cost, escalation and review rates, plus a calibration table.
+
+Layout: `apps/api` (FastAPI), `apps/worker` (RQ: OCR, extraction, validation, routing), `apps/web` (React/TS/Vite, TanStack Query), `packages/schemas` (Pydantic models are the source of truth; TS types are generated from them), `packages/validators` (pure functions), `eval/` (generator, runner, configs, datasets), `config/prices.yaml`, `deploy/` (Dockerfiles, Kustomize base + `local`/`cloud` overlays, KEDA ScaledObject).
+
+Key specs live in PLAN.md: fields and normalization (section 6), validators including the GSTIN checksum algorithm (section 6), confidence formula (section 7), table schema (section 8), API surface (section 9).
+
+## Invariants that must hold
+
+- **Money is `Decimal`, never float.** Amounts quantized to 2 places; totals tolerance is ₹1.00.
+- **Validators are test-first.** Write failing tests, then the code. Verify the GSTIN checksum against at least three known-valid GSTINs.
+- **Idempotent jobs.** Job key is `(document_id, tier)`, enforced by a unique constraint on `extraction_attempts(document_id, tier)`. Workers must be safe to kill mid-job; a retry skips a finished attempt or redoes the unfinished step, never duplicates.
+- **Eval isolation.** Eval runs call pipeline functions in memory and write only to `eval_*` tables, never to `extraction_attempts` or `final_fields`.
+- **Provider-agnostic LLM client.** One `LLMClient` interface; provider and model names come from env (`LLM_PROVIDER`, `CHEAP_MODEL`, `STRONG_MODEL`). Never hardcode model names or prices.
+- **Prices are config** in `config/prices.yaml`, filled in by the user. Never guess prices.
+- **Spend cap.** `LLMClient` enforces `MAX_DAILY_SPEND_USD` and refuses calls once hit. Must exist (W1D6) before the first real model call.
+- **Provenance.** Every attempt stores model, prompt version, cost, latency and raw output.
+- **Confidence weights live in config**, not code.
+- **No real data.** Only synthetic invoices (seeded generator) and clearly licensed public samples. No secrets in the repo; keep `.env.example` current.
+
+## Dev tooling notes
+
+- Ask the user before installing anything marked "ask first" in PLAN.md section 4. OmniRoute is a dev-only gateway: it must never appear in product code, architecture or README.
+- Use the Vercel agent skills (`react-best-practices`, `composition-patterns`, `web-design-guidelines`) for frontend work; ignore `deploy-to-vercel`. The taste skill is only for the W8 demo page and README visuals.

@@ -1,0 +1,411 @@
+# Hisaab: Roadmap
+
+Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: if the two disagree, PLAN.md wins and this file gets fixed.
+
+- Each day is a feature with its own branch (e.g. `w1d3-validators`). Weeks 1 and 2 keep the IDs from PLAN.md; weeks 3 to 8 continue the same numbering.
+- Sub-tasks are checklist items inside a day. Each sub-task is one commit on the day's branch, prefixed with the day ID (`W1D3: GSTIN checksum validator`). See the Git workflow section of CLAUDE.md. The day is done only when its **Done when** line is true and tests pass.
+- Tick boxes here and the matching box in PLAN.md section 12 together.
+- 🚦 marks a gate (PLAN.md section 13). Stop and report to the user there.
+
+---
+
+## Week 1: foundation and a cheap-only baseline
+
+### W1D1: Monorepo skeleton
+
+- [ ] Create the folder layout from PLAN.md section 5 (`apps/`, `packages/`, `eval/`, `config/`, `deploy/`, `docs/decisions/`)
+- [ ] `uv` workspace at the root with `apps/api`, `apps/worker`, `packages/schemas`, `packages/validators`, `eval` as members; ruff + pytest configured
+- [ ] `apps/web` scaffolded with Vite (React + TS) via `pnpm`; ESLint + Vitest with one smoke test
+- [ ] FastAPI app with `GET /healthz` and `GET /readyz` (readyz checks Postgres and Redis), plus pytest for both
+- [ ] `docker-compose.yml`: Postgres 16, Redis, MinIO (with bucket auto-created), api
+- [ ] `.env.example` with every variable from PLAN.md section 5; `.env` gitignored
+- [ ] `Makefile` with `up`, `down`, `test` (other targets stubbed with a "not yet" message)
+- [ ] CI workflow: ruff, pytest, ESLint, Vitest
+- [ ] Dev tooling from PLAN.md section 4: Ponytail, Vercel agent skills (ask before OmniRoute)
+- [ ] Decision records for anything chosen on the day (e.g. `001-monorepo-layout.md`)
+
+**Done when:** `make up` starts everything and CI is green.
+
+### W1D2: Synthetic invoice generator v1
+
+- [ ] `eval/generator` package: Faker `en_IN`, one seeded `random.Random` passed everywhere (no global randomness)
+- [ ] GSTIN generator using the section 6 checksum (shared with or tested against `packages/validators` once it exists)
+- [ ] Invoice model: seller/buyer, intra-state vs inter-state tax (CGST+SGST or IGST), 1 to 10 line items with HSN/SAC, `Decimal` amounts, round-off
+- [ ] 3 HTML templates (different layouts, date formats, number formatting)
+- [ ] PDF rendering with WeasyPrint (pin fonts so output is byte-stable)
+- [ ] Ground-truth JSON beside each PDF matching the `packages/schemas` extraction schema
+- [ ] CLI: `python -m eval.generator --seed N --count 20 --out eval/datasets/synthetic-v1`; wire to `make seed-data`
+- [ ] Test: same seed twice produces identical ground truth and identical PDF hashes
+
+**Done when:** 20 labeled PDFs regenerate identically from a seed.
+
+### W1D3: Validators (test-first)
+
+- [ ] `ValidationResult` type: `passed`, `reason`, `fields` (implicated field names)
+- [ ] Normalizers with tests first: amounts, dates (DD/MM/YYYY, DD-MM-YYYY, DD Mon YYYY), GSTIN, names
+- [ ] GSTIN format + checksum: failing tests first, including at least 3 known-valid GSTINs and invalid cases (bad length, bad state code, bad PAN pattern, missing `Z`, wrong check char)
+- [ ] Tax consistency (same state → CGST = SGST, IGST 0; different state → IGST only)
+- [ ] Totals (line items sum to `taxable_total`; components sum to `grand_total`; ₹1.00 tolerance, boundary tests at 1.00 and 1.01)
+- [ ] Dates (valid calendar date, not in the future; inject "today" for testability)
+- [ ] Required fields
+- [ ] `run_all(extraction) -> list[ValidationResult]`
+
+**Done when:** 30 or more unit tests pass, including known-valid and known-invalid GSTINs.
+
+### W1D4: Migrations and upload
+
+- [ ] SQLAlchemy 2.x models + Alembic setup; `make migrate`
+- [ ] Migration: `documents`, `extraction_attempts` (unique on `document_id, tier`), `field_values`, `final_fields`
+- [ ] S3 client wrapper (MinIO locally) configured from env
+- [ ] `POST /documents`: validate file type/size, store object, create `documents` row with status `uploaded`, return id
+- [ ] `GET /documents` and `GET /documents/{id}` (basic version)
+- [ ] Integration test against compose Postgres + MinIO
+
+**Done when:** a curl upload creates a stored file and a document row.
+
+### W1D5: Queue, worker, OCR
+
+- [ ] RQ setup; `POST /documents` enqueues a job with id derived from `(document_id, tier)`
+- [ ] `apps/worker` entrypoint and compose service (with Tesseract + poppler installed in the image)
+- [ ] Render PDF pages to PNG server-side and store them in object storage
+- [ ] `OCREngine` interface + Tesseract implementation returning text and word-level bounding boxes
+- [ ] Persist OCR output; status → `ocr_done`
+- [ ] Idempotency: job checks for finished work before starting; safe to re-run after a mid-job kill
+- [ ] Test: run the same job twice, assert no duplicate rows
+
+**Done when:** an uploaded document reaches `ocr_done`, and a retried job writes no duplicate.
+
+### W1D6: LLM client and cheap-tier extraction
+
+- [ ] `config/prices.yaml` template (user fills real prices; never guessed)
+- [ ] `LLMClient` interface + one provider adapter selected by `LLM_PROVIDER`; models from `CHEAP_MODEL`/`STRONG_MODEL`
+- [ ] Cost calculation from token usage × `prices.yaml`
+- [ ] Spend cap: track daily spend (Redis or Postgres), refuse calls once `MAX_DAILY_SPEND_USD` is hit; tests with a fake provider
+- [ ] Strict Pydantic extraction schema in `packages/schemas`; versioned prompt (`prompt_version`)
+- [ ] Cheap-tier step: call model, write `extraction_attempt` (model, prompt version, cost, latency, raw output) and `field_value` rows
+- [ ] Bounding-box matching: map each extracted value back to OCR words
+- [ ] Status → `extracted`; decision records for chosen models and provider
+
+**Done when:** all 20 documents process end to end with a cost on every attempt.
+
+### W1D7: First eval run
+
+- [ ] Migration: `eval_cases`, `eval_runs`, `eval_results`
+- [ ] Seed `eval_cases` from generator ground truth (origin `seed`)
+- [ ] `eval/runner`: load config YAML, run pipeline functions in memory, write only to `eval_*` tables
+- [ ] Scoring: normalized exact match per scalar field, line item count, sum check, document-level accuracy, cost per document
+- [ ] `eval/configs/cheap-only.yaml`; `make eval CONFIG=...`
+- [ ] Record `git_sha` on each run
+- [ ] Write the per-field baseline table into `docs/results.md`
+
+**Done when:** a per-field baseline table exists in the repo.
+
+---
+
+## Week 2: strong tier and the cascade
+
+### W2D8: Strong tier
+
+- [ ] Strong-tier step behind the same `LLMClient`, writing an attempt with tier `strong`
+- [ ] Support extracting a subset of fields (needed for escalation later)
+- [ ] `eval/configs/strong-only.yaml`; run it
+
+**Done when:** both baselines are stored in `eval_runs`.
+
+### W2D9: Confidence scoring
+
+- [ ] Confidence weights in config (initial 0.5 / 0.3 / 0.2)
+- [ ] `validator_signal` from validators implicating each field
+- [ ] `ocr_agreement`: normalized value found in OCR text or per-field regex match
+- [ ] `model_signal`: logprobs if the provider returns them, else agreement across 2 cheap runs, else 0.5 (decision record either way)
+- [ ] Write `confidence` and `validator_passed` on every `field_value`
+
+**Done when:** every `field_value` carries a confidence.
+
+### W2D10: Cascade router v1
+
+- [ ] Select fields to escalate: below `ESCALATION_THRESHOLD` or implicated in a failed validator (plus cross-check set for cross-field failures)
+- [ ] Call strong tier for only those fields; re-validate the merged result
+- [ ] Write `final_fields` with `accepted_from_tier`; mark remaining low-confidence fields `needs_review`
+- [ ] Document status → `done` or `needs_review`
+- [ ] Idempotency test for the strong step (kill/retry)
+
+**Done when:** one document can finish with fields from two tiers.
+
+### W2D11: Cascade configs
+
+- [ ] Threshold read from config in both worker and eval runner
+- [ ] `cascade-0.6/0.7/0.8/0.9.yaml`
+- [ ] Eval metrics: escalation rate and human review rate
+- [ ] Run all four
+
+**Done when:** four cascade runs exist.
+
+### W2D12: Cost accounting check
+
+- [ ] Per-run and per-document cost totals from `prices.yaml`
+- [ ] Compare against the provider usage dashboard for a known window; fix any token-counting gaps (cached tokens, retries, failed calls)
+- [ ] Note the comparison in a decision record
+
+**Done when:** totals match the provider usage dashboard within a few percent.
+
+### W2D13: Bigger dataset
+
+- [ ] Generator noise: skew, blur, stamps, low resolution (seeded)
+- [ ] Find permissively licensed public sample invoices (~20); hand-label them in a separate folder. If none found, label heavier-noise synthetic docs and record that.
+- [ ] Dataset of ~60 documents; report synthetic and public accuracy separately
+- [ ] Rerun all six configs
+
+**Done when:** all configs have results on the larger set.
+
+### W2D14: First results 🚦 Gate 1
+
+- [ ] Cost versus accuracy plot across all configs (saved under `docs/`)
+- [ ] Identify the knee of the curve
+- [ ] Draft `docs/results.md` with a one-paragraph verdict
+- [ ] 🚦 Report to the user: does the cascade save meaningful cost at near-equal accuracy? If not, stop and re-plan weeks 3 to 5 toward explaining why.
+
+**Done when:** plot and verdict are committed and the user has seen them.
+
+---
+
+## Week 3: correction loop (backend)
+
+### W3D15: Corrections schema and API
+
+- [ ] Migration: `corrections`
+- [ ] `POST /documents/{id}/corrections`: validate field name and value, write `correction`, update `final_fields` (source `human`), all in one transaction
+- [ ] API tests including invalid field names and repeated edits
+
+### W3D16: Corrections become eval cases
+
+- [ ] Each correction creates or updates an `eval_case` (origin `correction`)
+- [ ] Accepting a field unchanged also records an eval case (value confirmed)
+- [ ] Document status → `done` once no field `needs_review`
+
+### W3D17: Eval runs and results endpoints
+
+- [ ] `GET /eval/runs` and `GET /eval/runs/{id}` (per-field results, cost, rates)
+- [ ] Response schemas in `packages/schemas`
+
+### W3D18: Eval on demand
+
+- [ ] Trigger an eval run from an endpoint or CLI (queued job, not inline in the request)
+- [ ] Runner includes correction-origin cases; report seed vs correction cases separately
+
+### W3D19: Calibration table
+
+- [ ] Bucket field confidences (0.5–0.6 … 0.9–1.0) and compute actual accuracy per bucket
+- [ ] Store or compute per run; expose via the run detail endpoint
+- [ ] Add the table to `docs/results.md`
+
+### W3D20: Calibration findings
+
+- [ ] If buckets are off (e.g. 0.9 is not ~90% correct), adjust weights toward validators in config and rerun
+- [ ] Decision record with before/after calibration
+
+### W3D21: Generate TS types and week wrap-up
+
+- [ ] Generate TS types from Pydantic schemas into `apps/web` (script + CI check that they are current)
+- [ ] End-to-end test: correction via API → eval case → appears in next eval run
+
+**Week 3 done when:** a correction made through the API shows up as an eval case and appears in the next eval run.
+
+---
+
+## Week 4: review UI
+
+Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all UI. Use the Vercel skills.
+
+### W4D22: Frontend foundation
+
+- [ ] TanStack Query setup, typed API client using generated types
+- [ ] App shell and routing (queue, document viewer, eval runs)
+- [ ] Design tokens from `DESIGN.md`
+
+### W4D23: Upload and queue page
+
+- [ ] Drag-and-drop upload calling `POST /documents`
+- [ ] Document list with status and counts, polling while jobs run
+- [ ] Sort so `needs_review` and lowest-confidence documents come first
+
+### W4D24: Document viewer
+
+- [ ] Page image display (server-rendered PNGs) with zoom
+- [ ] Bounding-box overlay scaled to the image
+
+### W4D25: Field panel
+
+- [ ] List of final fields with value, confidence and source tier
+- [ ] Hover/select a field highlights its box on the page (and vice versa)
+
+### W4D26: Edit and accept
+
+- [ ] Inline edit and accept actions calling the corrections endpoint
+- [ ] Optimistic update with rollback on error; keyboard shortcuts for next field / accept
+
+### W4D27: Review flow
+
+- [ ] "Next document needing review" navigation
+- [ ] Empty, loading and error states
+
+### W4D28: UI tests and review
+
+- [ ] Vitest component tests for the field panel and edit flow
+- [ ] Run Vercel `web-design-guidelines` review; fix findings
+- [ ] Browser check: fix a field, then confirm it appears in the next eval run
+
+**Week 4 done when:** a reviewer can fix a field in the browser and the correction is saved and used by the eval.
+
+---
+
+## Week 5: Kubernetes 🚦 Gate 2
+
+### W5D29: Dockerfiles
+
+- [ ] Production Dockerfiles for `web` (static build behind nginx), `api`, `worker` in `deploy/docker/`
+- [ ] Small images, non-root users, compose switched to use them
+
+### W5D30: Kustomize base
+
+- [ ] Deployments for `web`, `api`, `worker` with resource requests/limits and readiness/liveness probes (`/healthz`, `/readyz`; worker probe defined)
+- [ ] In-cluster Postgres and Redis, Services, ConfigMap, Secrets (templated, no real values)
+- [ ] Migration Job
+
+### W5D31: Local overlay and kind
+
+- [ ] `overlays/local` with MinIO; `make kind-up` creates the cluster, loads images, applies the overlay
+- [ ] Smoke test: upload one document through the cluster
+
+### W5D32: KEDA
+
+- [ ] Install KEDA in kind
+- [ ] Verify the RQ queue key is a Redis list KEDA's Redis scaler can read (PLAN.md section 2 note); decision record
+- [ ] `ScaledObject` on the worker: min 1, max 5
+
+### W5D33: Worker kill safety
+
+- [ ] Graceful shutdown handling; RQ failed/abandoned job requeue behavior verified
+- [ ] Test that a pod killed mid-job leads to exactly one finished attempt per `(document_id, tier)`
+
+### W5D34: `make demo-k8s`
+
+- [ ] Script: upload 50 synthetic docs, watch workers scale up, kill one worker pod mid-job, wait for completion
+- [ ] Assertions: every document finishes, no duplicate attempts (query the unique key)
+
+### W5D35: Cloud overlay and gate
+
+- [ ] `overlays/cloud` for k3s (S3-compatible bucket, ingress)
+- [ ] 🚦 Run the demo on kind and report results to the user. Do not start W6 until it passes.
+
+**Week 5 done when:** the scripted demo passes on kind.
+
+---
+
+## Week 6: dashboard
+
+### W6D36: Dashboard data endpoints
+
+- [ ] Aggregations: per-field accuracy by config, cost per doc, escalation and review rates, calibration buckets
+
+### W6D37: Dashboard layout
+
+- [ ] Dashboard route and layout per `DESIGN.md`; run picker
+
+### W6D38: Per-field accuracy view
+
+- [ ] Per-field accuracy by config (table + chart); synthetic vs public split
+
+### W6D39: Cost versus accuracy chart
+
+- [ ] Interactive cost vs accuracy curve across configs, knee highlighted
+
+### W6D40: Calibration chart
+
+- [ ] Predicted confidence vs actual accuracy per bucket, with the ideal diagonal
+
+### W6D41: Rates
+
+- [ ] Escalation rate and human review rate per config
+
+### W6D42: Wrap-up
+
+- [ ] Component tests; check every number against `eval_runs` directly
+
+**Week 6 done when:** the dashboard shows real numbers from `eval_runs`.
+
+---
+
+## Week 7: hardening
+
+### W7D43: Failure states in the pipeline
+
+- [ ] Every step sets `failed` with a reason on unrecoverable errors (bad PDF, OCR failure, model error)
+- [ ] Retry policy with backoff for transient errors
+
+### W7D44: Safe retry
+
+- [ ] `POST /documents/{id}/retry` re-enqueues only unfinished steps; idempotency tests
+
+### W7D45: Spend cap behavior
+
+- [ ] When the cap is hit: jobs pause or fail clearly (not silently), status visible in API
+- [ ] Test the cap end to end with a low limit
+
+### W7D46: Failure paths in the UI
+
+- [ ] Failed documents show the reason and a retry button; spend-cap banner
+
+### W7D47: Input edge cases
+
+- [ ] Oversized files, non-PDF images, multi-page invoices, empty pages; tests for each
+
+### W7D48: Observability basics
+
+- [ ] Structured logs with `document_id` and `tier` on every line; request ids in the API
+
+### W7D49: Stretch or buffer
+
+- [ ] Only if Gates 1 and 2 passed: second document type (bank statements). Otherwise use as buffer for earlier slippage.
+
+**Week 7 done when:** a failed job shows a clear state and can be retried safely.
+
+---
+
+## Week 8: ship
+
+### W8D50: Cloud VM
+
+- [ ] Provision a small VM, install k3s, set up the S3-compatible bucket
+- [ ] Spend cap on the model provider account itself (not only in code)
+
+### W8D51: Cloud deploy
+
+- [ ] Apply `overlays/cloud`, TLS on ingress, seed demo data, confirm the live link works
+
+### W8D52: Demo page
+
+- [ ] Public demo page using the taste skill (`design-taste-frontend`)
+
+### W8D53: README
+
+- [ ] Headline number in the first two lines; architecture diagram; cost vs accuracy plot
+- [ ] Run locally in three commands; how to run and read the eval
+- [ ] Calibration findings and limitations stated plainly
+
+### W8D54: Decision records and results
+
+- [ ] Review all `docs/decisions/` entries; finalize `docs/results.md`
+- [ ] Scan the repo for real personal or financial data and secrets
+
+### W8D55: Demo video and stories
+
+- [ ] Demo video script and recording (upload, review, k8s kill demo, dashboard)
+- [ ] Notes for the four interview stories, each with its measured number
+
+### W8D56: Final check
+
+- [ ] Walk through PLAN.md section 14 checklist; tick every box
+- [ ] Resume bullet filled in with real X, Y, N from the eval
+
+**Week 8 done when:** the live link works and the README matches PLAN.md section 14.
