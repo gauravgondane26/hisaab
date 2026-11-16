@@ -6,7 +6,7 @@ Single source of truth for building this project. Read the whole file before wri
 
 - Work through section 12 (Build order) in order, one task at a time. Do not skip ahead.
 - Each task has a "Done when" line. A task is finished only when that line is true and tests pass.
-- Work on each task on its own branch (for example `w1d3-validators`), with one commit per sub-task from `roadmap.md`, each message naming the task ID (for example `W1D3: GSTIN checksum validator`). Merge to `main` only after the user reviews.
+- Work on each task on its own branch (for example `w1d3-validators`), with at most one commit per sub-task from `roadmap.md` (fewer when sub-tasks are small), each message naming the task ID (for example `W1D3: GSTIN checksum validator`). Merge to `main` only after the user reviews.
 - Everything in section 2 is already decided. Do not reopen those decisions or ask about them.
 - Anything in section 15 has a default. Use the default and record the choice in `docs/decisions/`. Only stop and ask the user at the gates in section 13.
 - Keep generated code minimal. Do not add libraries, abstractions or features that the current task does not need.

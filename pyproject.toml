@@ -9,17 +9,18 @@ package = false
 default-groups = ["dev", "eval"]
 
 [tool.uv.workspace]
-# Add apps/worker, packages/validators as members when their roadmap day creates them.
-members = ["apps/api", "packages/schemas"]
+# Add apps/worker as a member when their roadmap day creates them.
+members = ["apps/api", "packages/schemas", "packages/validators"]
 
 [tool.uv.sources]
 hisaab-api = { workspace = true }
 hisaab-schemas = { workspace = true }
+hisaab-validators = { workspace = true }
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
 # eval/ is run from the repo root (`python -m eval.generator`), not installed as a package.
-eval = ["faker>=30", "jinja2>=3.1", "weasyprint>=63", "hisaab-schemas"]
+eval = ["faker>=30", "jinja2>=3.1", "weasyprint>=63", "hisaab-schemas", "hisaab-validators"]
 
 [tool.ruff]
 line-length = 100
@@ -29,9 +30,9 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["hisaab_api", "hisaab_schemas", "eval"]
+known-first-party = ["hisaab_api", "hisaab_schemas", "hisaab_validators", "eval"]
 
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests", "eval"]
+testpaths = ["apps/api/tests", "packages", "eval"]
 pythonpath = ["."]
 addopts = "--import-mode=importlib"

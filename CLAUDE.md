@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Git workflow
 
 - **One branch per feature.** A feature is one roadmap day (e.g. `W1D3`). Before starting it, branch off an up-to-date `main`: `git switch main && git switch -c w1d3-validators` (lowercase day ID + short slug).
-- **One commit per task.** Each sub-task checkbox in `roadmap.md` gets its own commit on the feature branch, prefixed with the day ID: `W1D3: GSTIN checksum validator`. Tests for that sub-task go in the same commit. Tick the checkbox in the same commit.
+- **Commits: at most one per sub-task.** A day with 8 sub-task checkboxes in `roadmap.md` gets at most 8 commits; fewer is better when sub-tasks are small or closely related (group them). Prefix messages with the day ID: `W1D3: GSTIN checksum validator`. Housekeeping never gets its own commit: ticking checkboxes, CLAUDE.md updates, decision records and small fixes found along the way go into the sub-task commit they belong to (or the last one).
 - Never commit feature work directly to `main`. When the day's "Done when" holds, stop and let the user review the branch; merge to `main` (or open a PR if a remote exists) only after they approve.
 - Section 2 decisions are locked. Do not reopen them. Section 15 open questions have defaults: use the default and record it in `docs/decisions/NNN-title.md` (context, choice, why).
 - Stop and ask the user only at the gates in section 13 (Gate 1 at W2D14: does the cascade actually save cost? Gate 2 at W5: the KEDA kill-a-worker demo). Never force a savings number.

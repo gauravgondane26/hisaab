@@ -3,7 +3,7 @@
 Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: if the two disagree, PLAN.md wins and this file gets fixed.
 
 - Each day is a feature with its own branch (e.g. `w1d3-validators`). Weeks 1 and 2 keep the IDs from PLAN.md; weeks 3 to 8 continue the same numbering.
-- Sub-tasks are checklist items inside a day. Each sub-task is one commit on the day's branch, prefixed with the day ID (`W1D3: GSTIN checksum validator`). See the Git workflow section of CLAUDE.md. The day is done only when its **Done when** line is true and tests pass.
+- Sub-tasks are checklist items inside a day. A day gets at most one commit per sub-task (group small or related ones), prefixed with the day ID (`W1D3: GSTIN checksum validator`). See the Git workflow section of CLAUDE.md. The day is done only when its **Done when** line is true and tests pass.
 - Tick boxes here and the matching box in PLAN.md section 12 together.
 - 🚦 marks a gate (PLAN.md section 13). Stop and report to the user there.
 
@@ -41,8 +41,8 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 ### W1D3: Validators (test-first)
 
-- [ ] `ValidationResult` type: `passed`, `reason`, `fields` (implicated field names)
-- [ ] Normalizers with tests first: amounts, dates (DD/MM/YYYY, DD-MM-YYYY, DD Mon YYYY), GSTIN, names
+- [x] `ValidationResult` type: `passed`, `reason`, `fields` (implicated field names)
+- [x] Normalizers with tests first: amounts, dates (DD/MM/YYYY, DD-MM-YYYY, DD Mon YYYY), GSTIN, names
 - [ ] GSTIN format + checksum: failing tests first, including at least 3 known-valid GSTINs and invalid cases (bad length, bad state code, bad PAN pattern, missing `Z`, wrong check char)
 - [ ] Tax consistency (same state → CGST = SGST, IGST 0; different state → IGST only)
 - [ ] Totals (line items sum to `taxable_total`; components sum to `grand_total`; ₹1.00 tolerance, boundary tests at 1.00 and 1.01)
