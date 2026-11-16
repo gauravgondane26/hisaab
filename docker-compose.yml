@@ -60,6 +60,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://hisaab:hisaab@postgres:5432/hisaab
       REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://objectstore:9000
+      S3_BUCKET: ${S3_BUCKET:-hisaab-documents}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-hisaab}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-hisaab-secret}
     ports: ["8000:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]

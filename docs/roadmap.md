@@ -56,8 +56,8 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 - [x] SQLAlchemy 2.x models + Alembic setup; `make migrate`
 - [x] Migration: `documents`, `extraction_attempts` (unique on `document_id, tier`), `field_values`, `final_fields`
-- [ ] S3 client wrapper (MinIO locally) configured from env
-- [ ] `POST /documents`: validate file type/size, store object, create `documents` row with status `uploaded`, return id
+- [x] S3 client wrapper (RustFS locally, see decision 001) configured from env
+- [x] `POST /documents`: validate file type/size, store object, create `documents` row with status `uploaded`, return id
 - [ ] `GET /documents` and `GET /documents/{id}` (basic version)
 - [ ] Integration test against compose Postgres + MinIO
 
