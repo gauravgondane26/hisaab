@@ -66,3 +66,13 @@ def render_html(inv: GeneratedInvoice, layout: str) -> str:
         currency=fmt["currency"],
         half_rate=inv.gst_rate / 2,
     )
+
+
+def render_pdf(inv: GeneratedInvoice, layout: str) -> bytes:
+    # Imported lazily: WeasyPrint needs Pango, which only the generator image and CI have.
+    from weasyprint import HTML
+
+    # A fixed identifier and no creation date keep output byte-identical for the same input.
+    return HTML(string=render_html(inv, layout), base_url=str(TEMPLATES_DIR)).write_pdf(
+        pdf_identifier=b"hisaab-synthetic"
+    )

@@ -65,6 +65,16 @@ services:
       redis: {condition: service_healthy}
       objectstore-init: {condition: service_completed_successfully}
 
+  # One-off tools: `docker compose run --rm generator ...` (not started by `make up`).
+  generator:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: deploy/docker/generator.Dockerfile
+    volumes: [.:/app]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+
 volumes:
   pgdata:
   objectdata:
