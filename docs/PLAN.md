@@ -221,7 +221,7 @@ Mark each box when done. "Done when" is the acceptance test.
 
 ### Week 1: foundation and a cheap-only baseline
 
-- [ ] **W1D1** Monorepo skeleton, docker-compose with Postgres, Redis and MinIO, FastAPI health endpoint, Makefile, `.env.example`, CI running lint and tests, tooling from section 4. Done when: `make up` starts everything and CI is green.
+- [x] **W1D1** Monorepo skeleton, docker-compose with Postgres, Redis and MinIO, FastAPI health endpoint, Makefile, `.env.example`, CI running lint and tests, tooling from section 4. Done when: `make up` starts everything and CI is green.
 - [ ] **W1D2** Synthetic invoice generator v1: 3 layouts, valid GSTINs, seeded, ground-truth JSON. Done when: 20 labeled PDFs regenerate identically from a seed.
 - [ ] **W1D3** Validators package, test-first (section 6). Done when: 30 or more unit tests pass, including known-valid and known-invalid GSTINs.
 - [ ] **W1D4** Alembic migrations for `documents`, `extraction_attempts`, `field_values`, `final_fields`. Upload endpoint writing to object storage. Done when: a curl upload creates a stored file and a document row.
