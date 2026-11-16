@@ -22,13 +22,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-The repo currently contains only the docs; W1D1 (monorepo skeleton) has not been done. Update this section and the Commands section as the skeleton lands.
+W1D1 skeleton exists: uv workspace (only `apps/api` is a member so far; add `apps/worker`, `packages/*`, `eval` to `[tool.uv.workspace].members` in the root `pyproject.toml` when their day creates them), Vite web app, docker-compose, CI. Keep this section current.
 
-## Commands (planned, per PLAN.md section 5)
+## Commands
 
-Tooling: `uv` for Python 3.12, `pnpm` for the frontend. Tests: pytest (Python), Vitest (frontend).
+Tooling: `uv` for Python 3.12, `pnpm` for the frontend. On this Windows machine `make` was installed via winget at `%LOCALAPPDATA%\Microsoft\WinGet\Links`; if it isn't on PATH in Git Bash, `export PATH="$PATH:$(cygpath "$LOCALAPPDATA")/Microsoft/WinGet/Links"`.
 
-Makefile targets to provide and use: `make up`, `make down`, `make test`, `make migrate`, `make seed-data`, `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up`, and later `make demo-k8s`.
+- `make up` / `make down`: docker-compose stack (Postgres 16, Redis, RustFS object store + bucket init, API on :8000)
+- `make test`: pytest then Vitest. `make lint`: ruff check, ruff format check, ESLint.
+- Single Python test: `uv run pytest apps/api/tests/test_health.py::test_healthz`
+- Single web test: `cd apps/web && pnpm vitest run src/App.test.tsx -t "renders"`
+- `make migrate`, `make seed-data`, `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up` are stubs until their roadmap day; `make demo-k8s` comes in W5.
+
+Local object storage is RustFS, not MinIO (MinIO images are no longer published; see `docs/decisions/001-local-object-storage.md`). Code must use only the S3 API.
 
 ## Architecture
 
