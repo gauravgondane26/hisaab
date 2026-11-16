@@ -10,14 +10,17 @@ from pathlib import Path
 
 import psycopg
 import pytest
+import redis
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from rq import Queue
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
 from hisaab_api.main import app
+from hisaab_api.queue import QUEUE_NAME, get_queue
 from hisaab_api.storage import ObjectStore, get_store
 
 ADMIN_URL = os.environ.get(
@@ -28,6 +31,7 @@ TEST_URL = ADMIN_URL.rsplit("/", 1)[0].replace("postgresql://", "postgresql+psyc
 TEST_URL = f"{TEST_URL}/{TEST_DB}"
 S3_ENDPOINT = os.environ.get("TEST_S3_ENDPOINT", "http://localhost:9000")
 TEST_BUCKET = "hisaab-test"
+TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/15")
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
@@ -70,6 +74,18 @@ def store() -> ObjectStore:
 
 
 @pytest.fixture
+def queue() -> Iterator[Queue]:
+    conn = redis.Redis.from_url(TEST_REDIS_URL, socket_timeout=2)
+    try:
+        conn.ping()
+    except redis.exceptions.ConnectionError as exc:
+        _unavailable(f"Redis not reachable: {exc}")
+    conn.flushdb()
+    yield Queue(QUEUE_NAME, connection=conn)
+    conn.flushdb()
+
+
+@pytest.fixture
 def session(engine) -> Iterator[Session]:
     with Session(engine) as s:
         yield s
@@ -78,12 +94,13 @@ def session(engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(engine, store) -> Iterator[TestClient]:
+def client(engine, store, queue) -> Iterator[TestClient]:
     def _session() -> Iterator[Session]:
         with Session(engine) as s:
             yield s
 
     app.dependency_overrides[get_session] = _session
     app.dependency_overrides[get_store] = lambda: store
+    app.dependency_overrides[get_queue] = lambda: queue
     yield TestClient(app)
     app.dependency_overrides.clear()

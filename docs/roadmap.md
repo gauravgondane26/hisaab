@@ -65,7 +65,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 ### W1D5: Queue, worker, OCR
 
-- [ ] RQ setup; `POST /documents` enqueues a job with id derived from `(document_id, tier)`
+- [x] RQ setup; `POST /documents` enqueues a job with id derived from `(document_id, tier)`
 - [ ] `apps/worker` entrypoint and compose service (with Tesseract + poppler installed in the image)
 - [ ] Render PDF pages to PNG server-side and store them in object storage
 - [ ] `OCREngine` interface + Tesseract implementation returning text and word-level bounding boxes

@@ -2,11 +2,13 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
+from rq import Queue
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
 from hisaab_api.models import Document, FinalField
+from hisaab_api.queue import enqueue_document, get_queue
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
 from hisaab_schemas.api import DocumentCreated, DocumentDetail, DocumentSummary, FinalFieldOut
@@ -33,6 +35,7 @@ def upload_document(
     file: UploadFile,
     session: Annotated[Session, Depends(get_session)],
     store: Annotated[ObjectStore, Depends(get_store)],
+    queue: Annotated[Queue, Depends(get_queue)],
 ) -> DocumentCreated:
     limit = get_settings().max_upload_bytes
     data = file.file.read(limit + 1)
@@ -58,6 +61,7 @@ def upload_document(
     )
     session.add(doc)
     session.commit()
+    enqueue_document(queue, doc.id)
     return DocumentCreated(id=doc.id, status=doc.status)
 
 
