@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 members = [
     "hisaab",
     "hisaab-api",
+    "hisaab-schemas",
 ]
 
 [[package]]
@@ -121,6 +122,7 @@ dev = [
 ]
 eval = [
     { name = "faker" },
+    { name = "hisaab-schemas" },
 ]
 
 [package.metadata]
@@ -132,7 +134,10 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
 ]
-eval = [{ name = "faker", specifier = ">=30" }]
+eval = [
+    { name = "faker", specifier = ">=30" },
+    { name = "hisaab-schemas", editable = "packages/schemas" },
+]
 
 [[package]]
 name = "hisaab-api"
@@ -154,6 +159,17 @@ requires-dist = [
     { name = "redis", specifier = ">=5" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
+
+[[package]]
+name = "hisaab-schemas"
+version = "0.1.0"
+source = { editable = "packages/schemas" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.8" }]
 
 [[package]]
 name = "httpcore"

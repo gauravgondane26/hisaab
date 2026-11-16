@@ -30,7 +30,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 - [x] `eval/generator` package: Faker `en_IN`, one seeded `random.Random` passed everywhere (no global randomness)
 - [x] GSTIN generator using the section 6 checksum (shared with or tested against `packages/validators` once it exists)
-- [ ] Invoice model: seller/buyer, intra-state vs inter-state tax (CGST+SGST or IGST), 1 to 10 line items with HSN/SAC, `Decimal` amounts, round-off
+- [x] Invoice model: seller/buyer, intra-state vs inter-state tax (CGST+SGST or IGST), 1 to 10 line items with HSN/SAC, `Decimal` amounts, round-off
 - [ ] 3 HTML templates (different layouts, date formats, number formatting)
 - [ ] PDF rendering with WeasyPrint (pin fonts so output is byte-stable)
 - [ ] Ground-truth JSON beside each PDF matching the `packages/schemas` extraction schema

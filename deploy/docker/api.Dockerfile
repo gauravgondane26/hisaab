@@ -8,6 +8,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
 COPY apps/api/src apps/api/src
+COPY packages/schemas/pyproject.toml packages/schemas/pyproject.toml
+COPY packages/schemas/src packages/schemas/src
 RUN uv sync --frozen --no-default-groups
 
 EXPOSE 8000
