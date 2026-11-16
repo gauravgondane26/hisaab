@@ -27,3 +27,6 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests"]
 addopts = "--import-mode=importlib"
+
+[tool.ruff.lint.isort]
+known-first-party = ["hisaab_api"]
