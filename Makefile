@@ -1,0 +1,29 @@
+.PHONY: up down test lint migrate seed-data eval kind-up
+
+up:
+	docker compose up -d --build --wait
+
+down:
+	docker compose down
+
+test:
+	uv run pytest
+	cd apps/web && pnpm test
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+	cd apps/web && pnpm lint
+
+# Stubs until their roadmap day lands.
+migrate:
+	@echo "not yet: W1D4" && exit 1
+
+seed-data:
+	@echo "not yet: W1D2" && exit 1
+
+eval:
+	@echo "not yet: W1D7 (usage: make eval CONFIG=eval/configs/<name>.yaml)" && exit 1
+
+kind-up:
+	@echo "not yet: W5" && exit 1

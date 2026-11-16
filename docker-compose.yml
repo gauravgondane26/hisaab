@@ -1,0 +1,70 @@
+name: hisaab
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hisaab
+      POSTGRES_PASSWORD: hisaab
+      POSTGRES_DB: hisaab
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hisaab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Local S3-compatible storage. MinIO no longer publishes images; see docs/decisions/001.
+  objectstore:
+    image: rustfs/rustfs:1.0.4
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-hisaab}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-hisaab-secret}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [objectdata:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  objectstore-init:
+    image: amazon/aws-cli:2.27.0
+    depends_on:
+      objectstore: {condition: service_healthy}
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-hisaab}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-hisaab-secret}
+      AWS_DEFAULT_REGION: us-east-1
+      BUCKET: ${S3_BUCKET:-hisaab-documents}
+    entrypoint: >
+      sh -c "aws --endpoint-url http://objectstore:9000 s3api head-bucket --bucket $${BUCKET} 2>/dev/null
+      || aws --endpoint-url http://objectstore:9000 s3 mb s3://$${BUCKET}"
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/docker/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://hisaab:hisaab@postgres:5432/hisaab
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      objectstore-init: {condition: service_completed_successfully}
+
+volumes:
+  pgdata:
+  objectdata:
