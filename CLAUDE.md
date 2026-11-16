@@ -22,19 +22,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-W1D1–W1D3 done. uv workspace members: `apps/api`, `packages/schemas`, `packages/validators` (add `apps/worker` to `[tool.uv.workspace].members` in the root `pyproject.toml` when W1D5 creates it; each new member's `pyproject.toml` + `src` must also be COPYed in both Dockerfiles under `deploy/docker/`). Validators: `hisaab_validators.run_all(extraction, today)` returns `ValidationResult`s whose `fields` list every field checked, pass or fail; validators with missing inputs return nothing. The GSTIN checksum lives only in `hisaab_validators.gstin`; the generator imports it. `eval/` is not a workspace member: it runs from the repo root as the `eval` package (`python -m eval.generator`), with its deps in the `eval` dependency group. Docker images use `uv sync --no-default-groups` so eval/dev deps stay out. Keep this section current.
+W1D1–W1D4 done. API has `POST/GET /documents` and `GET /documents/{id}`; tables are defined in `apps/api/src/hisaab_api/models.py` and mirrored by Alembic migrations in `apps/api/alembic/versions/` (after changing models, `uv run alembic -c apps/api/alembic.ini revision --autogenerate -m ...` then review the file). API request/response models live in `hisaab_schemas.api`. uv workspace members: `apps/api`, `packages/schemas`, `packages/validators` (add `apps/worker` to `[tool.uv.workspace].members` in the root `pyproject.toml` when W1D5 creates it; each new member's `pyproject.toml` + `src` must also be COPYed in both Dockerfiles under `deploy/docker/`). Validators: `hisaab_validators.run_all(extraction, today)` returns `ValidationResult`s whose `fields` list every field checked, pass or fail; validators with missing inputs return nothing. The GSTIN checksum lives only in `hisaab_validators.gstin`; the generator imports it. `eval/` is not a workspace member: it runs from the repo root as the `eval` package (`python -m eval.generator`), with its deps in the `eval` dependency group. Docker images use `uv sync --no-default-groups` so eval/dev deps stay out. Keep this section current.
 
 ## Commands
 
 Tooling: `uv` for Python 3.12, `pnpm` for the frontend. On this Windows machine `make` was installed via winget at `%LOCALAPPDATA%\Microsoft\WinGet\Links`; if it isn't on PATH in Git Bash, `export PATH="$PATH:$(cygpath "$LOCALAPPDATA")/Microsoft/WinGet/Links"`.
 
-- `make up` / `make down`: docker-compose stack (Postgres 16, Redis, RustFS object store + bucket init, API on :8000)
+- `make up` / `make down`: docker-compose stack (Postgres 16 on host port **55432**, because native Postgres installs on this machine hold 5432 and 5433; Redis; RustFS object store + bucket init on :9000; API on :8000)
+- `make migrate`: Alembic upgrade head against `DATABASE_URL` (defaults to the compose Postgres)
 - `make test`: pytest then Vitest. `make lint`: ruff check, ruff format check, ESLint.
 - Single Python test: `uv run pytest apps/api/tests/test_health.py::test_healthz`
+- Integration tests (`apps/api/tests/integration/`) use a separate `hisaab_test` database and `hisaab-test` bucket, which they create and migrate themselves. They need `make up`; without it they skip locally. CI runs Postgres + RustFS as service containers and sets `REQUIRE_INTEGRATION=1` so they fail instead of skipping.
 - Single web test: `cd apps/web && pnpm vitest run src/App.test.tsx -t "renders"`
 - `make seed-data`: regenerates `eval/datasets/synthetic-v1` (seed 42, 20 invoices) inside the `generator` container. Output must be byte-identical to what's committed; `git status` should stay clean.
 - Generator tests including PDF rendering: `docker compose run --rm generator pytest -q eval`. Natively on Windows, WeasyPrint can't load Pango, so PDF tests skip (CI installs Pango and runs them). See `docs/decisions/002-pdf-rendering-in-docker.md`.
-- `make migrate`, `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up` are stubs until their roadmap day; `make demo-k8s` comes in W5.
+- `make eval CONFIG=eval/configs/<name>.yaml`, `make kind-up` are stubs until their roadmap day; `make demo-k8s` comes in W5.
 
 Local object storage is RustFS, not MinIO (MinIO images are no longer published; see `docs/decisions/001-local-object-storage.md`). Code must use only the S3 API.
 
