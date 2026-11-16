@@ -2,18 +2,18 @@
 name = "hisaab"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["hisaab-api"]
+dependencies = ["hisaab-api", "hisaab-worker"]
 
 [tool.uv]
 package = false
 default-groups = ["dev", "eval"]
 
 [tool.uv.workspace]
-# Add apps/worker as a member when their roadmap day creates them.
-members = ["apps/api", "packages/schemas", "packages/validators"]
+members = ["apps/api", "apps/worker", "packages/schemas", "packages/validators"]
 
 [tool.uv.sources]
 hisaab-api = { workspace = true }
+hisaab-worker = { workspace = true }
 hisaab-schemas = { workspace = true }
 hisaab-validators = { workspace = true }
 
@@ -30,9 +30,9 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["hisaab_api", "hisaab_schemas", "hisaab_validators", "eval"]
+known-first-party = ["hisaab_api", "hisaab_worker", "hisaab_schemas", "hisaab_validators", "eval"]
 
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests", "packages", "eval"]
+testpaths = ["apps/api/tests", "apps/worker/tests", "packages", "eval"]
 pythonpath = ["."]
 addopts = "--import-mode=importlib"
