@@ -15,7 +15,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 - [x] Create the folder layout from PLAN.md section 5 (`apps/`, `packages/`, `eval/`, `config/`, `deploy/`, `docs/decisions/`)
 - [x] `uv` workspace at the root with `apps/api`, `apps/worker`, `packages/schemas`, `packages/validators`, `eval` as members; ruff + pytest configured
-- [ ] `apps/web` scaffolded with Vite (React + TS) via `pnpm`; ESLint + Vitest with one smoke test
+- [x] `apps/web` scaffolded with Vite (React + TS) via `pnpm`; ESLint + Vitest with one smoke test
 - [ ] FastAPI app with `GET /healthz` and `GET /readyz` (readyz checks Postgres and Redis), plus pytest for both
 - [ ] `docker-compose.yml`: Postgres 16, Redis, MinIO (with bucket auto-created), api
 - [ ] `.env.example` with every variable from PLAN.md section 5; `.env` gitignored
