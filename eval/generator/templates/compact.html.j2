@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tax Invoice {{ t.invoice_number }}</title>
+<style>
+{% include "_base.css" %}
+body { font-size: 8.5pt; }
+.top td { border-bottom: 1px dashed #777; }
+.items th, .items td { border-bottom: 1px dashed #999; }
+.totals { width: 50%; margin-left: auto; margin-top: 6px; }
+.grand td { font-weight: bold; border-top: 1px solid #111; }
+</style></head>
+<body>
+<table class="top">
+  <tr>
+    <td><strong>TAX INVOICE</strong></td>
+    <td class="num">Bill # {{ t.invoice_number }} &nbsp; Date: {{ fdate(t.invoice_date) }}</td>
+  </tr>
+  <tr>
+    <td>From: <strong>{{ t.seller_name }}</strong>, {{ inv.seller.address }}</td>
+    <td class="num">GSTIN/UIN: {{ t.seller_gstin }}</td>
+  </tr>
+  <tr>
+    <td>To: <strong>{{ t.buyer_name }}</strong>, {{ inv.buyer.address }}</td>
+    <td class="num">GSTIN/UIN: {{ t.buyer_gstin }}</td>
+  </tr>
+</table>
+{% include "_items.html.j2" %}
+{% include "_totals.html.j2" %}
+</body></html>

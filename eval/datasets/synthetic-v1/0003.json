@@ -1,0 +1,64 @@
+{
+  "invoice_number": "INV/25-26/5549",
+  "invoice_date": "2026-01-06",
+  "seller_name": "Misra Distributors",
+  "seller_gstin": "33PWDTF9595C7ZQ",
+  "buyer_name": "Parmar Pvt Ltd",
+  "buyer_gstin": "33YAFAV8777T9ZC",
+  "taxable_total": "1376629.76",
+  "cgst": "82597.79",
+  "sgst": "82597.79",
+  "igst": "0.00",
+  "grand_total": "1541825.00",
+  "line_items": [
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "16",
+      "rate": "25016.22",
+      "taxable_value": "400259.52"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "17",
+      "rate": "10563.18",
+      "taxable_value": "179574.06"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "14",
+      "rate": "579.33",
+      "taxable_value": "8110.62"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "4",
+      "rate": "539.54",
+      "taxable_value": "2158.16"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "5",
+      "rate": "63316.99",
+      "taxable_value": "316584.95"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "13",
+      "rate": "8799.44",
+      "taxable_value": "114392.72"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "17",
+      "rate": "20914.69",
+      "taxable_value": "355549.73"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "invoice_number": "GST-7679",
+  "invoice_date": "2025-08-31",
+  "seller_name": "Saxena Traders",
+  "seller_gstin": "29VVXHU8575Z4ZZ",
+  "buyer_name": "Pant Industries",
+  "buyer_gstin": "36PQDAS5136C6ZA",
+  "taxable_total": "662105.45",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "185389.53",
+  "grand_total": "847495.00",
+  "line_items": [
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "25",
+      "rate": "12753.87",
+      "taxable_value": "318846.75"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "7",
+      "rate": "271.50",
+      "taxable_value": "1900.50"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "3",
+      "rate": "38012.62",
+      "taxable_value": "114037.86"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "15",
+      "rate": "289.21",
+      "taxable_value": "4338.15"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "24",
+      "rate": "217.69",
+      "taxable_value": "5224.56"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "19",
+      "rate": "11092.61",
+      "taxable_value": "210759.59"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "3",
+      "rate": "2332.68",
+      "taxable_value": "6998.04"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "invoice_number": "INV/25-26/7768",
+  "invoice_date": "2026-03-16",
+  "seller_name": "Dash Pvt Ltd",
+  "seller_gstin": "08GYPAC7806W7ZV",
+  "buyer_name": "Natt & Sons",
+  "buyer_gstin": "32POPPJ4151T5ZT",
+  "taxable_total": "818852.44",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "98262.29",
+  "grand_total": "917115.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "5",
+      "rate": "438.92",
+      "taxable_value": "2194.60"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "14",
+      "rate": "58185.71",
+      "taxable_value": "814599.94"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "5",
+      "rate": "411.58",
+      "taxable_value": "2057.90"
+    }
+  ]
+}

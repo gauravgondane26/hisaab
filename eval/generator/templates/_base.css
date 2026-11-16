@@ -1,0 +1,6 @@
+@page { size: A4; margin: 14mm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #111; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 4px 6px; vertical-align: top; }
+.num { text-align: right; white-space: nowrap; }
+.muted { color: #555; }

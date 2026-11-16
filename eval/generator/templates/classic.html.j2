@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tax Invoice {{ t.invoice_number }}</title>
+<style>
+{% include "_base.css" %}
+h1 { text-align: center; font-size: 15pt; letter-spacing: 2px; border-bottom: 2px solid #111; padding-bottom: 6px; }
+.box { border: 1px solid #111; }
+.items th, .items td { border: 1px solid #111; }
+.items th { background: #eee; }
+.totals { width: 45%; margin-left: auto; margin-top: 8px; }
+.totals td { border: 1px solid #111; }
+.grand td { font-weight: bold; }
+</style></head>
+<body>
+<h1>TAX INVOICE</h1>
+<table class="box">
+  <tr>
+    <td style="width:60%">
+      <strong>{{ t.seller_name }}</strong><br>{{ inv.seller.address }}<br>
+      GSTIN: {{ t.seller_gstin }}
+    </td>
+    <td>
+      Invoice No: {{ t.invoice_number }}<br>
+      Invoice Date: {{ fdate(t.invoice_date) }}<br>
+      Place of Supply: {{ inv.buyer.state }}
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2"><span class="muted">Bill To</span><br>
+      <strong>{{ t.buyer_name }}</strong><br>{{ inv.buyer.address }}<br>
+      GSTIN: {{ t.buyer_gstin }}
+    </td>
+  </tr>
+</table>
+<br>
+{% include "_items.html.j2" %}
+{% include "_totals.html.j2" %}
+<p style="margin-top:40px; text-align:right">For {{ t.seller_name }}<br><br><br>Authorised Signatory</p>
+</body></html>

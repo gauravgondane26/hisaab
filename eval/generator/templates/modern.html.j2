@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tax Invoice {{ t.invoice_number }}</title>
+<style>
+{% include "_base.css" %}
+.header { display: flex; justify-content: space-between; align-items: flex-start; }
+.brand { font-size: 17pt; font-weight: bold; color: #1d3c6e; }
+.tag { font-size: 12pt; color: #1d3c6e; text-align: right; }
+.parties { display: flex; gap: 20px; margin: 16px 0; }
+.parties > div { flex: 1; background: #f3f5f9; padding: 8px; }
+.items th { background: #1d3c6e; color: #fff; text-align: left; }
+.items td { border-bottom: 1px solid #ccd; }
+.totals { width: 40%; margin-left: auto; margin-top: 10px; }
+.grand td { border-top: 2px solid #1d3c6e; font-weight: bold; font-size: 11pt; }
+</style></head>
+<body>
+<div class="header">
+  <div>
+    <div class="brand">{{ t.seller_name }}</div>
+    <div class="muted">{{ inv.seller.address }}</div>
+    <div>GSTIN {{ t.seller_gstin }}</div>
+  </div>
+  <div class="tag">Tax Invoice<br>
+    <span style="font-size:9.5pt; color:#111">No. {{ t.invoice_number }}<br>Dated {{ fdate(t.invoice_date) }}</span>
+  </div>
+</div>
+<div class="parties">
+  <div><span class="muted">Billed to</span><br><strong>{{ t.buyer_name }}</strong><br>{{ inv.buyer.address }}<br>GSTIN {{ t.buyer_gstin }}</div>
+  <div><span class="muted">Place of supply</span><br>{{ inv.buyer.state }}</div>
+</div>
+{% include "_items.html.j2" %}
+{% include "_totals.html.j2" %}
+<p class="muted" style="margin-top:30px">This is a computer generated invoice.</p>
+</body></html>

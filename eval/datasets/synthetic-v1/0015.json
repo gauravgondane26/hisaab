@@ -1,0 +1,36 @@
+{
+  "invoice_number": "GST-2632",
+  "invoice_date": "2025-06-13",
+  "seller_name": "Gole Solutions LLP",
+  "seller_gstin": "19HWCAY1558Z4ZM",
+  "buyer_name": "Seshadri Traders",
+  "buyer_gstin": "19FPKPY3796Q1Z8",
+  "taxable_total": "821109.36",
+  "cgst": "20527.73",
+  "sgst": "20527.73",
+  "igst": "0.00",
+  "grand_total": "862165.00",
+  "line_items": [
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "7",
+      "rate": "12042.44",
+      "taxable_value": "84297.08"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "22",
+      "rate": "10373.14",
+      "taxable_value": "228209.08"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "6",
+      "rate": "84767.20",
+      "taxable_value": "508603.20"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "invoice_number": "INV/25-26/5492",
+  "invoice_date": "2025-04-30",
+  "seller_name": "Pradhan Enterprises",
+  "seller_gstin": "07UVHFV7719E8Z0",
+  "buyer_name": "Murty Traders",
+  "buyer_gstin": "19XHIAI9721H2Z9",
+  "taxable_total": "197577.33",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "55321.65",
+  "grand_total": "252899.00",
+  "line_items": [
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "12",
+      "rate": "461.77",
+      "taxable_value": "5541.24"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "23",
+      "rate": "7586.66",
+      "taxable_value": "174493.18"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "1",
+      "rate": "17542.91",
+      "taxable_value": "17542.91"
+    }
+  ]
+}

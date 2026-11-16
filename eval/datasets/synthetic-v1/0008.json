@@ -1,0 +1,50 @@
+{
+  "invoice_number": "A/4587/25-26",
+  "invoice_date": "2025-10-10",
+  "seller_name": "Tella Distributors",
+  "seller_gstin": "33MEVHA9528R6ZN",
+  "buyer_name": "Walia Enterprises",
+  "buyer_gstin": "33IDLPA8611X9ZH",
+  "taxable_total": "386695.63",
+  "cgst": "23201.74",
+  "sgst": "23201.74",
+  "igst": "0.00",
+  "grand_total": "433099.00",
+  "line_items": [
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "11",
+      "rate": "29416.89",
+      "taxable_value": "323585.79"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "9",
+      "rate": "194.83",
+      "taxable_value": "1753.47"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "1",
+      "rate": "2332.07",
+      "taxable_value": "2332.07"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "4",
+      "rate": "14073.74",
+      "taxable_value": "56294.96"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "6",
+      "rate": "454.89",
+      "taxable_value": "2729.34"
+    }
+  ]
+}

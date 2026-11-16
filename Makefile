@@ -20,7 +20,7 @@ migrate:
 	@echo "not yet: W1D4" && exit 1
 
 seed-data:
-	@echo "not yet: W1D2" && exit 1
+	docker compose run --rm generator python -m eval.generator --seed 42 --count 20 --out eval/datasets/synthetic-v1
 
 eval:
 	@echo "not yet: W1D7 (usage: make eval CONFIG=eval/configs/<name>.yaml)" && exit 1

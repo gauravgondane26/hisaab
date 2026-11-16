@@ -1,0 +1,29 @@
+{
+  "invoice_number": "INV/25-26/6156",
+  "invoice_date": "2025-06-27",
+  "seller_name": "Sangha Distributors",
+  "seller_gstin": "29CPXAI6397O2Z8",
+  "buyer_name": "Chauhan Solutions LLP",
+  "buyer_gstin": "07ZVBTM7937V7ZF",
+  "taxable_total": "243487.14",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "43827.69",
+  "grand_total": "287315.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "3",
+      "rate": "309.88",
+      "taxable_value": "929.64"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "25",
+      "rate": "9702.30",
+      "taxable_value": "242557.50"
+    }
+  ]
+}

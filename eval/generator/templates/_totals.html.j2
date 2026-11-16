@@ -1,0 +1,11 @@
+<table class="totals">
+  <tr><td>Taxable Value</td><td class="num">{{ currency }} {{ money(t.taxable_total) }}</td></tr>
+  {% if inv.intra_state %}
+  <tr><td>CGST @ {{ half_rate }}%</td><td class="num">{{ currency }} {{ money(t.cgst) }}</td></tr>
+  <tr><td>SGST @ {{ half_rate }}%</td><td class="num">{{ currency }} {{ money(t.sgst) }}</td></tr>
+  {% else %}
+  <tr><td>IGST @ {{ inv.gst_rate }}%</td><td class="num">{{ currency }} {{ money(t.igst) }}</td></tr>
+  {% endif %}
+  <tr><td>Round Off</td><td class="num">{{ money(inv.round_off) }}</td></tr>
+  <tr class="grand"><td>Grand Total</td><td class="num">{{ currency }} {{ money(t.grand_total) }}</td></tr>
+</table>

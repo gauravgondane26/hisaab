@@ -1,0 +1,64 @@
+{
+  "invoice_number": "GST-4577",
+  "invoice_date": "2025-10-27",
+  "seller_name": "Mandal Agencies",
+  "seller_gstin": "24JOUFF3209Y5Z9",
+  "buyer_name": "Babu Distributors",
+  "buyer_gstin": "09RUNPC2316E7ZB",
+  "taxable_total": "1019701.35",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "183546.24",
+  "grand_total": "1203248.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "6",
+      "rate": "12967.32",
+      "taxable_value": "77803.92"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "23",
+      "rate": "456.91",
+      "taxable_value": "10508.93"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "21",
+      "rate": "308.42",
+      "taxable_value": "6476.82"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "25",
+      "rate": "559.04",
+      "taxable_value": "13976.00"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "12",
+      "rate": "17787.43",
+      "taxable_value": "213449.16"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "24",
+      "rate": "28550.66",
+      "taxable_value": "685215.84"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "4",
+      "rate": "3067.67",
+      "taxable_value": "12270.68"
+    }
+  ]
+}

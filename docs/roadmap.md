@@ -21,21 +21,21 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] `.env.example` with every variable from PLAN.md section 5; `.env` gitignored
 - [x] `Makefile` with `up`, `down`, `test` (other targets stubbed with a "not yet" message)
 - [x] CI workflow: ruff, pytest, ESLint, Vitest
-- [ ] Dev tooling from PLAN.md section 4: Ponytail, Vercel agent skills (ask before OmniRoute)
-- [ ] Decision records for anything chosen on the day (e.g. `001-monorepo-layout.md`)
+- [ ] Dev tooling from PLAN.md section 4: Ponytail, Vercel agent skills (ask before OmniRoute) — left to the user (Claude Code `/plugin` and `npx skills` installs)
+- [x] Decision records for anything chosen on the day (e.g. `001-monorepo-layout.md`)
 
 **Done when:** `make up` starts everything and CI is green.
 
 ### W1D2: Synthetic invoice generator v1
 
-- [ ] `eval/generator` package: Faker `en_IN`, one seeded `random.Random` passed everywhere (no global randomness)
-- [ ] GSTIN generator using the section 6 checksum (shared with or tested against `packages/validators` once it exists)
-- [ ] Invoice model: seller/buyer, intra-state vs inter-state tax (CGST+SGST or IGST), 1 to 10 line items with HSN/SAC, `Decimal` amounts, round-off
-- [ ] 3 HTML templates (different layouts, date formats, number formatting)
-- [ ] PDF rendering with WeasyPrint (pin fonts so output is byte-stable)
-- [ ] Ground-truth JSON beside each PDF matching the `packages/schemas` extraction schema
-- [ ] CLI: `python -m eval.generator --seed N --count 20 --out eval/datasets/synthetic-v1`; wire to `make seed-data`
-- [ ] Test: same seed twice produces identical ground truth and identical PDF hashes
+- [x] `eval/generator` package: Faker `en_IN`, one seeded `random.Random` passed everywhere (no global randomness)
+- [x] GSTIN generator using the section 6 checksum (shared with or tested against `packages/validators` once it exists)
+- [x] Invoice model: seller/buyer, intra-state vs inter-state tax (CGST+SGST or IGST), 1 to 10 line items with HSN/SAC, `Decimal` amounts, round-off
+- [x] 3 HTML templates (different layouts, date formats, number formatting)
+- [x] PDF rendering with WeasyPrint (pin fonts so output is byte-stable)
+- [x] Ground-truth JSON beside each PDF matching the `packages/schemas` extraction schema
+- [x] CLI: `python -m eval.generator --seed N --count 20 --out eval/datasets/synthetic-v1`; wire to `make seed-data`
+- [x] Test: same seed twice produces identical ground truth and identical PDF hashes
 
 **Done when:** 20 labeled PDFs regenerate identically from a seed.
 

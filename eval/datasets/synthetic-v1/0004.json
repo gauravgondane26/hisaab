@@ -1,0 +1,85 @@
+{
+  "invoice_number": "GST-7054",
+  "invoice_date": "2026-02-25",
+  "seller_name": "Mutti Enterprises",
+  "seller_gstin": "36MFOHG4545Q1ZW",
+  "buyer_name": "Dua Solutions LLP",
+  "buyer_gstin": "32SMGPJ8973J4Z2",
+  "taxable_total": "1547703.62",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "185724.43",
+  "grand_total": "1733428.00",
+  "line_items": [
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "17",
+      "rate": "2813.92",
+      "taxable_value": "47836.64"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "9",
+      "rate": "309.08",
+      "taxable_value": "2781.72"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "23",
+      "rate": "1600.11",
+      "taxable_value": "36802.53"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "24",
+      "rate": "230.63",
+      "taxable_value": "5535.12"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "7",
+      "rate": "62794.35",
+      "taxable_value": "439560.45"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "4",
+      "rate": "275.68",
+      "taxable_value": "1102.72"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "5",
+      "rate": "481.47",
+      "taxable_value": "2407.35"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "23",
+      "rate": "10913.89",
+      "taxable_value": "251019.47"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "16",
+      "rate": "46106.69",
+      "taxable_value": "737707.04"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "2",
+      "rate": "11475.29",
+      "taxable_value": "22950.58"
+    }
+  ]
+}

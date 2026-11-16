@@ -1,0 +1,17 @@
+<table class="items">
+  <thead>
+    <tr><th>#</th><th>Description</th><th>HSN/SAC</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
+  </thead>
+  <tbody>
+  {% for item in t.line_items %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ item.description }}</td>
+      <td>{{ item.hsn_sac }}</td>
+      <td class="num">{{ item.quantity }}</td>
+      <td class="num">{{ money(item.rate) }}</td>
+      <td class="num">{{ money(item.taxable_value) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

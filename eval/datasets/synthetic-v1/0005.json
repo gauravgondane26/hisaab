@@ -1,0 +1,64 @@
+{
+  "invoice_number": "GST-1184",
+  "invoice_date": "2025-12-04",
+  "seller_name": "Parekh Pvt Ltd",
+  "seller_gstin": "24GBFTX1922W4ZC",
+  "buyer_name": "Biswas Enterprises",
+  "buyer_gstin": "24NSACO0380C6ZK",
+  "taxable_total": "784483.03",
+  "cgst": "47068.98",
+  "sgst": "47068.98",
+  "igst": "0.00",
+  "grand_total": "878621.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "16",
+      "rate": "361.51",
+      "taxable_value": "5784.16"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "24",
+      "rate": "250.30",
+      "taxable_value": "6007.20"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "20",
+      "rate": "13601.58",
+      "taxable_value": "272031.60"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "23",
+      "rate": "372.99",
+      "taxable_value": "8578.77"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "11",
+      "rate": "42058.08",
+      "taxable_value": "462638.88"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "9",
+      "rate": "2639.03",
+      "taxable_value": "23751.27"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "15",
+      "rate": "379.41",
+      "taxable_value": "5691.15"
+    }
+  ]
+}

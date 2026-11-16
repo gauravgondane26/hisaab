@@ -1,0 +1,64 @@
+{
+  "invoice_number": "G/1743/25-26",
+  "invoice_date": "2025-05-04",
+  "seller_name": "Ramakrishnan Distributors",
+  "seller_gstin": "33YRVCS3233M2Z8",
+  "buyer_name": "Gera & Sons",
+  "buyer_gstin": "33CODTP2887T9ZJ",
+  "taxable_total": "1650931.06",
+  "cgst": "99055.86",
+  "sgst": "99055.86",
+  "igst": "0.00",
+  "grand_total": "1849043.00",
+  "line_items": [
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "18",
+      "rate": "614.80",
+      "taxable_value": "11066.40"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "16",
+      "rate": "1983.48",
+      "taxable_value": "31735.68"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "21",
+      "rate": "5871.11",
+      "taxable_value": "123293.31"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "22",
+      "rate": "48160.20",
+      "taxable_value": "1059524.40"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "7",
+      "rate": "2442.73",
+      "taxable_value": "17099.11"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "24",
+      "rate": "515.77",
+      "taxable_value": "12378.48"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "23",
+      "rate": "17210.16",
+      "taxable_value": "395833.68"
+    }
+  ]
+}
