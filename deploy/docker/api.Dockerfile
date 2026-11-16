@@ -8,7 +8,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
 COPY apps/api/src apps/api/src
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-default-groups
 
 EXPOSE 8000
 CMD ["uvicorn", "hisaab_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
