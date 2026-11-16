@@ -44,8 +44,8 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] `ValidationResult` type: `passed`, `reason`, `fields` (implicated field names)
 - [x] Normalizers with tests first: amounts, dates (DD/MM/YYYY, DD-MM-YYYY, DD Mon YYYY), GSTIN, names
 - [x] GSTIN format + checksum: failing tests first, including at least 3 known-valid GSTINs and invalid cases (bad length, bad state code, bad PAN pattern, missing `Z`, wrong check char)
-- [ ] Tax consistency (same state → CGST = SGST, IGST 0; different state → IGST only)
-- [ ] Totals (line items sum to `taxable_total`; components sum to `grand_total`; ₹1.00 tolerance, boundary tests at 1.00 and 1.01)
+- [x] Tax consistency (same state → CGST = SGST, IGST 0; different state → IGST only)
+- [x] Totals (line items sum to `taxable_total`; components sum to `grand_total`; ₹1.00 tolerance, boundary tests at 1.00 and 1.01)
 - [ ] Dates (valid calendar date, not in the future; inject "today" for testability)
 - [ ] Required fields
 - [ ] `run_all(extraction) -> list[ValidationResult]`
