@@ -17,7 +17,7 @@ lint:
 
 # Stubs until their roadmap day lands.
 migrate:
-	@echo "not yet: W1D4" && exit 1
+	uv run alembic -c apps/api/alembic.ini upgrade head
 
 seed-data:
 	docker compose run --rm generator python -m eval.generator --seed 42 --count 20 --out eval/datasets/synthetic-v1

@@ -54,8 +54,8 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 ### W1D4: Migrations and upload
 
-- [ ] SQLAlchemy 2.x models + Alembic setup; `make migrate`
-- [ ] Migration: `documents`, `extraction_attempts` (unique on `document_id, tier`), `field_values`, `final_fields`
+- [x] SQLAlchemy 2.x models + Alembic setup; `make migrate`
+- [x] Migration: `documents`, `extraction_attempts` (unique on `document_id, tier`), `field_values`, `final_fields`
 - [ ] S3 client wrapper (MinIO locally) configured from env
 - [ ] `POST /documents`: validate file type/size, store object, create `documents` row with status `uploaded`, return id
 - [ ] `GET /documents` and `GET /documents/{id}` (basic version)
