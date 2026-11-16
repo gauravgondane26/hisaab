@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Start here
 
-`PLAN.md` is the single source of truth. Read it fully before writing any code. This file only summarizes the parts that are easy to get wrong.
+`docs/PLAN.md` is the single source of truth. Read it fully before writing any code. This file only summarizes the parts that are easy to get wrong.
 
-- `roadmap.md` breaks each week into day-level sub-tasks. PLAN.md wins if they conflict.
+- `docs/roadmap.md` breaks each week into day-level sub-tasks. PLAN.md wins if they conflict.
 - Work through PLAN.md section 12 (Build order) in order, one task at a time. A task is done only when its "Done when" line is true and tests pass.
 - Tick the task's checkbox in PLAN.md and `roadmap.md` when done.
 
@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-The repo currently contains only PLAN.md; W1D1 (monorepo skeleton) has not been done. Update this section and the Commands section as the skeleton lands.
+The repo currently contains only the docs; W1D1 (monorepo skeleton) has not been done. Update this section and the Commands section as the skeleton lands.
 
 ## Commands (planned, per PLAN.md section 5)
 
