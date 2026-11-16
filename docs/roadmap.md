@@ -20,7 +20,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] `docker-compose.yml`: Postgres 16, Redis, S3-compatible store (RustFS, see decision 001; bucket auto-created), api
 - [x] `.env.example` with every variable from PLAN.md section 5; `.env` gitignored
 - [x] `Makefile` with `up`, `down`, `test` (other targets stubbed with a "not yet" message)
-- [ ] CI workflow: ruff, pytest, ESLint, Vitest
+- [x] CI workflow: ruff, pytest, ESLint, Vitest
 - [ ] Dev tooling from PLAN.md section 4: Ponytail, Vercel agent skills (ask before OmniRoute)
 - [ ] Decision records for anything chosen on the day (e.g. `001-monorepo-layout.md`)
 
