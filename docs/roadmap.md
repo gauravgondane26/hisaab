@@ -35,7 +35,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] PDF rendering with WeasyPrint (pin fonts so output is byte-stable)
 - [x] Ground-truth JSON beside each PDF matching the `packages/schemas` extraction schema
 - [x] CLI: `python -m eval.generator --seed N --count 20 --out eval/datasets/synthetic-v1`; wire to `make seed-data`
-- [ ] Test: same seed twice produces identical ground truth and identical PDF hashes
+- [x] Test: same seed twice produces identical ground truth and identical PDF hashes
 
 **Done when:** 20 labeled PDFs regenerate identically from a seed.
 
