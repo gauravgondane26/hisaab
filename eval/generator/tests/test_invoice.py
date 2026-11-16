@@ -3,8 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from eval.generator.gstin import checksum_char
 from eval.generator.invoice import FY_START, build_invoice
+from hisaab_validators.gstin import gstin_error
 
 INVOICES = [build_invoice(random.Random(seed)) for seed in range(200)]
 
@@ -29,7 +29,7 @@ def test_every_field_filled_and_gstins_valid() -> None:
         assert all(v not in (None, "") for v in t.model_dump().values())
         assert 1 <= len(t.line_items) <= 10
         for gstin in (t.seller_gstin, t.buyer_gstin):
-            assert checksum_char(gstin[:14]) == gstin[14]
+            assert gstin_error(gstin) is None
         assert t.invoice_date >= FY_START
 
 
