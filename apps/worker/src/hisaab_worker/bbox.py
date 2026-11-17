@@ -12,9 +12,11 @@ from hisaab_worker.extraction import AMOUNT_FIELDS, GSTIN_FIELDS, field_text
 # compared with look-alikes folded together.
 LOOKALIKES = str.maketrans("oqdilzsgb|", "0001125681")
 MAX_WINDOW = 8  # longest run of OCR words one value may span (e.g. a long company name)
+MAX_AMOUNT_WINDOW = 3  # an amount spans at most a few words, e.g. "₹ 4,35,451.10"
 
 
-def _canon(field: str, text: str) -> str | None:
+def canon(field: str, text: str) -> str | None:
+    """`text` in the field's comparison form (the eval's normalization), or None."""
     try:
         if field in AMOUNT_FIELDS:
             return f"{normalize_amount(text):.2f}"
@@ -38,7 +40,7 @@ def match_bboxes(ext: InvoiceExtraction, ocr: OCRResult) -> dict[str, dict[str, 
     boxes: dict[str, dict[str, Any] | None] = {}
     for field in SCALAR_FIELDS:
         value = field_text(ext, field)
-        target = _canon(field, value) if value is not None else None
+        target = canon(field, value) if value is not None else None
         boxes[field] = _find(field, target, ocr, used) if target else None
     return boxes
 
@@ -51,7 +53,7 @@ def _find(field: str, target: str, ocr: OCRResult, used: set) -> dict[str, Any] 
                 if any((page.number, j) in used for j in range(i, i + n)):
                     break  # longer runs from i would overlap the claimed word too
                 run = words[i : i + n]
-                if _canon(field, " ".join(w.text for w in run)) == target:
+                if canon(field, " ".join(w.text for w in run)) == target:
                     used.update((page.number, j) for j in range(i, i + n))
                     return {
                         "page": page.number,

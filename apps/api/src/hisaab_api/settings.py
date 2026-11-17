@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     strong_model: str = ""
     max_daily_spend_usd: Decimal = Decimal("5.00")
     prices_path: str = "config/prices.yaml"
+    confidence_path: str = "config/confidence.yaml"
 
 
 @lru_cache

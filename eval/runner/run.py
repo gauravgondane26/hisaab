@@ -22,6 +22,9 @@ from hisaab_worker.pipeline import ocr_key, run_extraction, run_ocr
 
 log = logging.getLogger(__name__)
 
+# Checks derived from the line items are scored with the line items' confidence.
+LINE_ITEM_CHECKS = {"line_item_count": "line_items", "line_items_sum": "line_items"}
+
 
 def load_or_run_ocr(doc: Document, store: ObjectStore, engine: OCREngine) -> OCRResult:
     """Cached OCR is reused only if the same engine and settings produced it."""
@@ -50,7 +53,7 @@ def run_eval(
         cases = session.scalars(select(EvalCase).where(EvalCase.document_id == doc.id)).all()
         ocr = load_or_run_ocr(doc, store, engine)
         extraction = run_extraction(config.tier, ocr, llm, gstin_repair=config.gstin_repair)
-        cost = extraction.llm.cost_usd
+        cost = extraction.cost_usd
         total += cost
         share = (cost / len(cases)).quantize(Decimal("0.000001"))
         for case in cases:
@@ -62,6 +65,9 @@ def run_eval(
                     predicted=predicted,
                     expected=case.expected_value,
                     correct=is_correct(case.field_name, predicted, case.expected_value),
+                    confidence=extraction.confidence.get(
+                        LINE_ITEM_CHECKS.get(case.field_name, case.field_name)
+                    ),
                     tier_used=config.tier,
                     cost_usd=share,
                 )

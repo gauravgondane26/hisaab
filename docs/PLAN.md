@@ -232,7 +232,7 @@ Mark each box when done. "Done when" is the acceptance test.
 ### Week 2: strong tier and the cascade
 
 - [x] **W2D8** Strong-tier extraction behind the same interface. Run `strong-only`. Done when: both baselines are stored in `eval_runs`.
-- [ ] **W2D9** Confidence scoring per field (section 7). Done when: every `field_value` carries a confidence.
+- [x] **W2D9** Confidence scoring per field (section 7). Done when: every `field_value` carries a confidence.
 - [ ] **W2D10** Cascade router v1 (section 7). Done when: one document can finish with fields from two tiers.
 - [ ] **W2D11** Threshold in config and the four cascade configs. Done when: four cascade runs exist.
 - [ ] **W2D12** Cost accounting from `prices.yaml`. Done when: totals match the provider usage dashboard within a few percent.

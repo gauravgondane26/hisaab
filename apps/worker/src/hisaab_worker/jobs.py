@@ -112,14 +112,17 @@ def _save_attempt(
         prompt_version=prompt_version(
             None if set(run.fields) >= {*SCALAR_FIELDS, "line_items"} else run.fields
         ),
-        cost_usd=run.llm.cost_usd,
-        latency_ms=run.llm.latency_ms,
+        cost_usd=run.cost_usd,  # both samples when model_signal needed a second one
+        latency_ms=run.latency_ms,
         raw_output={
             "response": run.llm.raw,
             "usage": asdict(run.llm.usage),
             "normalization_errors": run.normalization_errors,
             "gstin_repairs": run.gstin_repairs,
             "fields": list(run.fields),
+            "second_sample": None
+            if run.second_llm is None
+            else {"response": run.second_llm.raw, "usage": asdict(run.second_llm.usage)},
         },
     )
     session.add(attempt)
@@ -132,7 +135,8 @@ def _save_attempt(
                 attempt_id=attempt.id,
                 field_name=field,
                 value=field_text(run.extraction, field),
-                validator_passed=passed.get(field),
+                confidence=run.confidence[field],
+                validator_passed=passed.get(field, True),  # no validator failed
                 bbox=run.bboxes.get(field),
             )
         )
@@ -143,7 +147,8 @@ def _save_attempt(
                 attempt_id=attempt.id,
                 field_name="line_items",
                 value=json.dumps(items),
-                validator_passed=passed.get("line_items"),
+                confidence=run.confidence["line_items"],
+                validator_passed=passed.get("line_items", True),
             )
         )
     return attempt

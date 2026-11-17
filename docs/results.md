@@ -13,8 +13,20 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 | 5 | `strong-only` | + line removal | yes | synthetic-v1 (20) | 97.3% | 85.0% | $0.007213 |
 | 10 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **99.1%** | **90.0%** | $0.000473 |
 | 11 | `cheap-only-heldout` | + line removal + row reading (psm 4) | yes | synthetic-heldout (12) | **97.7%** | **91.7%** | $0.000364 |
+| 12 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | 99.1% | 90.0% | $0.007099 |
 
-Runs 1–4, 10, 11 use `gpt-6-luna` (cheap tier), run 5 `gpt-6.1-sol` (strong tier); all use prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf` (OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists. **The strong-only baseline (run 5) predates the reading-order fix, so cheap vs strong should be compared again on the current OCR before the cascade runs.**
+Runs 1–4, 10, 11 use `gpt-6-luna` (cheap tier), runs 5 and 12 `gpt-6.1-sol` (strong tier); all use prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08` (runs 10–12 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
+
+## Both baselines on current OCR (W2D9)
+
+| | cheap-only (run 10) | strong-only (run 12) |
+| --- | --- | --- |
+| Scalar field accuracy | 218/220 (99.1%) | 218/220 (99.1%) |
+| Document accuracy | 18/20 (90.0%) | 18/20 (90.0%) |
+| Line item count correct | 19/20 (95.0%) | 17/20 (85.0%) |
+| Cost per document | $0.000473 | $0.007099 (15.0×) |
+
+Both tiers miss the same two scalar fields: `seller_gstin` on `0002` and `0015`, where the OCR text itself is wrong (`O0O7EDRPEO846V7ZF`, `LYHWCAY1558Z4ZM`) and both models copy it as printed. On line items the strong tier is worse: it misses `0012` like the cheap tier, plus `0003` and `0015`. **On synthetic-v1 the cascade has no accuracy to gain over cheap-only with the current prompt and OCR text; the only headroom is the two GSTINs, which need escalation to bring something new (the failure reason, or different evidence), not just a stronger model.**
 
 ## OCR reading order (W2D8b)
 

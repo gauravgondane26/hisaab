@@ -1,0 +1,13 @@
+# Per-field confidence (PLAN.md section 7):
+#   confidence = validator * validator_signal + ocr * ocr_agreement + model * model_signal
+# Weights must sum to 1. Tune them with the calibration table (W3), not by guessing.
+weights:
+  validator: 0.5
+  ocr: 0.3
+  model: 0.2
+
+# How many times each tier is asked the same question. With 2, model_signal is whether the two
+# answers agree (the cheap model gives no logprobs; decision 006). With 1, model_signal is 0.5.
+samples:
+  cheap: 2
+  strong: 1
