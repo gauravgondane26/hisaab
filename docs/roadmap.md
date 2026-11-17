@@ -121,7 +121,7 @@ The W1D7 baseline showed OCR, not the model, caps accuracy: Tesseract loses the 
 
 - [x] Strong-tier step behind the same `LLMClient`, writing an attempt with tier `strong`
 - [x] Support extracting a subset of fields (needed for escalation later)
-- [ ] `eval/configs/strong-only.yaml`; run it
+- [x] `eval/configs/strong-only.yaml`; run it
 
 **Done when:** both baselines are stored in `eval_runs`.
 
