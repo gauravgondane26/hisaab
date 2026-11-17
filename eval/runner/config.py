@@ -15,6 +15,8 @@ class EvalConfig(BaseModel):
     # "single": every document goes to one tier. The cascade mode arrives in W2D10.
     mode: Literal["single"]
     tier: Literal["cheap", "strong"]
+    # Correct OCR look-alike characters in GSTINs when the checksum allows exactly one fix.
+    gstin_repair: bool = True
 
     @classmethod
     def load(cls, path: str | Path) -> "EvalConfig":

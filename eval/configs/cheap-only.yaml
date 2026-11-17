@@ -3,3 +3,4 @@ name: cheap-only
 dataset: synthetic-v1
 mode: single
 tier: cheap
+gstin_repair: true

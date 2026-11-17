@@ -2,6 +2,7 @@
 
 from hisaab_schemas import InvoiceExtraction, LineItem
 from hisaab_schemas.llm import LLMInvoice
+from hisaab_validators.gstin import gstin_error, repair_gstin
 from hisaab_validators.normalize import normalize_amount, normalize_date, normalize_gstin
 
 AMOUNT_FIELDS = ("taxable_total", "cgst", "sgst", "igst", "grand_total")
@@ -9,10 +10,18 @@ GSTIN_FIELDS = ("seller_gstin", "buyer_gstin")
 TEXT_FIELDS = ("invoice_number", "seller_name", "buyer_name")
 
 
-def to_extraction(llm: LLMInvoice) -> tuple[InvoiceExtraction, dict[str, str]]:
-    """Normalize each field; a value that can't be normalized becomes None and is reported."""
+def to_extraction(
+    llm: LLMInvoice, gstin_repair: bool = True
+) -> tuple[InvoiceExtraction, dict[str, str], dict[str, str]]:
+    """Normalize each field; a value that can't be normalized becomes None and is reported.
+
+    With `gstin_repair`, an invalid GSTIN is corrected when its OCR look-alike characters
+    have exactly one checksum-valid fix (see `repair_gstin`). Returns the extraction, the
+    normalization errors, and the repairs made ({field: value before repair}).
+    """
     values: dict = {}
     errors: dict[str, str] = {}
+    repairs: dict[str, str] = {}
 
     def attempt(field: str, raw: str | None, fn) -> None:
         if raw is None or not raw.strip():
@@ -32,6 +41,15 @@ def to_extraction(llm: LLMInvoice) -> tuple[InvoiceExtraction, dict[str, str]]:
         attempt(field, getattr(llm, field), normalize_amount)
     attempt("invoice_date", llm.invoice_date, normalize_date)
 
+    if gstin_repair:
+        for field in GSTIN_FIELDS:
+            value = values.get(field)
+            if value and gstin_error(value):
+                fixed = repair_gstin(value)
+                if fixed is not None:
+                    repairs[field] = value
+                    values[field] = fixed
+
     items = []
     for i, item in enumerate(llm.line_items):
         try:
@@ -46,7 +64,7 @@ def to_extraction(llm: LLMInvoice) -> tuple[InvoiceExtraction, dict[str, str]]:
             )
         except ValueError as exc:
             errors[f"line_items[{i}]"] = str(exc)
-    return InvoiceExtraction(**values, line_items=items), errors
+    return InvoiceExtraction(**values, line_items=items), errors, repairs
 
 
 def field_text(ext: InvoiceExtraction, field: str) -> str | None:

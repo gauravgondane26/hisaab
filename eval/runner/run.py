@@ -49,7 +49,7 @@ def run_eval(
     for n, doc in enumerate(docs, start=1):
         cases = session.scalars(select(EvalCase).where(EvalCase.document_id == doc.id)).all()
         ocr = load_or_run_ocr(doc, store, engine)
-        extraction = run_extraction(config.tier, ocr, llm)
+        extraction = run_extraction(config.tier, ocr, llm, gstin_repair=config.gstin_repair)
         cost = extraction.llm.cost_usd
         total += cost
         share = (cost / len(cases)).quantize(Decimal("0.000001"))

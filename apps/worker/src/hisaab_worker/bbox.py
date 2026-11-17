@@ -6,8 +6,11 @@ from typing import Any
 from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
 from hisaab_schemas.ocr import OCRResult
 from hisaab_validators.normalize import normalize_amount, normalize_date
-from hisaab_worker.extraction import AMOUNT_FIELDS, field_text
+from hisaab_worker.extraction import AMOUNT_FIELDS, GSTIN_FIELDS, field_text
 
+# A repaired GSTIN no longer matches the OCR text character for character, so GSTINs are
+# compared with look-alikes folded together.
+LOOKALIKES = str.maketrans("oqdilzsgb|", "0001125681")
 MAX_WINDOW = 8  # longest run of OCR words one value may span (e.g. a long company name)
 
 
@@ -19,7 +22,10 @@ def _canon(field: str, text: str) -> str | None:
             return normalize_date(text).isoformat()
     except ValueError:
         return None
-    return re.sub(r"[^0-9a-z]", "", text.casefold()) or None
+    text = re.sub(r"[^0-9a-z|)]", "", text.casefold())
+    if field in GSTIN_FIELDS:
+        text = text.replace(")", "j").translate(LOOKALIKES)
+    return re.sub(r"[^0-9a-z]", "", text) or None
 
 
 def match_bboxes(ext: InvoiceExtraction, ocr: OCRResult) -> dict[str, dict[str, Any] | None]:

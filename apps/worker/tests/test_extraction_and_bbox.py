@@ -35,7 +35,7 @@ def llm_invoice(**overrides) -> LLMInvoice:
 
 
 def test_to_extraction_normalizes_as_printed_values() -> None:
-    ext, errors = to_extraction(llm_invoice())
+    ext, errors, _ = to_extraction(llm_invoice())
     assert errors == {}
     assert ext.invoice_date == date(2025, 12, 17)
     assert ext.seller_name == "Uppal Industries"
@@ -51,7 +51,7 @@ def test_unparseable_values_fail_only_their_field() -> None:
     bad_item = LLMLineItem(
         description="x", hsn_sac=None, quantity="two", rate="1", taxable_value="2"
     )
-    ext, errors = to_extraction(
+    ext, errors, _ = to_extraction(
         llm_invoice(invoice_date="31/02/2025", grand_total="about 5 lakh", line_items=[bad_item])
     )
     assert ext.invoice_date is None and ext.grand_total is None
@@ -80,7 +80,7 @@ def test_bboxes_match_normalized_values_and_keep_equal_amounts_apart() -> None:
         engine="fake",
         pages=[OCRPage(number=1, width=999, height=999, image_key="k", text="", words=page_words)],
     )
-    ext, _ = to_extraction(
+    ext, _, _ = to_extraction(
         llm_invoice(cgst="9000", sgst="9,000.00", igst="0", buyer_name="Nobody Here")
     )
     boxes = match_bboxes(ext, ocr)
@@ -92,3 +92,23 @@ def test_bboxes_match_normalized_values_and_keep_equal_amounts_apart() -> None:
     assert boxes["sgst"]["y0"] == 120  # same amount, next occurrence
     assert boxes["buyer_name"] is None  # not on the page
     assert boxes["igst"] is None  # 0.00 never printed
+
+
+def test_gstin_repair_fixes_lookalikes_and_records_the_original() -> None:
+    misread = llm_invoice(seller_gstin="O8CCAHR4038R6ZB")  # O for 0 in the state code
+    ext, _, repairs = to_extraction(misread)
+    assert ext.seller_gstin == "08CCAHR4038R6ZB"
+    assert repairs == {"seller_gstin": "O8CCAHR4038R6ZB"}
+
+    ext, _, repairs = to_extraction(misread, gstin_repair=False)
+    assert ext.seller_gstin == "O8CCAHR4038R6ZB" and repairs == {}
+
+
+def test_repaired_gstin_still_gets_its_ocr_box() -> None:
+    page = OCRPage(
+        number=1, width=999, height=999, image_key="k", text="",
+        words=words(("GSTIN:", 30), ("O8CCAHR4038R6ZB", 30)),
+    )  # fmt: skip
+    ext, _, _ = to_extraction(llm_invoice(seller_gstin="O8CCAHR4038R6ZB"))
+    boxes = match_bboxes(ext, OCRResult(engine="fake", pages=[page]))
+    assert boxes["seller_gstin"] is not None and boxes["seller_gstin"]["y0"] == 30
