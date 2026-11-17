@@ -11,7 +11,28 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 | 2 | `cheap-only` | + line removal | yes | synthetic-v1 (20) | **97.3%** | **85.0%** | $0.000654 |
 | 4 | `cheap-only-heldout` | + line removal | yes | synthetic-heldout (12, never tuned on) | **97.7%** | **91.7%** | $0.000485 |
 
-All runs use `gpt-6-luna` and prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`.
+| 5 | `strong-only` | + line removal | yes | synthetic-v1 (20) | 97.3% | 85.0% | $0.007213 |
+
+Runs 1–4 use `gpt-6-luna` (cheap tier), run 5 `gpt-6.1-sol` (strong tier); all use prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`.
+
+## Both baselines (W2D8)
+
+| | cheap-only (run 2) | strong-only (run 5) |
+| --- | --- | --- |
+| Scalar field accuracy | 214/220 (97.3%) | 214/220 (97.3%) |
+| Document accuracy | 17/20 (85.0%) | 17/20 (85.0%) |
+| Line item count correct | 16/20 (80.0%) | 14/20 (70.0%) |
+| Cost per document | $0.000654 | $0.007213 (11.0×) |
+
+Per field, the two runs are identical: `seller_name`, `buyer_name` 95%; `seller_gstin` 85%; `buyer_gstin` 95%; everything else 100%. **The strong tier gets exactly the same scalar fields wrong, at 11 times the cost.**
+
+**Why: the remaining misses are in the OCR text, not in the reading of it.**
+
+- `0009` (compact layout): the seller and buyer lines are missing from the OCR text entirely. This layout uses short dashed borders, too short to count as lines for removal, and Tesseract drops the rows around them. Both tiers correctly return null for all four party fields.
+- `0002`, `0015`: the GSTIN as OCR'd (`O0O7EDRPEO846V7ZF`, `LYHWCAY1558Z4ZM`) can't be repaired, and both tiers copy it as printed, as the prompt instructs ("copy GSTINs exactly, even if they look wrong").
+- Line items (`0004`, `0012`, `0016` for both; `0003`, `0015` strong only): Tesseract reads some bordered tables column by column (all descriptions, then all HSN codes, then amounts, with most quantities lost), so rows can't be reassembled reliably.
+
+**Implication for the cascade (W2D10).** Escalating a field to the strong tier with the same OCR text and the same prompt can't fix these misses; it only adds cost. Escalation needs to give the strong tier something the cheap tier didn't have: at least the reason for escalation (e.g. "this GSTIN fails its checksum; OCR may have confused look-alike characters"), and possibly different evidence (the page image for the escalated fields, or better OCR reading order). This is the main design question for W2D10 and Gate 1.
 
 ## OCR fixes (W2D0)
 

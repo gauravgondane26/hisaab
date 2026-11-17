@@ -1,0 +1,6 @@
+# Baseline: every document goes to the strong tier only (STRONG_MODEL in .env).
+name: strong-only
+dataset: synthetic-v1
+mode: single
+tier: strong
+gstin_repair: true
