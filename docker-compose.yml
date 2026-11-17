@@ -79,6 +79,12 @@ services:
     build:
       context: .
       dockerfile: deploy/docker/worker.Dockerfile
+    # LLM settings (provider, key, models, spend cap) come from .env; hosts below override it.
+    env_file:
+      - path: .env
+        required: false
+    # Mounted, not baked in, so edited prices apply on the next worker restart.
+    volumes: ["./config:/app/config:ro"]
     environment:
       DATABASE_URL: postgresql+psycopg://hisaab:hisaab@postgres:5432/hisaab
       REDIS_URL: redis://redis:6379/0

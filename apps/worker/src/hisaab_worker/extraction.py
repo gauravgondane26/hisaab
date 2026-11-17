@@ -1,0 +1,61 @@
+"""Turn the model's as-printed strings into a typed InvoiceExtraction, field by field."""
+
+from hisaab_schemas import InvoiceExtraction, LineItem
+from hisaab_schemas.llm import LLMInvoice
+from hisaab_validators.normalize import normalize_amount, normalize_date, normalize_gstin
+
+AMOUNT_FIELDS = ("taxable_total", "cgst", "sgst", "igst", "grand_total")
+GSTIN_FIELDS = ("seller_gstin", "buyer_gstin")
+TEXT_FIELDS = ("invoice_number", "seller_name", "buyer_name")
+
+
+def to_extraction(llm: LLMInvoice) -> tuple[InvoiceExtraction, dict[str, str]]:
+    """Normalize each field; a value that can't be normalized becomes None and is reported."""
+    values: dict = {}
+    errors: dict[str, str] = {}
+
+    def attempt(field: str, raw: str | None, fn) -> None:
+        if raw is None or not raw.strip():
+            values[field] = None
+            return
+        try:
+            values[field] = fn(raw)
+        except ValueError as exc:
+            values[field] = None
+            errors[field] = str(exc)
+
+    for field in TEXT_FIELDS:
+        attempt(field, getattr(llm, field), lambda v: " ".join(v.split()))
+    for field in GSTIN_FIELDS:
+        attempt(field, getattr(llm, field), normalize_gstin)
+    for field in AMOUNT_FIELDS:
+        attempt(field, getattr(llm, field), normalize_amount)
+    attempt("invoice_date", llm.invoice_date, normalize_date)
+
+    items = []
+    for i, item in enumerate(llm.line_items):
+        try:
+            items.append(
+                LineItem(
+                    description=" ".join(item.description.split()),
+                    hsn_sac=(item.hsn_sac or "").strip(),
+                    quantity=normalize_amount(item.quantity or ""),
+                    rate=normalize_amount(item.rate or ""),
+                    taxable_value=normalize_amount(item.taxable_value or ""),
+                )
+            )
+        except ValueError as exc:
+            errors[f"line_items[{i}]"] = str(exc)
+    return InvoiceExtraction(**values, line_items=items), errors
+
+
+def field_text(ext: InvoiceExtraction, field: str) -> str | None:
+    """Canonical string stored in field_values.value (amounts to 2 places, ISO dates)."""
+    value = getattr(ext, field)
+    if value is None:
+        return None
+    if field in AMOUNT_FIELDS:
+        return f"{value:.2f}"
+    if field == "invoice_date":
+        return value.isoformat()
+    return str(value)

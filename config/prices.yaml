@@ -1,0 +1,29 @@
+# Model prices in USD per million tokens, used to compute cost_usd on every LLM attempt.
+#
+# Fill these in from your provider's CURRENT price list on the day you run (PLAN.md rule 8).
+# Never guess. A model with a blank input/output price is refused by the LLM client, and so is
+# a model missing from this file.
+#
+# Keys must match CHEAP_MODEL / STRONG_MODEL in .env exactly. Add one entry per model:
+#
+#   <model-name>:
+#     input:        # price per 1M uncached input tokens
+#     output:       # price per 1M output tokens (includes reasoning tokens)
+#     cache_read:   # price per 1M cached input tokens (only needed if caching kicks in)
+#     cache_write:  # price per 1M tokens written to cache (replaces the input rate for them)
+#
+# OpenAI caches long prompts automatically and bills cache reads and cache writes at their own
+# rates, so OpenAI models need all four prices; the client refuses to call them otherwise.
+# cache_write is the default 30-minute write rate (1.25x input for GPT-5.6 and later).
+
+models:
+  gpt-6-luna:
+    input: 0.10
+    output: 0.50
+    cache_read: 0.01
+    cache_write: 0.125
+  gpt-6.1-sol:
+    input: 2.00
+    output: 10.00
+    cache_read: 0.10
+    cache_write: 2.50
