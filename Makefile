@@ -15,15 +15,19 @@ lint:
 	uv run ruff format --check .
 	cd apps/web && pnpm lint
 
-# Stubs until their roadmap day lands.
 migrate:
 	uv run alembic -c apps/api/alembic.ini upgrade head
 
 seed-data:
 	docker compose run --rm generator python -m eval.generator --seed 42 --count 20 --out eval/datasets/synthetic-v1
 
+# Runs in the worker image (Tesseract) against the compose stack; records the git SHA,
+# suffixed -dirty when there are uncommitted changes.
 eval:
-	@echo "not yet: W1D7 (usage: make eval CONFIG=eval/configs/<name>.yaml)" && exit 1
+	@test -n "$(CONFIG)" || (echo "usage: make eval CONFIG=eval/configs/<name>.yaml" && exit 1)
+	GIT_SHA=$$(git rev-parse HEAD)$$(git diff --quiet HEAD || echo -dirty) docker compose run --rm eval python -m eval.runner run --config $(CONFIG)
+
+# Stub until W5.
 
 kind-up:
 	@echo "not yet: W5" && exit 1

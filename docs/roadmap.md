@@ -91,11 +91,11 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 ### W1D7: First eval run
 
 - [x] Migration: `eval_cases`, `eval_runs`, `eval_results`
-- [ ] Seed `eval_cases` from generator ground truth (origin `seed`)
-- [ ] `eval/runner`: load config YAML, run pipeline functions in memory, write only to `eval_*` tables
-- [ ] Scoring: normalized exact match per scalar field, line item count, sum check, document-level accuracy, cost per document
-- [ ] `eval/configs/cheap-only.yaml`; `make eval CONFIG=...`
-- [ ] Record `git_sha` on each run
+- [x] Seed `eval_cases` from generator ground truth (origin `seed`)
+- [x] `eval/runner`: load config YAML, run pipeline functions in memory, write only to `eval_*` tables
+- [x] Scoring: normalized exact match per scalar field, line item count, sum check, document-level accuracy, cost per document
+- [x] `eval/configs/cheap-only.yaml`; `make eval CONFIG=...`
+- [x] Record `git_sha` on each run
 - [ ] Write the per-field baseline table into `docs/results.md`
 
 **Done when:** a per-field baseline table exists in the repo.
