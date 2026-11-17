@@ -1,0 +1,5 @@
+# Baseline: every document goes to the cheap tier only (CHEAP_MODEL in .env).
+name: cheap-only
+dataset: synthetic-v1
+mode: single
+tier: cheap

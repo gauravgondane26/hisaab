@@ -272,7 +272,8 @@ class OpenAIProvider:
             cache_read_tokens=cached,
             cache_write_tokens=written,
         )
-        raw = json.loads(completion.to_json())
+        # warnings=False: the SDK types `parsed` as None, so serializing our model would warn.
+        raw = json.loads(completion.model_dump_json(warnings=False))
         return ProviderResponse(choice.message.parsed, raw, usage, completion.model)
 
 

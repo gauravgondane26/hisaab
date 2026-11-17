@@ -1,0 +1,117 @@
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from sqlalchemy import func, select
+
+from eval.runner.config import EvalConfig
+from eval.runner.report import report
+from eval.runner.run import run_eval
+from eval.runner.scoring import is_correct, predicted_value
+from eval.runner.seed import expected_values, seed_dataset
+from hisaab_api.models import (
+    Document,
+    EvalCase,
+    EvalResult,
+    EvalRun,
+    ExtractionAttempt,
+    FieldValue,
+    FinalField,
+)
+from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
+
+DATASET = Path(__file__).resolve().parents[2] / "datasets" / "synthetic-v1"
+CHECKS_PER_DOC = len(SCALAR_FIELDS) + 2  # + line_item_count, line_items_sum
+CONFIG = EvalConfig(name="cheap-only", dataset="synthetic-v1", mode="single", tier="cheap")
+
+
+def truth(doc_id: str) -> InvoiceExtraction:
+    return InvoiceExtraction.model_validate_json((DATASET / f"{doc_id}.json").read_text())
+
+
+def count(session, model) -> int:
+    return session.scalar(select(func.count()).select_from(model))
+
+
+# --- scoring (no services needed) ---
+
+
+def test_perfect_prediction_scores_every_check_correct() -> None:
+    t = truth("0003")
+    for check, expected in expected_values(t).items():
+        assert is_correct(check, predicted_value(t, check), expected), check
+
+
+@pytest.mark.parametrize(
+    ("check", "predicted", "expected", "correct"),
+    [
+        (
+            "seller_name",
+            "  sood   AGENCIES ",
+            "Sood Agencies",
+            True,
+        ),  # names: case/space-insensitive
+        ("seller_gstin", "07EDRPEO846V7ZF", "07EDRPE0846V7ZF", False),  # O vs 0 is wrong
+        ("grand_total", None, "626271.00", False),
+        ("igst", "0.00", "0.00", True),
+        ("line_items_sum", "1000.99", "1000.00", True),  # within ±1.00
+        ("line_items_sum", "1001.01", "1000.00", False),
+    ],
+)
+def test_scoring_rules(check: str, predicted, expected, correct: bool) -> None:
+    assert is_correct(check, predicted, expected) is correct
+
+
+def test_config_file_loads() -> None:
+    path = Path(__file__).resolve().parents[2] / "configs" / "cheap-only.yaml"
+    assert EvalConfig.load(path) == CONFIG
+
+
+# --- seeding and runs (need Postgres + object store) ---
+
+
+def test_seeding_is_idempotent(session, store) -> None:
+    seed_dataset(session, store, "synthetic-v1")
+    seed_dataset(session, store, "synthetic-v1")
+    assert count(session, Document) == 20
+    assert count(session, EvalCase) == 20 * CHECKS_PER_DOC
+    case = session.scalars(
+        select(EvalCase).where(EvalCase.field_name == "grand_total").limit(1)
+    ).one()
+    assert case.origin == "seed"
+
+
+def test_eval_run_writes_only_eval_tables(session, store, llm, engine_factory) -> None:
+    run = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="abc123")
+
+    assert (run.config_name, run.git_sha, run.document_count) == ("cheap-only", "abc123", 20)
+    assert run.config["tier"] == "cheap"
+    results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
+    assert len(results) == 20 * CHECKS_PER_DOC
+    # Each fake call costs 1500*$1 + 600*$5 per million = $0.0045.
+    assert run.total_cost_usd == Decimal("0.0045") * 20
+    assert abs(sum(r.cost_usd for r in results) - run.total_cost_usd) < Decimal("0.0001")
+    # The fake always answers with invoice 0002's ground truth, so 0002 scores perfectly.
+    doc_0002 = session.scalars(select(Document).where(Document.filename == "0002.pdf")).one()
+    assert all(r.correct for r in results if r.document_id == doc_0002.id)
+    # Isolation: the eval never touches the production pipeline tables.
+    assert count(session, ExtractionAttempt) == count(session, FieldValue) == 0
+    assert count(session, FinalField) == 0
+
+
+def test_second_run_reuses_cached_ocr(session, store, llm, engine_factory) -> None:
+    run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="a")
+    second_engine = engine_factory()
+    run_eval(CONFIG, session, store, second_engine, llm, git_sha="b")
+    assert second_engine.calls == 0
+    assert count(session, EvalRun) == 2
+
+
+def test_report_shows_per_field_table(session, store, llm, engine_factory) -> None:
+    run = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="abc123")
+    md = report(session, run.id)
+    assert "| `grand_total` |" in md
+    assert "Document accuracy" in md and "Cost per document" in md
+    assert "| Documents | 20 |" in md
+    assert json.dumps(run.config)  # snapshot is JSON

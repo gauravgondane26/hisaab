@@ -19,6 +19,7 @@ class ObjectStore:
             region_name="us-east-1",
             config=Config(s3={"addressing_style": "path"}),
         )
+        self.missing = self._s3.exceptions.NoSuchKey  # raised by get() for an absent key
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
         self._s3.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
