@@ -20,13 +20,18 @@ class OCREngine(Protocol):
 
 
 class TesseractEngine:
-    def __init__(self, lang: str = "eng", preprocess: str = "lines") -> None:
+    def __init__(self, lang: str = "eng", preprocess: str = "lines", psm: int = 4) -> None:
         if preprocess not in PREPROCESSORS:
             raise ValueError(f"unknown preprocess {preprocess!r}; known: {sorted(PREPROCESSORS)}")
         self.lang = lang
         self.preprocess = preprocess
+        # Page segmentation mode 4 ("single column of variable-size text") reads table rows left
+        # to right; Tesseract's default (3) often reads bordered tables column by column (W2D8b).
+        self.psm = psm
         # The name goes into ocr.json, so cached OCR from other settings is recognizable.
-        suffix = "" if preprocess == "none" else f"+{preprocess}"
+        suffix = ("" if preprocess == "none" else f"+{preprocess}") + (
+            f"+psm{psm}" if psm != 3 else ""
+        )
         self.name = f"tesseract-{pytesseract.get_tesseract_version()}{suffix}"
 
     def read(self, image: Image.Image) -> tuple[str, list[OCRWord]]:
@@ -34,7 +39,7 @@ class TesseractEngine:
         step = PREPROCESSORS[self.preprocess]
         source = step(image) if step else image
         data = pytesseract.image_to_data(
-            source, lang=self.lang, output_type=pytesseract.Output.DICT
+            source, lang=self.lang, config=f"--psm {self.psm}", output_type=pytesseract.Output.DICT
         )
         words: list[OCRWord] = []
         lines: dict[tuple[int, int, int], list[str]] = {}
