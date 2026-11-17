@@ -1,11 +1,21 @@
 """Pipeline steps. Pure of queue concerns so the eval runner can call them in memory later."""
 
 import uuid
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
 
 from hisaab_api.storage import ObjectStore
+from hisaab_schemas import InvoiceExtraction
+from hisaab_schemas.llm import LLMInvoice
 from hisaab_schemas.ocr import OCRPage, OCRResult
+from hisaab_validators import ValidationResult, run_all
+from hisaab_worker.bbox import match_bboxes
+from hisaab_worker.extraction import to_extraction
+from hisaab_worker.llm import LLMClient, LLMResult
 from hisaab_worker.ocr import OCREngine
 from hisaab_worker.pages import render_pages, to_png
+from hisaab_worker.prompts import EXTRACT_SYSTEM, extract_user_message
 
 
 def page_key(document_id: uuid.UUID, number: int) -> str:
@@ -46,3 +56,37 @@ def run_ocr(
     result = OCRResult(engine=engine.name, pages=pages)
     store.put(ocr_key(document_id), result.model_dump_json().encode(), "application/json")
     return result
+
+
+@dataclass(frozen=True)
+class ExtractionRun:
+    llm: LLMResult[LLMInvoice]
+    extraction: InvoiceExtraction
+    normalization_errors: dict[str, str]
+    validation: list[ValidationResult]
+    bboxes: dict[str, dict[str, Any] | None]
+
+    def validator_passed(self) -> dict[str, bool]:
+        """Per field: True if every validator touching it passed, False if any failed."""
+        status: dict[str, bool] = {}
+        for result in self.validation:
+            for field in result.fields:
+                status[field] = status.get(field, True) and result.passed
+        return status
+
+
+def run_extraction(
+    tier: str, ocr: OCRResult, llm: LLMClient, today: date | None = None
+) -> ExtractionRun:
+    """Call the tier's model on the OCR text, normalize, validate and locate every field."""
+    result = llm.generate(
+        tier, system=EXTRACT_SYSTEM, user=extract_user_message(ocr), schema=LLMInvoice
+    )
+    extraction, errors = to_extraction(result.output)
+    return ExtractionRun(
+        llm=result,
+        extraction=extraction,
+        normalization_errors=errors,
+        validation=run_all(extraction, today=today),
+        bboxes=match_bboxes(extraction, ocr),
+    )

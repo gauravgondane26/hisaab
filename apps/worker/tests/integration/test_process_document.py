@@ -1,33 +1,21 @@
+import json
 import shutil
 import uuid
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from hisaab_api.models import Document, ExtractionAttempt
-from hisaab_schemas.ocr import OCRResult, OCRWord
+from hisaab_api.models import Document, ExtractionAttempt, FieldValue
+from hisaab_schemas import SCALAR_FIELDS
+from hisaab_schemas.ocr import OCRResult
 from hisaab_worker.jobs import process
+from hisaab_worker.llm import LLMError, SpendCapExceeded
 from hisaab_worker.pipeline import ocr_key, page_key
 
-SAMPLE_PDF = Path(__file__).resolve().parents[4] / "eval" / "datasets" / "synthetic-v1" / "0002.pdf"
-
-
-class FakeEngine:
-    """Stands in for Tesseract so job logic is tested anywhere; can crash on demand."""
-
-    name = "fake"
-
-    def __init__(self, crash: bool = False) -> None:
-        self.crash = crash
-        self.calls = 0
-
-    def read(self, image):
-        self.calls += 1
-        if self.crash:
-            raise RuntimeError("simulated worker kill mid-job")
-        return "INV/25-26/2009", [OCRWord(text="INV/25-26/2009", conf=95.0, bbox=(1, 2, 3, 4))]
+SAMPLE = Path(__file__).resolve().parents[4] / "eval" / "datasets" / "synthetic-v1"
 
 
 @pytest.fixture
@@ -39,7 +27,7 @@ def uploaded(session: Session, store) -> Document:
         filename="0002.pdf",
         content_type="application/pdf",
     )
-    store.put(doc.storage_key, SAMPLE_PDF.read_bytes(), doc.content_type)
+    store.put(doc.storage_key, (SAMPLE / "0002.pdf").read_bytes(), doc.content_type)
     session.add(doc)
     session.commit()
     return doc
@@ -50,18 +38,21 @@ def keys(store, doc_id: uuid.UUID) -> list[str]:
     return sorted(o["Key"] for o in resp.get("Contents", []))
 
 
-def row_counts(session: Session) -> tuple[int, int]:
-    return (
-        session.scalar(select(func.count()).select_from(Document)),
-        session.scalar(select(func.count()).select_from(ExtractionAttempt)),
-    )
+def count(session: Session, model) -> int:
+    return session.scalar(select(func.count()).select_from(model))
 
 
-def test_uploaded_document_reaches_ocr_done(session, store, uploaded) -> None:
-    process(uploaded.id, session, store, FakeEngine())
+def status(session: Session, doc: Document) -> str:
+    session.expire_all()
+    return session.get(Document, doc.id).status
 
-    session.refresh(uploaded)
-    assert uploaded.status == "ocr_done"
+
+# --- OCR (W1D5) ---
+
+
+def test_ocr_step_stores_pages_and_ocr_json(session, store, uploaded, llm, engine_factory) -> None:
+    process(uploaded.id, session, store, engine_factory(), llm)
+
     result = OCRResult.model_validate_json(store.get(ocr_key(uploaded.id)))
     assert result.engine == "fake"
     assert result.pages[0].image_key == page_key(uploaded.id, 1)
@@ -69,56 +60,131 @@ def test_uploaded_document_reaches_ocr_done(session, store, uploaded) -> None:
     assert store.get(page_key(uploaded.id, 1)).startswith(b"\x89PNG")
 
 
-def test_retried_job_skips_finished_work_and_writes_no_duplicates(session, store, uploaded) -> None:
-    process(uploaded.id, session, store, FakeEngine())
-    before = (keys(store, uploaded.id), row_counts(session))
-
-    second = FakeEngine()
-    process(uploaded.id, session, store, second)
-
-    assert second.calls == 0  # OCR not redone
-    assert (keys(store, uploaded.id), row_counts(session)) == before
-
-
-def test_rerun_after_mid_job_crash_completes_exactly_once(session, store, uploaded) -> None:
+def test_rerun_after_ocr_crash_completes_exactly_once(
+    session, store, uploaded, llm, engine_factory
+) -> None:
     with pytest.raises(RuntimeError):
-        process(uploaded.id, session, store, FakeEngine(crash=True))
+        process(uploaded.id, session, store, engine_factory(crash=True), llm)
     session.rollback()
-    session.refresh(uploaded)
-    assert uploaded.status == "uploaded"  # crash left the document unfinished
+    assert status(session, uploaded) == "uploaded"
     assert ocr_key(uploaded.id) not in keys(store, uploaded.id)
 
-    process(uploaded.id, session, store, FakeEngine())
+    process(uploaded.id, session, store, engine_factory(), llm)
 
-    session.refresh(uploaded)
-    assert uploaded.status == "ocr_done"
+    assert status(session, uploaded) == "extracted"
     assert keys(store, uploaded.id) == sorted(
         [uploaded.storage_key, page_key(uploaded.id, 1), ocr_key(uploaded.id)]
     )
+    assert count(session, ExtractionAttempt) == 1
 
 
-def test_concurrent_duplicate_job_is_a_no_op(engine, session, store, uploaded) -> None:
+def test_concurrent_duplicate_job_is_a_no_op(
+    engine, session, store, uploaded, llm, engine_factory
+) -> None:
     with Session(engine) as holder:  # another worker holding the row lock
         holder.execute(
             text("SELECT id FROM documents WHERE id = :id FOR UPDATE"), {"id": uploaded.id}
         )
-        duplicate = FakeEngine()
-        process(uploaded.id, session, store, duplicate)
+        duplicate = engine_factory()
+        process(uploaded.id, session, store, duplicate, llm)
         assert duplicate.calls == 0
         holder.rollback()
-
-    session.refresh(uploaded)
-    assert uploaded.status == "uploaded"
+    assert status(session, uploaded) == "uploaded"
 
 
-def test_missing_document_is_ignored(session, store) -> None:
-    process(uuid.uuid4(), session, store, FakeEngine())
+def test_missing_document_is_ignored(session, store, llm, engine_factory) -> None:
+    process(uuid.uuid4(), session, store, engine_factory(), llm)
+
+
+# --- cheap-tier extraction (W1D6) ---
+
+
+def test_cheap_tier_writes_attempt_with_provenance_and_field_values(
+    session, store, uploaded, llm, engine_factory
+) -> None:
+    process(uploaded.id, session, store, engine_factory(), llm)
+
+    assert status(session, uploaded) == "extracted"
+    attempt = session.scalars(select(ExtractionAttempt)).one()
+    assert (attempt.tier, attempt.model, attempt.prompt_version) == (
+        "cheap",
+        "fake-cheap",
+        "extract-v1",
+    )
+    assert attempt.cost_usd == Decimal("0.004500")  # 1500 * $1 + 600 * $5 per million
+    assert attempt.latency_ms >= 0
+    assert attempt.raw_output["response"] == {"id": "msg_fake"}
+    assert attempt.raw_output["usage"]["input_tokens"] == 1500
+
+    values = {
+        fv.field_name: fv
+        for fv in session.scalars(select(FieldValue).where(FieldValue.attempt_id == attempt.id))
+    }
+    assert set(values) == {*SCALAR_FIELDS, "line_items"}
+    truth = json.loads((SAMPLE / "0002.json").read_text(encoding="utf-8"))
+    for field in SCALAR_FIELDS:
+        assert values[field].value == truth[field], field
+    assert values["grand_total"].validator_passed is True
+    assert values["invoice_number"].bbox == {"page": 1, "x0": 1, "y0": 2, "x1": 3, "y1": 4}
+    assert len(json.loads(values["line_items"].value)) == len(truth["line_items"])
+
+
+def test_retried_job_makes_no_second_llm_call_and_no_duplicates(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    process(uploaded.id, session, store, engine_factory(), llm)
+    before = (
+        keys(store, uploaded.id),
+        count(session, ExtractionAttempt),
+        count(session, FieldValue),
+    )
+
+    second_engine = engine_factory()
+    process(uploaded.id, session, store, second_engine, llm)
+
+    assert (second_engine.calls, fake_provider.calls) == (0, 1)
+    after = (
+        keys(store, uploaded.id),
+        count(session, ExtractionAttempt),
+        count(session, FieldValue),
+    )
+    assert after == before
+
+
+def test_llm_failure_keeps_ocr_and_retry_resumes_at_extraction(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    fake_provider.fail = True
+    with pytest.raises(LLMError):
+        process(uploaded.id, session, store, engine_factory(), llm)
+    session.rollback()
+    assert status(session, uploaded) == "ocr_done"
+    assert count(session, ExtractionAttempt) == 0
+
+    fake_provider.fail = False
+    retry_engine = engine_factory()
+    process(uploaded.id, session, store, retry_engine, llm)
+    assert retry_engine.calls == 0  # OCR not redone
+    assert status(session, uploaded) == "extracted"
+    assert count(session, ExtractionAttempt) == 1
+
+
+def test_spend_cap_stops_extraction_without_writing_an_attempt(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    llm.daily_cap_usd = Decimal("0")
+    with pytest.raises(SpendCapExceeded):
+        process(uploaded.id, session, store, engine_factory(), llm)
+    session.rollback()
+    assert fake_provider.calls == 0
+    assert status(session, uploaded) == "ocr_done"
+    assert count(session, ExtractionAttempt) == 0
 
 
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract binary not installed")
-def test_real_tesseract_ocr_text_contains_invoice_number(session, store, uploaded) -> None:
+def test_real_tesseract_ocr_text_contains_invoice_number(session, store, uploaded, llm) -> None:
     from hisaab_worker.ocr import TesseractEngine
 
-    process(uploaded.id, session, store, TesseractEngine())
+    process(uploaded.id, session, store, TesseractEngine(), llm)
     result = OCRResult.model_validate_json(store.get(ocr_key(uploaded.id)))
     assert "INV/25-26/2009" in result.text

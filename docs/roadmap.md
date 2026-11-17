@@ -82,8 +82,8 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] Cost calculation from token usage × `prices.yaml`
 - [x] Spend cap: track daily spend (Redis or Postgres), refuse calls once `MAX_DAILY_SPEND_USD` is hit; tests with a fake provider
 - [x] Strict Pydantic extraction schema in `packages/schemas`; versioned prompt (`prompt_version`)
-- [ ] Cheap-tier step: call model, write `extraction_attempt` (model, prompt version, cost, latency, raw output) and `field_value` rows
-- [ ] Bounding-box matching: map each extracted value back to OCR words
+- [x] Cheap-tier step: call model, write `extraction_attempt` (model, prompt version, cost, latency, raw output) and `field_value` rows
+- [x] Bounding-box matching: map each extracted value back to OCR words
 - [ ] Status → `extracted`; decision records for chosen models and provider
 
 **Done when:** all 20 documents process end to end with a cost on every attempt.

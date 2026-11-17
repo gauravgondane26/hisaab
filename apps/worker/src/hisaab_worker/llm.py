@@ -4,6 +4,7 @@ Provider and model names come from config; prices come from config/prices.yaml. 
 hardcodes a model or a price.
 """
 
+import json
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -216,7 +217,8 @@ class AnthropicProvider:
             cache_read_tokens=u.cache_read_input_tokens or 0,
             cache_write_tokens=u.cache_creation_input_tokens or 0,
         )
-        return ProviderResponse(response.parsed_output, response.to_dict(), usage, response.model)
+        raw = json.loads(response.to_json())  # JSON-safe copy for the attempt's raw_output
+        return ProviderResponse(response.parsed_output, raw, usage, response.model)
 
 
 PROVIDERS: dict[str, type] = {"anthropic": AnthropicProvider}
