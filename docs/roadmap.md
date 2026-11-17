@@ -112,8 +112,8 @@ The W1D7 baseline showed OCR, not the model, caps accuracy: Tesseract loses the 
 - [x] Table-line removal before Tesseract, tuned on `synthetic-v1` only
 - [x] Held-out bordered-table set with varied border styles, measured once at the end
 - [x] GSTIN checksum repair (position-aware look-alike fixes, accepted only if exactly one candidate passes the checksum), behind a config switch
-- [ ] Re-run `cheap-only` with and without GSTIN repair; update `docs/results.md`
-- [ ] Decision record
+- [x] Re-run `cheap-only` with and without GSTIN repair; update `docs/results.md`
+- [x] Decision record
 
 **Done when:** `classic` accuracy improves clearly on `synthetic-v1` and the held-out set, `modern`/`compact`/Kaggle don't regress, and the GSTIN repair's effect is measured separately.
 

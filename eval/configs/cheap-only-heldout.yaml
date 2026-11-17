@@ -1,0 +1,6 @@
+# cheap-only on the held-out bordered-table set (never used for tuning).
+name: cheap-only-heldout
+dataset: synthetic-heldout
+mode: single
+tier: cheap
+gstin_repair: true
