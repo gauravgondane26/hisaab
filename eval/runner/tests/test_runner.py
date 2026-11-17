@@ -87,6 +87,7 @@ def test_eval_run_writes_only_eval_tables(session, store, llm, engine_factory) -
 
     assert (run.config_name, run.git_sha, run.document_count) == ("cheap-only", "abc123", 20)
     assert run.config["tier"] == "cheap"
+    assert run.config["ocr_engine"] == "fake"  # which OCR produced the inputs
     results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
     assert len(results) == 20 * CHECKS_PER_DOC
     # Each fake call costs 1500*$1 + 600*$5 per million = $0.0045.

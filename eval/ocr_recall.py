@@ -22,7 +22,7 @@ from hisaab_worker.ocr import TesseractEngine
 from hisaab_worker.pages import render_pages
 
 DATASETS = Path(__file__).resolve().parent / "datasets"
-GROUPS = ("header", "gstin", "totals", "line_items")
+GROUPS = ("header", "gstin", "totals", "line_items", "rows")
 DATE_FORMATS = ("%d/%m/%Y", "%d-%m-%Y", "%d %b %Y")  # every format the generator prints
 SYNTHETIC_SETS = ("synthetic-v1", "synthetic-heldout")
 
@@ -34,6 +34,10 @@ def canon(text: str) -> str:
 Value = str | tuple[str, ...]  # a tuple is alternatives: any one appearing counts as found
 
 
+class Row(tuple):
+    """Parts of one table row that must all appear on the same OCR line (reading order)."""
+
+
 def synthetic_values(truth: InvoiceExtraction) -> dict[str, list[Value]]:
     taxes = [f"{v:.2f}" for v in (truth.cgst, truth.sgst, truth.igst) if v]
     printed_dates = tuple(truth.invoice_date.strftime(f) for f in DATE_FORMATS)
@@ -42,6 +46,10 @@ def synthetic_values(truth: InvoiceExtraction) -> dict[str, list[Value]]:
         "gstin": [truth.seller_gstin, truth.buyer_gstin],
         "totals": [f"{truth.taxable_total:.2f}", *taxes, f"{truth.grand_total:.2f}"],
         "line_items": [f"{i.taxable_value:.2f}" for i in truth.line_items],
+        "rows": [
+            Row((i.description, str(i.quantity), f"{i.taxable_value:.2f}"))
+            for i in truth.line_items
+        ],
     }
 
 
@@ -57,6 +65,11 @@ def external_values(ann: dict) -> dict[str, list[Value]]:
         "gstin": [],
         "totals": [v for v in (sub.get("tax"), sub.get("total")) if v],
         "line_items": [i["total_price"] for i in ann["items"] if i.get("total_price")],
+        "rows": [
+            Row((i["description"].splitlines()[0], i["total_price"]))
+            for i in ann["items"]
+            if i.get("total_price") and i.get("description")
+        ],
     }
 
 
@@ -80,15 +93,21 @@ def documents():
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m eval.ocr_recall")
     parser.add_argument("--preprocess", default="lines", help="lines (default) | none")
+    parser.add_argument("--psm", type=int, default=4, help="Tesseract page segmentation mode")
     args = parser.parse_args()
-    engine = TesseractEngine(preprocess=args.preprocess)
+    engine = TesseractEngine(preprocess=args.preprocess, psm=args.psm)
     found: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
     for set_name, _doc_id, pages, values in documents():
-        text = canon(" ".join(engine.read(page)[0] for page in pages))
+        raw = "\n".join(engine.read(page)[0] for page in pages)
+        text = canon(raw)
+        lines = [canon(line) for line in raw.splitlines()]
         for group, vals in values.items():
             for v in vals:
-                options = v if isinstance(v, tuple) else (v,)
-                hit = any(o and canon(o) in text for o in options)
+                if isinstance(v, Row):
+                    hit = any(all(canon(p) in line for p in v) for line in lines)
+                else:
+                    options = v if isinstance(v, tuple) else (v,)
+                    hit = any(o and canon(o) in text for o in options)
                 found[(set_name, group)][0] += hit
                 found[(set_name, group)][1] += 1
 

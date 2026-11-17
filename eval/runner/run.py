@@ -70,7 +70,9 @@ def run_eval(
 
     run = EvalRun(
         config_name=config.name,
-        config=config.model_dump(),
+        # The OCR engine name includes a preprocessing fingerprint, so the run records exactly
+        # which OCR code produced its inputs.
+        config={**config.model_dump(), "ocr_engine": engine.name},
         git_sha=git_sha,
         document_count=len(docs),
         total_cost_usd=total,

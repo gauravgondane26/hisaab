@@ -34,7 +34,7 @@ def report(session: Session, run_id: int) -> str:
 
     lines = [
         f"**Run {run.id}** · config `{run.config_name}` · git `{run.git_sha[:12]}` · "
-        f"{run.created_at:%Y-%m-%d %H:%M} UTC",
+        f"{run.created_at:%Y-%m-%d %H:%M} UTC · OCR `{run.config.get('ocr_engine', 'unrecorded')}`",
         "",
         "| Metric | Value |",
         "| --- | --- |",

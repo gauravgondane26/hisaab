@@ -38,3 +38,13 @@ def test_thick_strokes_of_a_large_heading_survive() -> None:
     ImageDraw.Draw(img).rectangle([300, 200, 325, 350], fill=0)
     out = np.array(remove_table_lines(img))
     assert out[275, 312] == 0
+
+
+def test_right_aligned_digit_column_survives() -> None:
+    """'1'-like strokes stacked in table rows (30 px glyphs, 10 px row gaps) aren't a line."""
+    img = Image.new("L", (2480, 3508), 255)
+    d = ImageDraw.Draw(img)
+    for y in range(500, 1500, 40):
+        d.rectangle([2000, y, 2004, y + 29], fill=0)
+    out = np.array(remove_table_lines(img))
+    assert out[515, 2002] == 0 and out[1425, 2002] == 0
