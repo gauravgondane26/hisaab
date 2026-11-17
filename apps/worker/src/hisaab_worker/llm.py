@@ -221,7 +221,50 @@ class AnthropicProvider:
         return ProviderResponse(response.parsed_output, raw, usage, response.model)
 
 
-PROVIDERS: dict[str, type] = {"anthropic": AnthropicProvider}
+class OpenAIProvider:
+    """OpenAI via the official SDK; strict structured outputs (chat.completions.parse)."""
+
+    name = "openai"
+
+    def __init__(self, api_key: str = "") -> None:
+        import openai
+
+        # Empty key: the SDK reads OPENAI_API_KEY itself.
+        self._client = openai.OpenAI(api_key=api_key) if api_key else openai.OpenAI()
+
+    def generate[T: BaseModel](
+        self, *, model: str, system: str, user: str, schema: type[T], max_tokens: int
+    ) -> ProviderResponse[T]:
+        completion = self._client.chat.completions.parse(
+            model=model,
+            max_completion_tokens=max_tokens,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            response_format=schema,
+        )
+        choice = completion.choices[0]
+        if choice.message.refusal:
+            raise LLMError(f"{model} refused: {choice.message.refusal}")
+        if choice.message.parsed is None:
+            raise LLMError(f"{model} returned no parseable output ({choice.finish_reason})")
+        u = completion.usage
+        details = u.prompt_tokens_details
+        cached = (details.cached_tokens or 0) if details else 0
+        written = (getattr(details, "cache_write_tokens", None) or 0) if details else 0
+        usage = TokenUsage(
+            # prompt_tokens includes cached tokens; split them out so each is priced once.
+            input_tokens=u.prompt_tokens - cached - written,
+            output_tokens=u.completion_tokens,  # includes any reasoning tokens
+            cache_read_tokens=cached,
+            cache_write_tokens=written,
+        )
+        raw = json.loads(completion.to_json())
+        return ProviderResponse(choice.message.parsed, raw, usage, completion.model)
+
+
+PROVIDERS: dict[str, type] = {"anthropic": AnthropicProvider, "openai": OpenAIProvider}
 
 
 def build_llm_client(settings: Any, redis: Counter) -> LLMClient:

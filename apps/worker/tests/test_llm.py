@@ -124,3 +124,60 @@ def test_unknown_price_or_tier_refused_before_any_call() -> None:
     with pytest.raises(PriceMissing):
         c.generate("cheap", system="s", user="u", schema=Answer)
     assert provider.calls == 0
+
+
+def test_openai_provider_maps_parsed_output_and_splits_cached_tokens() -> None:
+    from types import SimpleNamespace
+
+    from hisaab_worker.llm import OpenAIProvider
+
+    completion = SimpleNamespace(
+        model="openai-test-model",
+        choices=[
+            SimpleNamespace(
+                finish_reason="stop",
+                message=SimpleNamespace(refusal=None, parsed=Answer(value="ok")),
+            )
+        ],
+        usage=SimpleNamespace(
+            prompt_tokens=1_000,
+            completion_tokens=300,
+            prompt_tokens_details=SimpleNamespace(cached_tokens=400, cache_write_tokens=None),
+        ),
+        to_json=lambda: '{"id": "chatcmpl_test"}',
+    )
+    seen = {}
+
+    def parse(**kwargs):
+        seen.update(kwargs)
+        return completion
+
+    provider = OpenAIProvider.__new__(OpenAIProvider)  # skip SDK client construction
+    provider._client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(parse=parse))
+    )
+    resp = provider.generate(
+        model="openai-test-model", system="sys", user="usr", schema=Answer, max_tokens=50
+    )
+
+    assert resp.output == Answer(value="ok")
+    assert resp.usage == TokenUsage(input_tokens=600, output_tokens=300, cache_read_tokens=400)
+    assert resp.raw == {"id": "chatcmpl_test"}
+    assert seen["response_format"] is Answer
+    assert seen["messages"][0] == {"role": "system", "content": "sys"}
+
+
+def test_openai_refusal_raises() -> None:
+    from types import SimpleNamespace
+
+    from hisaab_worker.llm import OpenAIProvider
+
+    refused = SimpleNamespace(
+        choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(refusal="no"))]
+    )
+    provider = OpenAIProvider.__new__(OpenAIProvider)
+    provider._client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(parse=lambda **_: refused))
+    )
+    with pytest.raises(LLMError):
+        provider.generate(model="m", system="s", user="u", schema=Answer, max_tokens=5)

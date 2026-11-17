@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     max_upload_bytes: int = 10 * 1024 * 1024
 
-    llm_provider: str = "anthropic"
+    llm_provider: str = "openai"
     llm_api_key: str = ""  # empty: the provider SDK resolves credentials itself
     cheap_model: str = ""
     strong_model: str = ""

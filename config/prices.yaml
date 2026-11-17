@@ -1,20 +1,19 @@
 # Model prices in USD per million tokens, used to compute cost_usd on every LLM attempt.
 #
-# Fill these in from the provider's CURRENT price list on the day you run (PLAN.md rule 8).
+# Fill these in from your provider's CURRENT price list on the day you run (PLAN.md rule 8).
 # Never guess. A model with a blank input/output price is refused by the LLM client, and so is
 # a model missing from this file.
 #
-# Keys must match CHEAP_MODEL / STRONG_MODEL in .env exactly.
-# cache_read / cache_write only matter if prompt caching is used; leave them blank otherwise.
+# Keys must match CHEAP_MODEL / STRONG_MODEL in .env exactly. Add one entry per model:
+#
+#   <model-name>:
+#     input:        # price per 1M uncached input tokens
+#     output:       # price per 1M output tokens (includes reasoning tokens)
+#     cache_read:   # price per 1M cached input tokens (only needed if caching kicks in)
+#     cache_write:  # only for providers that bill cache writes separately
+#
+# OpenAI caches long prompts automatically, so for OpenAI models fill in cache_read too:
+# if a cached call comes back and cache_read is blank, the client refuses rather than
+# under-reporting cost.
 
 models:
-  claude-haiku-5-5:
-    input:
-    output:
-    cache_read:
-    cache_write:
-  claude-opus-5-5:
-    input:
-    output:
-    cache_read:
-    cache_write:
