@@ -10,7 +10,6 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 | 3 | `cheap-only-norepair` | + line removal | no | synthetic-v1 (20) | 92.7% | 40.0% | $0.000579 |
 | 2 | `cheap-only` | + line removal | yes | synthetic-v1 (20) | **97.3%** | **85.0%** | $0.000654 |
 | 4 | `cheap-only-heldout` | + line removal | yes | synthetic-heldout (12, never tuned on) | **97.7%** | **91.7%** | $0.000485 |
-
 | 5 | `strong-only` | + line removal | yes | synthetic-v1 (20) | 97.3% | 85.0% | $0.007213 |
 | 10 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **99.1%** | **90.0%** | $0.000473 |
 | 11 | `cheap-only-heldout` | + line removal + row reading (psm 4) | yes | synthetic-heldout (12) | **97.7%** | **91.7%** | $0.000364 |
