@@ -12,8 +12,35 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 | 4 | `cheap-only-heldout` | + line removal | yes | synthetic-heldout (12, never tuned on) | **97.7%** | **91.7%** | $0.000485 |
 
 | 5 | `strong-only` | + line removal | yes | synthetic-v1 (20) | 97.3% | 85.0% | $0.007213 |
+| 10 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **99.1%** | **90.0%** | $0.000473 |
+| 11 | `cheap-only-heldout` | + line removal + row reading (psm 4) | yes | synthetic-heldout (12) | **97.7%** | **91.7%** | $0.000364 |
 
-Runs 1–4 use `gpt-6-luna` (cheap tier), run 5 `gpt-6.1-sol` (strong tier); all use prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`.
+Runs 1–4, 10, 11 use `gpt-6-luna` (cheap tier), run 5 `gpt-6.1-sol` (strong tier); all use prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf` (OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists. **The strong-only baseline (run 5) predates the reading-order fix, so cheap vs strong should be compared again on the current OCR before the cascade runs.**
+
+## OCR reading order (W2D8b)
+
+Tesseract's default page segmentation (mode 3) read some bordered tables column by column and dropped the compact layout's seller/buyer lines. Mode 4 ("single column of variable-size text") reads rows left to right. A new `rows` group in `eval.ocr_recall` counts a line item only if its description, quantity and amount land on one OCR line:
+
+| Set | Mode 3: rows | Mode 4: rows | Mode 6: rows |
+| --- | --- | --- | --- |
+| synthetic-v1 / classic | 35% | **100%** | 100% |
+| synthetic-v1 / compact | 74% | **80%** (header 92% → 100%) | 23% (line items collapse to 51%) |
+| synthetic-v1 / modern | 100% | 100% | 100% |
+| synthetic-heldout / bordered | 52% | **90%** | 96% |
+
+Mode 6 reads bordered tables slightly better but breaks the compact layout, so mode 4 is the default. Removing dashed/dotted borders too was tried and not adopted: joining dash gaps also erased slivers of every text line (recall below 25%).
+
+| | synthetic-v1, before (run 2) | synthetic-v1, after (run 10) | held-out, before (run 4) | held-out, after (run 11) |
+| --- | --- | --- | --- | --- |
+| Scalar field accuracy | 97.3% | **99.1%** | 97.7% | 97.7% |
+| Document accuracy | 85.0% | **90.0%** | 91.7% | 91.7% |
+| Line item count correct | 80.0% | **95.0%** | 83.3% | **91.7%** |
+| `seller_name` / `buyer_name` | 95% / 95% | **100% / 100%** | 100% / 100% | 100% / 100% |
+| Cost per document | $0.000654 | $0.000473 | $0.000485 | $0.000364 |
+
+By layout (run 10): classic 100%, modern 98.7%, compact 98.5% (was 92.4%). What's left on synthetic-v1: two seller GSTINs and one invoice's line items; on the held-out set, one invoice's totals.
+
+**Eval integrity.** Two runs (since deleted) silently used a stale eval image that still contained a reverted experiment, and its garbled OCR was cached under the correct code's name. The eval service now mounts the source instead of baking it in, `make eval` rebuilds, the OCR engine name includes a fingerprint of the preprocessing code so cached OCR from other code is never reused, and every run records its OCR engine (shown in the report header above).
 
 ## Both baselines (W2D8)
 

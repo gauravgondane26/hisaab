@@ -131,7 +131,7 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 - [x] Row-order metric in `eval/ocr_recall.py` (does each line item's description, quantity and amount land on one OCR line?) and a comparison of Tesseract page-segmentation modes
 - [x] Remove dashed and dotted borders too (join short gaps before line detection): tried and **not adopted**. Joining gaps leaves thin slivers along text edges that get erased (OCR recall fell below 25%), and judging thickness on the joined shape fails because crossing grid lines form one thick component. Page segmentation mode 4 already recovered the compact layout's party lines, the main reason for this item.
-- [ ] Re-run `cheap-only`; update `docs/results.md`; record the choice
+- [x] Re-run `cheap-only`; update `docs/results.md`; record the choice
 
 **Done when:** line-item count accuracy and the compact layout's party fields improve on `synthetic-v1`, with no regression on the held-out or Kaggle sets.
 
