@@ -64,3 +64,14 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+  # Images install only each app's declared dependencies, unlike the dev venv. Importing the
+  # entry points inside them catches a missing dependency that tests on the full venv can't.
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/docker/api.Dockerfile -t hisaab-api .
+      - run: docker run --rm hisaab-api python -c "import hisaab_api.main"
+      - run: docker build -f deploy/docker/worker.Dockerfile -t hisaab-worker .
+      - run: docker run --rm hisaab-worker python -c "import hisaab_worker.jobs, hisaab_worker.__main__"

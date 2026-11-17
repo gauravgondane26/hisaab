@@ -60,6 +60,10 @@ class LLMResult[T: BaseModel]:
 
 class LLMProvider(Protocol):
     name: str
+    # Which cache token kinds this provider can report ("cache_read", "cache_write"). The client
+    # refuses a call up front if the model's price for any of them is missing, because finding
+    # out after the call would mean money spent that the ledger can't record.
+    cache_kinds: tuple[str, ...]
 
     def generate[T: BaseModel](
         self, *, model: str, system: str, user: str, schema: type[T], max_tokens: int
@@ -96,10 +100,14 @@ class PriceTable:
             )  # fmt: skip
         return cls(prices)
 
-    def price(self, model: str) -> ModelPrice:
+    def price(self, model: str, need: tuple[str, ...] = ()) -> ModelPrice:
         if model not in self._prices:
             raise PriceMissing(f"no input/output price for {model!r} in config/prices.yaml")
-        return self._prices[model]
+        p = self._prices[model]
+        missing = [kind for kind in need if getattr(p, kind) is None]
+        if missing:
+            raise PriceMissing(f"{model!r} needs {', '.join(missing)} price(s) in prices.yaml")
+        return p
 
     def cost(self, model: str, usage: TokenUsage) -> Decimal:
         p = self.price(model)
@@ -167,7 +175,8 @@ class LLMClient:
         self, tier: str, *, system: str, user: str, schema: type[T], max_tokens: int = 16000
     ) -> LLMResult[T]:
         model = self.model_for(tier)
-        self.prices.price(model)  # refuse before spending anything if the price is unknown
+        # Refuse before spending anything if any price this call could need is unknown.
+        self.prices.price(model, need=getattr(self.provider, "cache_kinds", ()))
         spent = self.ledger.spent_today()
         if spent >= self.daily_cap_usd:
             raise SpendCapExceeded(
@@ -189,6 +198,7 @@ class AnthropicProvider:
     """Claude via the official SDK; structured outputs (messages.parse) enforce the schema."""
 
     name = "anthropic"
+    cache_kinds: tuple[str, ...] = ()  # we never set cache_control, so no cache tokens
 
     def __init__(self, api_key: str = "") -> None:
         import anthropic
@@ -225,6 +235,8 @@ class OpenAIProvider:
     """OpenAI via the official SDK; strict structured outputs (chat.completions.parse)."""
 
     name = "openai"
+    # OpenAI caches long prompts automatically and bills reads and writes at their own rates.
+    cache_kinds: tuple[str, ...] = ("cache_read", "cache_write")
 
     def __init__(self, api_key: str = "") -> None:
         import openai

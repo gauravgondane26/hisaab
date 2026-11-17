@@ -10,10 +10,18 @@
 #     input:        # price per 1M uncached input tokens
 #     output:       # price per 1M output tokens (includes reasoning tokens)
 #     cache_read:   # price per 1M cached input tokens (only needed if caching kicks in)
-#     cache_write:  # only for providers that bill cache writes separately
+#     cache_write:  # price per 1M tokens written to cache (replaces the input rate for them)
 #
-# OpenAI caches long prompts automatically, so for OpenAI models fill in cache_read too:
-# if a cached call comes back and cache_read is blank, the client refuses rather than
-# under-reporting cost.
+# OpenAI caches long prompts automatically and bills cache reads and cache writes at their own
+# rates, so OpenAI models need all four prices; the client refuses to call them otherwise.
+# cache_write is the default 30-minute write rate (1.25x input for GPT-5.6 and later).
 
 models:
+  gpt-6-luna:
+    input: 0.10
+    output: 0.50
+    cache_read: 0.01
+  gpt-6.1-sol:
+    input: 2.00
+    output: 10.00
+    cache_read: 0.10

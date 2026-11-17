@@ -181,3 +181,13 @@ def test_openai_refusal_raises() -> None:
     )
     with pytest.raises(LLMError):
         provider.generate(model="m", system="s", user="u", schema=Answer, max_tokens=5)
+
+
+def test_missing_cache_price_refused_before_call_when_provider_reports_cache() -> None:
+    provider = FakeProvider(TokenUsage(1, 1))
+    provider.cache_kinds = ("cache_read", "cache_write")
+    c = client(provider)
+    c.models["cheap"] = "no-cache-model"  # has input/output prices only
+    with pytest.raises(PriceMissing, match="cache_read, cache_write"):
+        c.generate("cheap", system="s", user="u", schema=Answer)
+    assert provider.calls == 0
