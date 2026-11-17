@@ -1,0 +1,36 @@
+{
+  "invoice_number": "F/5510/25-26",
+  "invoice_date": "2025-06-27",
+  "seller_name": "Contractor Traders",
+  "seller_gstin": "27VAXTJ5722V6ZJ",
+  "buyer_name": "Mitra Industries",
+  "buyer_gstin": "08CHOPU4291K9Z7",
+  "taxable_total": "420919.62",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "50510.35",
+  "grand_total": "471430.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "2",
+      "rate": "574.38",
+      "taxable_value": "1148.76"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "25",
+      "rate": "15196.42",
+      "taxable_value": "379910.50"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "4",
+      "rate": "9965.09",
+      "taxable_value": "39860.36"
+    }
+  ]
+}

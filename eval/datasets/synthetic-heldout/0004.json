@@ -1,0 +1,50 @@
+{
+  "invoice_number": "INV/25-26/6395",
+  "invoice_date": "2026-01-11",
+  "seller_name": "Sathe Agencies",
+  "seller_gstin": "09JNIHM8776R2ZV",
+  "buyer_name": "Raju Pvt Ltd",
+  "buyer_gstin": "09HTDTG3491H5Z3",
+  "taxable_total": "1686734.70",
+  "cgst": "42168.37",
+  "sgst": "42168.37",
+  "igst": "0.00",
+  "grand_total": "1771071.00",
+  "line_items": [
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "6",
+      "rate": "342.17",
+      "taxable_value": "2053.02"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "13",
+      "rate": "2914.98",
+      "taxable_value": "37894.74"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "13",
+      "rate": "3362.46",
+      "taxable_value": "43711.98"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "19",
+      "rate": "15741.84",
+      "taxable_value": "299094.96"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "24",
+      "rate": "54332.50",
+      "taxable_value": "1303980.00"
+    }
+  ]
+}

@@ -23,25 +23,29 @@ from hisaab_worker.pages import render_pages
 
 DATASETS = Path(__file__).resolve().parent / "datasets"
 GROUPS = ("header", "gstin", "totals", "line_items")
-DATE_FORMATS = {"classic": "%d/%m/%Y", "modern": "%d-%m-%Y", "compact": "%d %b %Y"}
+DATE_FORMATS = ("%d/%m/%Y", "%d-%m-%Y", "%d %b %Y")  # every format the generator prints
+SYNTHETIC_SETS = ("synthetic-v1", "synthetic-heldout")
 
 
 def canon(text: str) -> str:
     return re.sub(r"[^0-9a-z]", "", text.casefold())
 
 
-def synthetic_values(truth: InvoiceExtraction, layout: str) -> dict[str, list[str]]:
-    printed_date = truth.invoice_date.strftime(DATE_FORMATS[layout]) if truth.invoice_date else ""
+Value = str | tuple[str, ...]  # a tuple is alternatives: any one appearing counts as found
+
+
+def synthetic_values(truth: InvoiceExtraction) -> dict[str, list[Value]]:
     taxes = [f"{v:.2f}" for v in (truth.cgst, truth.sgst, truth.igst) if v]
+    printed_dates = tuple(truth.invoice_date.strftime(f) for f in DATE_FORMATS)
     return {
-        "header": [truth.invoice_number, printed_date, truth.seller_name, truth.buyer_name],
+        "header": [truth.invoice_number, printed_dates, truth.seller_name, truth.buyer_name],
         "gstin": [truth.seller_gstin, truth.buyer_gstin],
         "totals": [f"{truth.taxable_total:.2f}", *taxes, f"{truth.grand_total:.2f}"],
         "line_items": [f"{i.taxable_value:.2f}" for i in truth.line_items],
     }
 
 
-def external_values(ann: dict) -> dict[str, list[str]]:
+def external_values(ann: dict) -> dict[str, list[Value]]:
     inv, sub = ann["invoice"], ann["subtotal"]
     return {
         "header": [
@@ -58,17 +62,15 @@ def external_values(ann: dict) -> dict[str, list[str]]:
 
 def documents():
     """(set name, document id, page images, expected values) for every labeled document."""
-    v1 = DATASETS / "synthetic-v1"
-    manifest = json.loads((v1 / "manifest.json").read_text(encoding="utf-8"))
-    for doc in manifest["documents"]:
-        truth = InvoiceExtraction.model_validate_json((v1 / f"{doc['id']}.json").read_text())
-        pages = render_pages((v1 / f"{doc['id']}.pdf").read_bytes(), "application/pdf")
-        yield (
-            f"synthetic-v1/{doc['layout']}",
-            doc["id"],
-            pages,
-            synthetic_values(truth, doc["layout"]),
-        )
+    for name in SYNTHETIC_SETS:
+        folder = DATASETS / name
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        for doc in manifest["documents"]:
+            truth = InvoiceExtraction.model_validate_json(
+                (folder / f"{doc['id']}.json").read_text(encoding="utf-8")
+            )
+            pages = render_pages((folder / f"{doc['id']}.pdf").read_bytes(), "application/pdf")
+            yield f"{name}/{doc['layout']}", doc["id"], pages, synthetic_values(truth)
     for img in sorted((DATASETS / "external" / "kaggle-invoices").glob("*.jpg")):
         ann = json.loads(img.with_suffix(".json").read_text(encoding="utf-8"))
         pages = render_pages(img.read_bytes(), "image/jpeg")
@@ -85,7 +87,8 @@ def main() -> None:
         text = canon(" ".join(engine.read(page)[0] for page in pages))
         for group, vals in values.items():
             for v in vals:
-                hit = bool(v) and canon(v) in text
+                options = v if isinstance(v, tuple) else (v,)
+                hit = any(o and canon(o) in text for o in options)
                 found[(set_name, group)][0] += hit
                 found[(set_name, group)][1] += 1
 
