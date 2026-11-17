@@ -144,7 +144,7 @@ def test_openai_provider_maps_parsed_output_and_splits_cached_tokens() -> None:
             completion_tokens=300,
             prompt_tokens_details=SimpleNamespace(cached_tokens=400, cache_write_tokens=None),
         ),
-        to_json=lambda: '{"id": "chatcmpl_test"}',
+        model_dump_json=lambda **_: '{"id": "chatcmpl_test"}',
     )
     seen = {}
 

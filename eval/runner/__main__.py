@@ -27,6 +27,7 @@ def main() -> None:
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per API call is noise
     with Session(get_engine()) as session:
         if args.command == "run":
             run = run_eval(

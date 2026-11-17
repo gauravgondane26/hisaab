@@ -96,7 +96,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 - [x] Scoring: normalized exact match per scalar field, line item count, sum check, document-level accuracy, cost per document
 - [x] `eval/configs/cheap-only.yaml`; `make eval CONFIG=...`
 - [x] Record `git_sha` on each run
-- [ ] Write the per-field baseline table into `docs/results.md`
+- [x] Write the per-field baseline table into `docs/results.md`
 
 **Done when:** a per-field baseline table exists in the repo.
 

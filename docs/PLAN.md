@@ -227,7 +227,7 @@ Mark each box when done. "Done when" is the acceptance test.
 - [x] **W1D4** Alembic migrations for `documents`, `extraction_attempts`, `field_values`, `final_fields`. Upload endpoint writing to object storage. Done when: a curl upload creates a stored file and a document row.
 - [x] **W1D5** RQ queue and worker skeleton with idempotent jobs, Tesseract OCR step, page image rendering. Done when: an uploaded document reaches `ocr_done`, and a retried job writes no duplicate.
 - [x] **W1D6** `LLMClient` with spend cap and price table, then cheap-tier extraction with a strict Pydantic schema. Cost and latency recorded on every attempt. Done when: all 20 documents process end to end with a cost on every attempt.
-- [ ] **W1D7** First eval run for `cheap-only`, written to `eval_runs`. Numbers committed to `docs/results.md`. Done when: a per-field baseline table exists in the repo.
+- [x] **W1D7** First eval run for `cheap-only`, written to `eval_runs`. Numbers committed to `docs/results.md`. Done when: a per-field baseline table exists in the repo.
 
 ### Week 2: strong tier and the cascade
 
