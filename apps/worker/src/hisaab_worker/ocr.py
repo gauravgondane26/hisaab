@@ -1,12 +1,23 @@
 """OCR behind an interface so Tesseract can be swapped (PLAN.md section 2)."""
 
+import hashlib
+from pathlib import Path
 from typing import Protocol
 
 import pytesseract
 from PIL import Image
 
 from hisaab_schemas.ocr import OCRWord
+from hisaab_worker import preprocess
 from hisaab_worker.preprocess import remove_table_lines
+
+# Fingerprint of the preprocessing source. It goes into the engine name, which ocr.json
+# records and the eval's OCR cache matches on, so any edit to preprocessing (including a
+# revert) makes cached OCR from other code unusable. Line endings are normalized so the same
+# code hashes the same on Windows and Linux.
+PREPROCESS_FINGERPRINT = hashlib.sha256(
+    Path(preprocess.__file__).read_bytes().replace(b"\r\n", b"\n")
+).hexdigest()[:8]
 
 PREPROCESSORS = {"none": None, "lines": remove_table_lines}
 
@@ -29,7 +40,7 @@ class TesseractEngine:
         # to right; Tesseract's default (3) often reads bordered tables column by column (W2D8b).
         self.psm = psm
         # The name goes into ocr.json, so cached OCR from other settings is recognizable.
-        suffix = ("" if preprocess == "none" else f"+{preprocess}") + (
+        suffix = ("" if preprocess == "none" else f"+{preprocess}.{PREPROCESS_FINGERPRINT}") + (
             f"+psm{psm}" if psm != 3 else ""
         )
         self.name = f"tesseract-{pytesseract.get_tesseract_version()}{suffix}"

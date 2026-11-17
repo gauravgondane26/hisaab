@@ -106,7 +106,14 @@ services:
     env_file:
       - path: .env
         required: false
-    volumes: ["./config:/app/config:ro", "./eval:/app/eval"]
+    # Source is mounted, not baked in: the image only supplies Tesseract and Python packages,
+    # so an eval always runs the working tree's code (packages are installed editable, so
+    # these mounts are what Python imports). A stale image once silently evaluated reverted code.
+    volumes:
+      - ./config:/app/config:ro
+      - ./eval:/app/eval
+      - ./apps:/app/apps:ro
+      - ./packages:/app/packages:ro
     environment:
       DATABASE_URL: postgresql+psycopg://hisaab:hisaab@postgres:5432/hisaab
       REDIS_URL: redis://redis:6379/0
