@@ -4,12 +4,14 @@ If OCR never captured a value, no extraction model can get it right, so this mea
 ceiling OCR puts on every config. Values and OCR text are compared with punctuation, spaces and
 case removed, so `4,35,451.10`, `435451.10` and `4 35 451,10` all match.
 
-    python -m eval.ocr_recall    # synthetic-v1 + external Kaggle sample
+    python -m eval.ocr_recall                     # default OCR (table-line removal)
+    python -m eval.ocr_recall --preprocess none   # raw Tesseract, for comparison
 
 Needs Tesseract, so run it in the eval container:
     docker compose run --rm eval python -m eval.ocr_recall
 """
 
+import argparse
 import json
 import re
 from collections import defaultdict
@@ -74,7 +76,10 @@ def documents():
 
 
 def main() -> None:
-    engine = TesseractEngine()
+    parser = argparse.ArgumentParser(prog="python -m eval.ocr_recall")
+    parser.add_argument("--preprocess", default="lines", help="lines (default) | none")
+    args = parser.parse_args()
+    engine = TesseractEngine(preprocess=args.preprocess)
     found: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
     for set_name, _doc_id, pages, values in documents():
         text = canon(" ".join(engine.read(page)[0] for page in pages))

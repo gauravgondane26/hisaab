@@ -109,7 +109,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 The W1D7 baseline showed OCR, not the model, caps accuracy: Tesseract loses the bordered `classic` table and totals box, and confuses look-alike GSTIN characters. Fix it before W2D8 so the cascade comparison measures models, not OCR.
 
 - [x] OCR recall metric (`eval/ocr_recall.py`, no model calls), external sample (8 Kaggle invoices, ODbL/DbCL, regression guard), gitignored `eval/datasets/private/` for real invoices
-- [ ] Table-line removal before Tesseract, tuned on `synthetic-v1` only
+- [x] Table-line removal before Tesseract, tuned on `synthetic-v1` only
 - [ ] Held-out bordered-table set with varied border styles, measured once at the end
 - [ ] GSTIN checksum repair (position-aware look-alike fixes, accepted only if exactly one candidate passes the checksum), behind a config switch
 - [ ] Re-run `cheap-only` with and without GSTIN repair; update `docs/results.md`

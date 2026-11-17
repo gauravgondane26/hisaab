@@ -24,10 +24,14 @@ log = logging.getLogger(__name__)
 
 
 def load_or_run_ocr(doc: Document, store: ObjectStore, engine: OCREngine) -> OCRResult:
+    """Cached OCR is reused only if the same engine and settings produced it."""
     try:
-        return OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
+        cached = OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
+        if cached.engine == engine.name:
+            return cached
     except store.missing:
-        return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
+        pass
+    return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
 
 
 def run_eval(

@@ -6,6 +6,9 @@ import pytesseract
 from PIL import Image
 
 from hisaab_schemas.ocr import OCRWord
+from hisaab_worker.preprocess import remove_table_lines
+
+PREPROCESSORS = {"none": None, "lines": remove_table_lines}
 
 
 class OCREngine(Protocol):
@@ -17,12 +20,22 @@ class OCREngine(Protocol):
 
 
 class TesseractEngine:
-    def __init__(self, lang: str = "eng") -> None:
+    def __init__(self, lang: str = "eng", preprocess: str = "lines") -> None:
+        if preprocess not in PREPROCESSORS:
+            raise ValueError(f"unknown preprocess {preprocess!r}; known: {sorted(PREPROCESSORS)}")
         self.lang = lang
-        self.name = f"tesseract-{pytesseract.get_tesseract_version()}"
+        self.preprocess = preprocess
+        # The name goes into ocr.json, so cached OCR from other settings is recognizable.
+        suffix = "" if preprocess == "none" else f"+{preprocess}"
+        self.name = f"tesseract-{pytesseract.get_tesseract_version()}{suffix}"
 
     def read(self, image: Image.Image) -> tuple[str, list[OCRWord]]:
-        data = pytesseract.image_to_data(image, lang=self.lang, output_type=pytesseract.Output.DICT)
+        """Word boxes are in the original image's pixels; preprocessing never moves pixels."""
+        step = PREPROCESSORS[self.preprocess]
+        source = step(image) if step else image
+        data = pytesseract.image_to_data(
+            source, lang=self.lang, output_type=pytesseract.Output.DICT
+        )
         words: list[OCRWord] = []
         lines: dict[tuple[int, int, int], list[str]] = {}
         for i, text in enumerate(data["text"]):
