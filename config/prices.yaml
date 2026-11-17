@@ -1,0 +1,20 @@
+# Model prices in USD per million tokens, used to compute cost_usd on every LLM attempt.
+#
+# Fill these in from the provider's CURRENT price list on the day you run (PLAN.md rule 8).
+# Never guess. A model with a blank input/output price is refused by the LLM client, and so is
+# a model missing from this file.
+#
+# Keys must match CHEAP_MODEL / STRONG_MODEL in .env exactly.
+# cache_read / cache_write only matter if prompt caching is used; leave them blank otherwise.
+
+models:
+  claude-haiku-5-5:
+    input:
+    output:
+    cache_read:
+    cache_write:
+  claude-opus-5-5:
+    input:
+    output:
+    cache_read:
+    cache_write:

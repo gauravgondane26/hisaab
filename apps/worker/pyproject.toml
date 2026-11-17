@@ -10,6 +10,8 @@ dependencies = [
     "pypdfium2>=4.30",
     "pillow>=10",
     "pytesseract>=0.3.13",
+    "anthropic>=1.0",
+    "pyyaml>=6",
 ]
 
 [tool.uv.sources]

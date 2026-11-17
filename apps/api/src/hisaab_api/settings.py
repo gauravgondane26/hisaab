@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +16,13 @@ class Settings(BaseSettings):
     s3_secret_key: str = "hisaab-secret"
 
     max_upload_bytes: int = 10 * 1024 * 1024
+
+    llm_provider: str = "anthropic"
+    llm_api_key: str = ""  # empty: the provider SDK resolves credentials itself
+    cheap_model: str = ""
+    strong_model: str = ""
+    max_daily_spend_usd: Decimal = Decimal("5.00")
+    prices_path: str = "config/prices.yaml"
 
 
 @lru_cache

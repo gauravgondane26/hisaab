@@ -77,10 +77,10 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 ### W1D6: LLM client and cheap-tier extraction
 
-- [ ] `config/prices.yaml` template (user fills real prices; never guessed)
-- [ ] `LLMClient` interface + one provider adapter selected by `LLM_PROVIDER`; models from `CHEAP_MODEL`/`STRONG_MODEL`
-- [ ] Cost calculation from token usage × `prices.yaml`
-- [ ] Spend cap: track daily spend (Redis or Postgres), refuse calls once `MAX_DAILY_SPEND_USD` is hit; tests with a fake provider
+- [x] `config/prices.yaml` template (user fills real prices; never guessed)
+- [x] `LLMClient` interface + one provider adapter selected by `LLM_PROVIDER`; models from `CHEAP_MODEL`/`STRONG_MODEL`
+- [x] Cost calculation from token usage × `prices.yaml`
+- [x] Spend cap: track daily spend (Redis or Postgres), refuse calls once `MAX_DAILY_SPEND_USD` is hit; tests with a fake provider
 - [ ] Strict Pydantic extraction schema in `packages/schemas`; versioned prompt (`prompt_version`)
 - [ ] Cheap-tier step: call model, write `extraction_attempt` (model, prompt version, cost, latency, raw output) and `field_value` rows
 - [ ] Bounding-box matching: map each extracted value back to OCR words
