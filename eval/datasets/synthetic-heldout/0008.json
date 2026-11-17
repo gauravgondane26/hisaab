@@ -1,0 +1,22 @@
+{
+  "invoice_number": "F/8893/25-26",
+  "invoice_date": "2026-01-29",
+  "seller_name": "Anne Distributors",
+  "seller_gstin": "07ZXIFX5094Q5Z2",
+  "buyer_name": "Kashyap Enterprises",
+  "buyer_gstin": "19GWRAM3447P8Z0",
+  "taxable_total": "93023.22",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "16744.18",
+  "grand_total": "109767.00",
+  "line_items": [
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "2",
+      "rate": "46511.61",
+      "taxable_value": "93023.22"
+    }
+  ]
+}

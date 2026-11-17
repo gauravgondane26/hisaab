@@ -7,16 +7,18 @@ import pytest
 from eval.generator.invoice import build_invoice
 from hisaab_schemas import InvoiceExtraction
 
-COMMITTED = Path(__file__).resolve().parents[2] / "datasets" / "synthetic-v1"
+DATASETS = Path(__file__).resolve().parents[2] / "datasets"
 
 
-def test_committed_ground_truth_matches_its_seed() -> None:
+@pytest.mark.parametrize(("dataset", "count"), [("synthetic-v1", 20), ("synthetic-heldout", 12)])
+def test_committed_ground_truth_matches_its_seed(dataset: str, count: int) -> None:
     """Runs anywhere: ground truth does not depend on WeasyPrint or fonts."""
-    manifest = json.loads((COMMITTED / "manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["documents"]) == manifest["count"] == 20
+    folder = DATASETS / dataset
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert len(manifest["documents"]) == manifest["count"] == count
     for i, doc in enumerate(manifest["documents"], start=1):
         expected = build_invoice(random.Random(f"{manifest['seed']}:{i}")).truth
-        actual = (COMMITTED / f"{doc['id']}.json").read_text(encoding="utf-8")
+        actual = (folder / f"{doc['id']}.json").read_text(encoding="utf-8")
         assert InvoiceExtraction.model_validate_json(actual) == expected
 
 

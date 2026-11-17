@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "client_name": "Eaton, White and Turner",
+    "client_address": "46896 Jamie Pike\nFrederickfort, UT 44705",
+    "seller_name": "Farley, Jones and Williams",
+    "seller_address": "8675 Martinez Skyway\nSouth Joshua, VA 39631",
+    "invoice_number": "31007296",
+    "invoice_date": "05/06/2016",
+    "due_date": ""
+  },
+  "items": [
+    {
+      "description": "Nike Air Jordan 1 Mid Obsidian 640735-174 Toddler Kids\nChildren Size 8C Blue",
+      "quantity": "5.00",
+      "total_price": "137.44"
+    },
+    {
+      "description": "Under Armour Kids' Grade School Curry 3Zer0 2 Basketball Shoes",
+      "quantity": "4.00",
+      "total_price": "197.96"
+    },
+    {
+      "description": "Nike Air Max 95 (GS) Athletic Sneakers Platinum Grade-School Boys Size 6.5 NEW!",
+      "quantity": "3.00",
+      "total_price": "296.84"
+    },
+    {
+      "description": "Jordan 10 Retro Fusion Red Size 6Y",
+      "quantity": "2.00",
+      "total_price": "132.00"
+    }
+  ],
+  "subtotal": {
+    "tax": "69.48",
+    "discount": "",
+    "total": "764.24"
+  },
+  "payment_instructions": {
+    "due_date": "",
+    "bank_name": "",
+    "account_number": "",
+    "payment_method": ""
+  }
+}

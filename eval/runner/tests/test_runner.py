@@ -65,7 +65,7 @@ def test_scoring_rules(check: str, predicted, expected, correct: bool) -> None:
 
 def test_config_file_loads() -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "cheap-only.yaml"
-    assert EvalConfig.load(path) == CONFIG
+    assert EvalConfig.load(path) == CONFIG  # gstin_repair defaults to true
 
 
 # --- seeding and runs (need Postgres + object store) ---

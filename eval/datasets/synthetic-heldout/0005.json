@@ -1,0 +1,43 @@
+{
+  "invoice_number": "A/79/25-26",
+  "invoice_date": "2025-04-09",
+  "seller_name": "Sankaran Pvt Ltd",
+  "seller_gstin": "32PPTFF4996U7ZN",
+  "buyer_name": "Rai & Sons",
+  "buyer_gstin": "32JTUAL8890G8ZF",
+  "taxable_total": "483098.34",
+  "cgst": "43478.85",
+  "sgst": "43478.85",
+  "igst": "0.00",
+  "grand_total": "570056.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "7",
+      "rate": "2835.95",
+      "taxable_value": "19851.65"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "13",
+      "rate": "33864.75",
+      "taxable_value": "440241.75"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "13",
+      "rate": "404.70",
+      "taxable_value": "5261.10"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "8",
+      "rate": "2217.98",
+      "taxable_value": "17743.84"
+    }
+  ]
+}

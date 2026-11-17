@@ -1,0 +1,54 @@
+{
+  "invoice": {
+    "client_name": "Schultz PLC",
+    "client_address": "PSC 8737, Box 8683\nAPO AE 12600",
+    "seller_name": "Mckenzie PLC",
+    "seller_address": "PSC 9675, Box 3115\nAPO AP 66862",
+    "invoice_number": "33137636",
+    "invoice_date": "07/20/2015",
+    "due_date": ""
+  },
+  "items": [
+    {
+      "description": "The Fountainhead: 50th Anniversary Edition",
+      "quantity": "4.00",
+      "total_price": "19.76"
+    },
+    {
+      "description": "A Million Little Bricks The Unofficial Illustrated History of the LE",
+      "quantity": "3.00",
+      "total_price": "14.82"
+    },
+    {
+      "description": "In the Footsteps of the Russian Snowman (Paperback or Softback)",
+      "quantity": "4.00",
+      "total_price": "113.83"
+    },
+    {
+      "description": "The Epic of Gilgamesh",
+      "quantity": "5.00",
+      "total_price": "24.70"
+    },
+    {
+      "description": "Evolutionary Analysis",
+      "quantity": "5.00",
+      "total_price": "35.36"
+    },
+    {
+      "description": "300,000 PLR Articles, 2,000 E-books + More",
+      "quantity": "3.00",
+      "total_price": "6.57"
+    }
+  ],
+  "subtotal": {
+    "tax": "19.55",
+    "discount": "",
+    "total": "215.03"
+  },
+  "payment_instructions": {
+    "due_date": "",
+    "bank_name": "",
+    "account_number": "GB05ZUCN48071007458396",
+    "payment_method": ""
+  }
+}

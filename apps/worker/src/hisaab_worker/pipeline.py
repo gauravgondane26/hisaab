@@ -63,6 +63,7 @@ class ExtractionRun:
     llm: LLMResult[LLMInvoice]
     extraction: InvoiceExtraction
     normalization_errors: dict[str, str]
+    gstin_repairs: dict[str, str]  # field -> value as read, before repair
     validation: list[ValidationResult]
     bboxes: dict[str, dict[str, Any] | None]
 
@@ -76,17 +77,22 @@ class ExtractionRun:
 
 
 def run_extraction(
-    tier: str, ocr: OCRResult, llm: LLMClient, today: date | None = None
+    tier: str,
+    ocr: OCRResult,
+    llm: LLMClient,
+    today: date | None = None,
+    gstin_repair: bool = True,
 ) -> ExtractionRun:
     """Call the tier's model on the OCR text, normalize, validate and locate every field."""
     result = llm.generate(
         tier, system=EXTRACT_SYSTEM, user=extract_user_message(ocr), schema=LLMInvoice
     )
-    extraction, errors = to_extraction(result.output)
+    extraction, errors, repairs = to_extraction(result.output, gstin_repair=gstin_repair)
     return ExtractionRun(
         llm=result,
         extraction=extraction,
         normalization_errors=errors,
+        gstin_repairs=repairs,
         validation=run_all(extraction, today=today),
         bboxes=match_bboxes(extraction, ocr),
     )

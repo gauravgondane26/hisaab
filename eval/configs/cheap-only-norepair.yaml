@@ -1,0 +1,6 @@
+# Ablation: cheap-only without GSTIN look-alike repair, to measure what the repair adds.
+name: cheap-only-norepair
+dataset: synthetic-v1
+mode: single
+tier: cheap
+gstin_repair: false

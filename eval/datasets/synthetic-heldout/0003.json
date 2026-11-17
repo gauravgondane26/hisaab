@@ -1,0 +1,50 @@
+{
+  "invoice_number": "INV/25-26/5808",
+  "invoice_date": "2025-09-21",
+  "seller_name": "Din Enterprises",
+  "seller_gstin": "09YBFTI7708X2ZP",
+  "buyer_name": "Venkataraman & Sons",
+  "buyer_gstin": "19ETXTA3645P5ZE",
+  "taxable_total": "656112.41",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "78733.49",
+  "grand_total": "734846.00",
+  "line_items": [
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "15",
+      "rate": "40700.00",
+      "taxable_value": "610500.00"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "4",
+      "rate": "269.81",
+      "taxable_value": "1079.24"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "9",
+      "rate": "3079.73",
+      "taxable_value": "27717.57"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "11",
+      "rate": "1120.44",
+      "taxable_value": "12324.84"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "12",
+      "rate": "374.23",
+      "taxable_value": "4490.76"
+    }
+  ]
+}

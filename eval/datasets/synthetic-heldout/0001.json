@@ -1,0 +1,64 @@
+{
+  "invoice_number": "F/6955/25-26",
+  "invoice_date": "2025-07-31",
+  "seller_name": "Bhatia Solutions LLP",
+  "seller_gstin": "07UMSPZ8217S9ZT",
+  "buyer_name": "Mital Distributors",
+  "buyer_gstin": "07TIDAO9228L1Z4",
+  "taxable_total": "1498711.46",
+  "cgst": "209819.60",
+  "sgst": "209819.60",
+  "igst": "0.00",
+  "grand_total": "1918351.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "19",
+      "rate": "508.53",
+      "taxable_value": "9662.07"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "18",
+      "rate": "2478.11",
+      "taxable_value": "44605.98"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "12",
+      "rate": "14016.21",
+      "taxable_value": "168194.52"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "58363.65",
+      "taxable_value": "350181.90"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "17",
+      "rate": "45205.13",
+      "taxable_value": "768487.21"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "24",
+      "rate": "466.30",
+      "taxable_value": "11191.20"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "2",
+      "rate": "73194.29",
+      "taxable_value": "146388.58"
+    }
+  ]
+}

@@ -97,6 +97,7 @@ def _save_attempt(session: Session, document_id: uuid.UUID, tier: str, run: Extr
             "response": run.llm.raw,
             "usage": asdict(run.llm.usage),
             "normalization_errors": run.normalization_errors,
+            "gstin_repairs": run.gstin_repairs,
         },
     )
     session.add(attempt)

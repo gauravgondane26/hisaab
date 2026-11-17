@@ -104,6 +104,19 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 ## Week 2: strong tier and the cascade
 
+### W2D0: OCR quality (added after the W1D7 baseline)
+
+The W1D7 baseline showed OCR, not the model, caps accuracy: Tesseract loses the bordered `classic` table and totals box, and confuses look-alike GSTIN characters. Fix it before W2D8 so the cascade comparison measures models, not OCR.
+
+- [x] OCR recall metric (`eval/ocr_recall.py`, no model calls), external sample (8 Kaggle invoices, ODbL/DbCL, regression guard), gitignored `eval/datasets/private/` for real invoices
+- [x] Table-line removal before Tesseract, tuned on `synthetic-v1` only
+- [x] Held-out bordered-table set with varied border styles, measured once at the end
+- [x] GSTIN checksum repair (position-aware look-alike fixes, accepted only if exactly one candidate passes the checksum), behind a config switch
+- [x] Re-run `cheap-only` with and without GSTIN repair; update `docs/results.md`
+- [x] Decision record
+
+**Done when:** `classic` accuracy improves clearly on `synthetic-v1` and the held-out set, `modern`/`compact`/Kaggle don't regress, and the GSTIN repair's effect is measured separately.
+
 ### W2D8: Strong tier
 
 - [ ] Strong-tier step behind the same `LLMClient`, writing an attempt with tier `strong`

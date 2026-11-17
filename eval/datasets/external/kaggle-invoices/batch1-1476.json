@@ -1,0 +1,59 @@
+{
+  "invoice": {
+    "client_name": "Wright-Lee",
+    "client_address": "Unit 0107 Box 4940\nDPO AP 72679",
+    "seller_name": "Campbell, Hernandez and Blankenship",
+    "seller_address": "868 Pearson Island\nMeyersshire, WV 18320",
+    "invoice_number": "56987614",
+    "invoice_date": "07/03/2019",
+    "due_date": ""
+  },
+  "items": [
+    {
+      "description": "Little Women by Louisa May Alcott Illustrated Brand New Collectible Hardcover",
+      "quantity": "3,00",
+      "total_price": "48,74"
+    },
+    {
+      "description": "Michelangelo and the Popes Ceiling by Ross King",
+      "quantity": "5,00",
+      "total_price": "24,70"
+    },
+    {
+      "description": "Pictures From a Distant Country: Seeing America Through Old Paper Money",
+      "quantity": "5,00",
+      "total_price": "76,12"
+    },
+    {
+      "description": "Master and God",
+      "quantity": "3,00",
+      "total_price": "23,10"
+    },
+    {
+      "description": "Sonic Wind The Story of John Paul Stapp and How a Renegade Doctor Be",
+      "quantity": "1,00",
+      "total_price": "4,94"
+    },
+    {
+      "description": "Sasinowski M-Heir Of Ra BOOK NEW",
+      "quantity": "1,00",
+      "total_price": "19,54"
+    },
+    {
+      "description": "Herbal Tarot Deck",
+      "quantity": "5,00",
+      "total_price": "98,89"
+    }
+  ],
+  "subtotal": {
+    "tax": "26,91",
+    "discount": "",
+    "total": "296,02"
+  },
+  "payment_instructions": {
+    "due_date": "",
+    "bank_name": "",
+    "account_number": "GB86DNMD18510732425009",
+    "payment_method": ""
+  }
+}

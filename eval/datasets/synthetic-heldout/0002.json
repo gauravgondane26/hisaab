@@ -1,0 +1,78 @@
+{
+  "invoice_number": "A/2435/25-26",
+  "invoice_date": "2026-01-04",
+  "seller_name": "Modi Enterprises",
+  "seller_gstin": "09RNKFF5648A2Z6",
+  "buyer_name": "Kari & Sons",
+  "buyer_gstin": "27LFKPZ4483J5Z5",
+  "taxable_total": "4372211.10",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "524665.33",
+  "grand_total": "4896876.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "13",
+      "rate": "5777.04",
+      "taxable_value": "75101.52"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "14",
+      "rate": "1561.54",
+      "taxable_value": "21861.56"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "8",
+      "rate": "50421.14",
+      "taxable_value": "403369.12"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "10",
+      "rate": "502.64",
+      "taxable_value": "5026.40"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "17",
+      "rate": "10713.33",
+      "taxable_value": "182126.61"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "11",
+      "rate": "11416.26",
+      "taxable_value": "125578.86"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "12",
+      "rate": "34960.24",
+      "taxable_value": "419522.88"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "22",
+      "rate": "76279.45",
+      "taxable_value": "1678147.90"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "25",
+      "rate": "58459.05",
+      "taxable_value": "1461476.25"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "invoice_number": "GST-10842",
+  "invoice_date": "2026-03-05",
+  "seller_name": "Natarajan Agencies",
+  "seller_gstin": "19QEEAN5510G3ZZ",
+  "buyer_name": "Purohit Pvt Ltd",
+  "buyer_gstin": "33JQXPK5321F5ZF",
+  "taxable_total": "476828.46",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "133511.97",
+  "grand_total": "610340.00",
+  "line_items": [
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "18",
+      "rate": "249.90",
+      "taxable_value": "4498.20"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "11",
+      "rate": "296.74",
+      "taxable_value": "3264.14"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "20",
+      "rate": "4266.77",
+      "taxable_value": "85335.40"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "24",
+      "rate": "15988.78",
+      "taxable_value": "383730.72"
+    }
+  ]
+}
