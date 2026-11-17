@@ -188,3 +188,40 @@ def test_real_tesseract_ocr_text_contains_invoice_number(session, store, uploade
     process(uploaded.id, session, store, TesseractEngine(), llm)
     result = OCRResult.model_validate_json(store.get(ocr_key(uploaded.id)))
     assert "INV/25-26/2009" in result.text
+
+
+# --- strong tier and field subsets (W2D8) ---
+
+
+def test_strong_tier_for_a_subset_writes_its_own_attempt(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    from hisaab_worker.jobs import extract_tier
+
+    process(uploaded.id, session, store, engine_factory(), llm)  # cheap tier first
+    doc = session.get(Document, uploaded.id)
+    attempt = extract_tier(session, doc, "strong", store, llm, fields=("seller_gstin", "cgst"))
+    session.commit()
+
+    assert attempt is not None
+    assert (attempt.tier, attempt.model, attempt.prompt_version) == (
+        "strong",
+        "fake-strong",
+        "extract-v1+fields",
+    )
+    assert attempt.cost_usd == Decimal("0.090000")  # 1500 * $20 + 600 * $100 per million
+    assert attempt.raw_output["fields"] == ["seller_gstin", "cgst"]
+    names = set(
+        session.scalars(select(FieldValue.field_name).where(FieldValue.attempt_id == attempt.id))
+    )
+    assert names == {"seller_gstin", "cgst"}
+    assert set(fake_provider.last_schema.model_fields) == {"seller_gstin", "cgst"}
+
+    # Idempotent per (document, tier): no second call, no second attempt.
+    calls = fake_provider.calls
+    assert extract_tier(session, doc, "strong", store, llm, fields=("cgst",)) is None
+    assert fake_provider.calls == calls
+    tiers = session.scalars(
+        select(ExtractionAttempt.tier).where(ExtractionAttempt.document_id == uploaded.id)
+    ).all()
+    assert sorted(tiers) == ["cheap", "strong"]

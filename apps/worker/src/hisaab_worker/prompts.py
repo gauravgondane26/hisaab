@@ -19,6 +19,14 @@ on the invoice, return "0" for it.
 """
 
 
-def extract_user_message(ocr: OCRResult) -> str:
+def extract_user_message(ocr: OCRResult, fields: tuple[str, ...] | None = None) -> str:
     pages = [f"--- page {p.number} ---\n{p.text}" for p in ocr.pages]
-    return "OCR text of the invoice:\n\n" + "\n\n".join(pages)
+    message = "OCR text of the invoice:\n\n" + "\n\n".join(pages)
+    if fields:
+        message += "\n\nExtract only these fields: " + ", ".join(fields) + "."
+    return message
+
+
+def prompt_version(fields: tuple[str, ...] | None) -> str:
+    """Subset requests append a field list to the user message, so they're versioned apart."""
+    return EXTRACT_PROMPT_VERSION + ("+fields" if fields else "")

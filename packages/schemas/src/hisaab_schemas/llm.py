@@ -5,7 +5,9 @@ into `InvoiceExtraction` (Decimal amounts, ISO dates) afterwards, so a badly for
 fails one field instead of the whole response.
 """
 
-from pydantic import BaseModel, ConfigDict, Field
+from functools import lru_cache
+
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
 
 class LLMLineItem(BaseModel):
@@ -33,3 +35,25 @@ class LLMInvoice(BaseModel):
     igst: str | None = Field(description="Total IGST amount; '0' if IGST is not charged")
     grand_total: str | None = Field(description="Final invoice total after tax and round-off")
     line_items: list[LLMLineItem]
+
+
+@lru_cache
+def subset_schema(fields: tuple[str, ...]) -> type[BaseModel]:
+    """A strict schema with only `fields`, for asking a model about some fields (escalation)."""
+    unknown = set(fields) - set(LLMInvoice.model_fields)
+    if unknown or not fields:
+        raise ValueError(f"unknown or empty fields: {sorted(unknown) or fields}")
+    definitions = {
+        f: (
+            LLMInvoice.model_fields[f].annotation,
+            Field(description=LLMInvoice.model_fields[f].description),
+        )
+        for f in fields
+    }
+    return create_model("LLMInvoiceSubset", __config__=ConfigDict(extra="forbid"), **definitions)
+
+
+def as_full_invoice(partial: BaseModel) -> LLMInvoice:
+    """Lift a subset answer to a full LLMInvoice; fields that weren't asked for are empty."""
+    empty = {f: None for f in LLMInvoice.model_fields} | {"line_items": []}
+    return LLMInvoice.model_validate(empty | partial.model_dump())

@@ -20,7 +20,7 @@ from hisaab_worker.extraction import field_text
 from hisaab_worker.llm import LLMClient, build_llm_client
 from hisaab_worker.ocr import OCREngine, TesseractEngine
 from hisaab_worker.pipeline import ExtractionRun, ocr_key, run_extraction, run_ocr
-from hisaab_worker.prompts import EXTRACT_PROMPT_VERSION
+from hisaab_worker.prompts import prompt_version
 
 log = logging.getLogger(__name__)
 
@@ -80,17 +80,45 @@ def process(
         )
         if already is None:
             ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
-            _save_attempt(session, doc.id, "cheap", run_extraction("cheap", ocr, llm))
+            extract_tier(session, doc, "cheap", store, llm, ocr=ocr)
         doc.status = "extracted"  # same transaction as the attempt: both or neither
     session.commit()
 
 
-def _save_attempt(session: Session, document_id: uuid.UUID, tier: str, run: ExtractionRun) -> None:
+def extract_tier(
+    session: Session,
+    doc: Document,
+    tier: str,
+    store: ObjectStore,
+    llm: LLMClient,
+    fields: tuple[str, ...] | None = None,
+    ocr: OCRResult | None = None,
+) -> ExtractionAttempt | None:
+    """Run one tier on a document (optionally for some fields) and add its attempt to the
+    session. Idempotent per (document, tier): if that attempt exists, nothing is called or
+    written and None is returned. The caller commits.
+    """
+    exists = session.scalar(
+        select(ExtractionAttempt.id).where(
+            ExtractionAttempt.document_id == doc.id, ExtractionAttempt.tier == tier
+        )
+    )
+    if exists is not None:
+        return None
+    ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
+    return _save_attempt(session, doc.id, tier, run_extraction(tier, ocr, llm, fields=fields))
+
+
+def _save_attempt(
+    session: Session, document_id: uuid.UUID, tier: str, run: ExtractionRun
+) -> ExtractionAttempt:
     attempt = ExtractionAttempt(
         document_id=document_id,
         tier=tier,
         model=run.llm.model,
-        prompt_version=EXTRACT_PROMPT_VERSION,
+        prompt_version=prompt_version(
+            None if set(run.fields) >= {*SCALAR_FIELDS, "line_items"} else run.fields
+        ),
         cost_usd=run.llm.cost_usd,
         latency_ms=run.llm.latency_ms,
         raw_output={
@@ -98,13 +126,14 @@ def _save_attempt(session: Session, document_id: uuid.UUID, tier: str, run: Extr
             "usage": asdict(run.llm.usage),
             "normalization_errors": run.normalization_errors,
             "gstin_repairs": run.gstin_repairs,
+            "fields": list(run.fields),
         },
     )
     session.add(attempt)
     session.flush()
 
     passed = run.validator_passed()
-    for field in SCALAR_FIELDS:
+    for field in (f for f in SCALAR_FIELDS if f in run.fields):
         session.add(
             FieldValue(
                 attempt_id=attempt.id,
@@ -114,12 +143,14 @@ def _save_attempt(session: Session, document_id: uuid.UUID, tier: str, run: Extr
                 bbox=run.bboxes.get(field),
             )
         )
-    items = [item.model_dump(mode="json") for item in run.extraction.line_items]
-    session.add(
-        FieldValue(
-            attempt_id=attempt.id,
-            field_name="line_items",
-            value=json.dumps(items),
-            validator_passed=passed.get("line_items"),
+    if "line_items" in run.fields:
+        items = [item.model_dump(mode="json") for item in run.extraction.line_items]
+        session.add(
+            FieldValue(
+                attempt_id=attempt.id,
+                field_name="line_items",
+                value=json.dumps(items),
+                validator_passed=passed.get("line_items"),
+            )
         )
-    )
+    return attempt

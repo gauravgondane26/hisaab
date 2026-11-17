@@ -159,8 +159,10 @@ class FakeProvider:
         self.calls += 1
         if self.fail:
             raise LLMError("simulated provider outage")
+        self.last_schema = schema
         usage = TokenUsage(input_tokens=1_500, output_tokens=600)
-        return ProviderResponse(self.output, {"id": "msg_fake"}, usage, model)
+        output = schema(**{f: getattr(self.output, f) for f in schema.model_fields})
+        return ProviderResponse(output, {"id": "msg_fake"}, usage, model)
 
 
 class FakeRedis:
@@ -185,9 +187,18 @@ def fake_provider() -> FakeProvider:
 @pytest.fixture
 def llm(fake_provider) -> LLMClient:
     # Made-up test prices; real prices live in config/prices.yaml.
-    prices = PriceTable({"fake-cheap": ModelPrice(Decimal("1"), Decimal("5"))})
+    prices = PriceTable(
+        {
+            "fake-cheap": ModelPrice(Decimal("1"), Decimal("5")),
+            "fake-strong": ModelPrice(Decimal("20"), Decimal("100")),
+        }
+    )
     return LLMClient(
-        fake_provider, {"cheap": "fake-cheap"}, prices, SpendLedger(FakeRedis()), Decimal("1")
+        fake_provider,
+        {"cheap": "fake-cheap", "strong": "fake-strong"},
+        prices,
+        SpendLedger(FakeRedis()),
+        Decimal("1"),
     )
 
 
