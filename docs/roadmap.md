@@ -90,7 +90,7 @@ Task-level breakdown of PLAN.md section 12. PLAN.md stays the source of truth: i
 
 ### W1D7: First eval run
 
-- [ ] Migration: `eval_cases`, `eval_runs`, `eval_results`
+- [x] Migration: `eval_cases`, `eval_runs`, `eval_results`
 - [ ] Seed `eval_cases` from generator ground truth (origin `seed`)
 - [ ] `eval/runner`: load config YAML, run pipeline functions in memory, write only to `eval_*` tables
 - [ ] Scoring: normalized exact match per scalar field, line item count, sum check, document-level accuracy, cost per document

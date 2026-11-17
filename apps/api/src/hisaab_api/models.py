@@ -93,3 +93,54 @@ class FinalField(Base):
     value: Mapped[str | None] = mapped_column(Text)
     accepted_from_tier: Mapped[str] = mapped_column(String(10))
     needs_review: Mapped[bool] = mapped_column(default=False)
+
+
+EVAL_ORIGINS = ("seed", "correction")
+
+
+class EvalCase(Base):
+    """One labeled expected value. `field_name` is a scalar field, or a derived check
+    (`line_item_count`, `line_items_sum`)."""
+
+    __tablename__ = "eval_cases"
+    __table_args__ = (
+        UniqueConstraint("document_id", "field_name"),
+        CheckConstraint(_in("origin", EVAL_ORIGINS), name="origin_valid"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    field_name: Mapped[str] = mapped_column(String(50))
+    expected_value: Mapped[str | None] = mapped_column(Text)
+    origin: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EvalRun(Base):
+    __tablename__ = "eval_runs"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    config_name: Mapped[str] = mapped_column(String(100))
+    config: Mapped[dict[str, Any]] = mapped_column(JSONB)  # full config snapshot
+    git_sha: Mapped[str] = mapped_column(String(64))
+    document_count: Mapped[int]
+    total_cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EvalResult(Base):
+    """One scored field of one document in one run. `cost_usd` is the share of the model
+    calls attributed to this field, so summing a run's results gives its total cost."""
+
+    __tablename__ = "eval_results"
+    __table_args__ = (UniqueConstraint("run_id", "document_id", "field_name"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("eval_runs.id", ondelete="CASCADE"))
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    field_name: Mapped[str] = mapped_column(String(50))
+    predicted: Mapped[str | None] = mapped_column(Text)
+    expected: Mapped[str | None] = mapped_column(Text)
+    correct: Mapped[bool]
+    tier_used: Mapped[str] = mapped_column(String(10))
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))
