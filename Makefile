@@ -23,13 +23,12 @@ seed-data:
 	docker compose run --rm generator python -m eval.generator --seed 7 --count 12 --layouts bordered --out eval/datasets/synthetic-heldout
 
 # Runs in the worker image (Tesseract) against the compose stack; records the git SHA,
-# suffixed -dirty when there are uncommitted changes. --build: the image bakes in the worker
-# code, so a stale image would silently evaluate old code.
+# suffixed -dirty when there are uncommitted changes. Source is bind-mounted (see the eval
+# service in docker-compose.yml); --build keeps the image's dependencies and Tesseract current.
 eval:
 	@test -n "$(CONFIG)" || (echo "usage: make eval CONFIG=eval/configs/<name>.yaml" && exit 1)
 	GIT_SHA=$$(git rev-parse HEAD)$$(git diff --quiet HEAD || echo -dirty) docker compose run --build --rm eval python -m eval.runner run --config $(CONFIG)
 
 # Stub until W5.
-
 kind-up:
 	@echo "not yet: W5" && exit 1

@@ -1,4 +1,4 @@
-"""Pipeline steps. Pure of queue concerns so the eval runner can call them in memory later."""
+"""Pipeline steps. Pure of queue concerns so the eval runner can call them in memory."""
 
 import uuid
 from dataclasses import dataclass

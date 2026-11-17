@@ -73,14 +73,7 @@ def process(
             return
 
     if doc.status == "ocr_done":
-        already = session.scalar(
-            select(ExtractionAttempt.id).where(
-                ExtractionAttempt.document_id == doc.id, ExtractionAttempt.tier == "cheap"
-            )
-        )
-        if already is None:
-            ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
-            extract_tier(session, doc, "cheap", store, llm, ocr=ocr)
+        extract_tier(session, doc, "cheap", store, llm, ocr=ocr)  # no-op if already attempted
         doc.status = "extracted"  # same transaction as the attempt: both or neither
     session.commit()
 
