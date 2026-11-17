@@ -2,11 +2,10 @@
 
 from hisaab_schemas import InvoiceExtraction, LineItem
 from hisaab_schemas.llm import LLMInvoice
-from hisaab_validators.gstin import gstin_error, repair_gstin
+from hisaab_validators.gstin import GSTIN_FIELDS, gstin_error, repair_gstin
 from hisaab_validators.normalize import normalize_amount, normalize_date, normalize_gstin
 
 AMOUNT_FIELDS = ("taxable_total", "cgst", "sgst", "igst", "grand_total")
-GSTIN_FIELDS = ("seller_gstin", "buyer_gstin")
 TEXT_FIELDS = ("invoice_number", "seller_name", "buyer_name")
 
 

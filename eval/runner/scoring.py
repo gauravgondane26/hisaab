@@ -9,10 +9,10 @@ from decimal import Decimal
 
 from hisaab_schemas import InvoiceExtraction
 from hisaab_validators.normalize import normalize_name
+from hisaab_validators.totals import TOLERANCE as SUM_TOLERANCE  # same as the totals validator
 from hisaab_worker.extraction import field_text
 
 NAME_FIELDS = ("seller_name", "buyer_name")
-SUM_TOLERANCE = Decimal("1.00")  # same round-off tolerance as the totals validator
 
 
 def predicted_value(ext: InvoiceExtraction, check: str) -> str | None:
