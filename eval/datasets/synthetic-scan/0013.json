@@ -1,0 +1,85 @@
+{
+  "invoice_number": "GST-7437",
+  "invoice_date": "2025-12-16",
+  "seller_name": "Nayar Distributors",
+  "seller_gstin": "09MTZPU4057W4ZG",
+  "buyer_name": "Nayak Pvt Ltd",
+  "buyer_gstin": "09QXTHQ7234M8ZA",
+  "taxable_total": "2073335.66",
+  "cgst": "186600.21",
+  "sgst": "186600.21",
+  "igst": "0.00",
+  "grand_total": "2446536.00",
+  "line_items": [
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "8",
+      "rate": "2660.11",
+      "taxable_value": "21280.88"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "17",
+      "rate": "37476.06",
+      "taxable_value": "637093.02"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "17",
+      "rate": "265.17",
+      "taxable_value": "4507.89"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "7",
+      "rate": "556.64",
+      "taxable_value": "3896.48"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "13",
+      "rate": "13899.34",
+      "taxable_value": "180691.42"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "6",
+      "rate": "9994.19",
+      "taxable_value": "59965.14"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "9",
+      "rate": "11233.90",
+      "taxable_value": "101105.10"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "18",
+      "rate": "9012.62",
+      "taxable_value": "162227.16"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "21",
+      "rate": "42841.47",
+      "taxable_value": "899670.87"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "10",
+      "rate": "289.77",
+      "taxable_value": "2897.70"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "invoice_number": "GST-9077",
+  "invoice_date": "2025-12-26",
+  "seller_name": "Handa Traders",
+  "seller_gstin": "08AVJTH5223Z7Z8",
+  "buyer_name": "Sekhon Pvt Ltd",
+  "buyer_gstin": "36IYLHW1800J1ZE",
+  "taxable_total": "387551.00",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "46506.12",
+  "grand_total": "434057.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "10",
+      "rate": "3636.32",
+      "taxable_value": "36363.20"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "4",
+      "rate": "69582.70",
+      "taxable_value": "278330.80"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "1",
+      "rate": "246.02",
+      "taxable_value": "246.02"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "23",
+      "rate": "1843.86",
+      "taxable_value": "42408.78"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "15",
+      "rate": "2013.48",
+      "taxable_value": "30202.20"
+    }
+  ]
+}

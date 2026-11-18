@@ -1,0 +1,57 @@
+{
+  "invoice_number": "INV/25-26/2314",
+  "invoice_date": "2025-08-22",
+  "seller_name": "Mangat & Sons",
+  "seller_gstin": "19RQWFK2681Z4Z6",
+  "buyer_name": "Shroff Solutions LLP",
+  "buyer_gstin": "24TKDTY9084P9Z5",
+  "taxable_total": "344374.97",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "96424.99",
+  "grand_total": "440800.00",
+  "line_items": [
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "14",
+      "rate": "2321.75",
+      "taxable_value": "32504.50"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "18",
+      "rate": "302.96",
+      "taxable_value": "5453.28"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "3",
+      "rate": "30385.62",
+      "taxable_value": "91156.86"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "8",
+      "rate": "25792.61",
+      "taxable_value": "206340.88"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "3",
+      "rate": "2668.65",
+      "taxable_value": "8005.95"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "3",
+      "rate": "304.50",
+      "taxable_value": "913.50"
+    }
+  ]
+}

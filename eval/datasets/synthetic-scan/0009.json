@@ -1,0 +1,22 @@
+{
+  "invoice_number": "C/6260/25-26",
+  "invoice_date": "2025-11-05",
+  "seller_name": "Nori Industries",
+  "seller_gstin": "32BSLCA2220A1ZK",
+  "buyer_name": "Dugal Industries",
+  "buyer_gstin": "32RTOFT5614B5ZS",
+  "taxable_total": "11920.58",
+  "cgst": "1668.88",
+  "sgst": "1668.88",
+  "igst": "0.00",
+  "grand_total": "15258.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "2",
+      "rate": "5960.29",
+      "taxable_value": "11920.58"
+    }
+  ]
+}

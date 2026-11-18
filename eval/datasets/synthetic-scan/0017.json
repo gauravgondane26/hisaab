@@ -1,0 +1,43 @@
+{
+  "invoice_number": "G/6753/25-26",
+  "invoice_date": "2025-07-30",
+  "seller_name": "Chadha Pvt Ltd",
+  "seller_gstin": "32XCNCV5447P9ZM",
+  "buyer_name": "Mann Solutions LLP",
+  "buyer_gstin": "33WIEFD4605A3Z4",
+  "taxable_total": "906286.37",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "163131.55",
+  "grand_total": "1069418.00",
+  "line_items": [
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "8",
+      "rate": "11547.11",
+      "taxable_value": "92376.88"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "13",
+      "rate": "55385.29",
+      "taxable_value": "720008.77"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "3",
+      "rate": "10777.54",
+      "taxable_value": "32332.62"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "6",
+      "rate": "10261.35",
+      "taxable_value": "61568.10"
+    }
+  ]
+}

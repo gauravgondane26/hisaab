@@ -1,0 +1,85 @@
+{
+  "invoice_number": "A/6546/25-26",
+  "invoice_date": "2025-04-07",
+  "seller_name": "Deshmukh Distributors",
+  "seller_gstin": "09DPDTP1761S3ZS",
+  "buyer_name": "Tata Traders",
+  "buyer_gstin": "36RJXAI6254V1Z9",
+  "taxable_total": "1347759.65",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "242596.74",
+  "grand_total": "1590356.00",
+  "line_items": [
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "22",
+      "rate": "455.14",
+      "taxable_value": "10013.08"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "20",
+      "rate": "10667.78",
+      "taxable_value": "213355.60"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "3",
+      "rate": "255.15",
+      "taxable_value": "765.45"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "1",
+      "rate": "14886.36",
+      "taxable_value": "14886.36"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "2",
+      "rate": "295.70",
+      "taxable_value": "591.40"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "7",
+      "rate": "6200.96",
+      "taxable_value": "43406.72"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "9",
+      "rate": "3007.86",
+      "taxable_value": "27070.74"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "2",
+      "rate": "40461.78",
+      "taxable_value": "80923.56"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "5",
+      "rate": "38935.77",
+      "taxable_value": "194678.85"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "9",
+      "rate": "84674.21",
+      "taxable_value": "762067.89"
+    }
+  ]
+}

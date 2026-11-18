@@ -1,0 +1,43 @@
+{
+  "invoice_number": "INV/25-26/0870",
+  "invoice_date": "2025-05-27",
+  "seller_name": "Sarraf Solutions LLP",
+  "seller_gstin": "36ZTKCE2425O9ZB",
+  "buyer_name": "Sood Pvt Ltd",
+  "buyer_gstin": "19QZPHJ2617N3ZQ",
+  "taxable_total": "722681.70",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "202350.88",
+  "grand_total": "925033.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "10",
+      "rate": "381.11",
+      "taxable_value": "3811.10"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "13",
+      "rate": "44502.46",
+      "taxable_value": "578531.98"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "21",
+      "rate": "6389.88",
+      "taxable_value": "134187.48"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "18",
+      "rate": "341.73",
+      "taxable_value": "6151.14"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "invoice_number": "INV/25-26/1691",
+  "invoice_date": "2025-10-21",
+  "seller_name": "Mohanty Industries",
+  "seller_gstin": "32ZFDAH9047S3Z2",
+  "buyer_name": "Shan Enterprises",
+  "buyer_gstin": "32ODGPJ9233H7Z4",
+  "taxable_total": "2166677.84",
+  "cgst": "130000.67",
+  "sgst": "130000.67",
+  "igst": "0.00",
+  "grand_total": "2426679.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "6",
+      "rate": "10984.85",
+      "taxable_value": "65909.10"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "22",
+      "rate": "46900.69",
+      "taxable_value": "1031815.18"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "24",
+      "rate": "162.79",
+      "taxable_value": "3906.96"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "21",
+      "rate": "1225.81",
+      "taxable_value": "25742.01"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "10",
+      "rate": "49441.98",
+      "taxable_value": "494419.80"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "24",
+      "rate": "22629.61",
+      "taxable_value": "543110.64"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "5",
+      "rate": "354.83",
+      "taxable_value": "1774.15"
+    }
+  ]
+}

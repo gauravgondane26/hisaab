@@ -1,0 +1,64 @@
+{
+  "invoice_number": "GST-6588",
+  "invoice_date": "2025-04-14",
+  "seller_name": "Agrawal Traders",
+  "seller_gstin": "07YJYHM7737N2ZT",
+  "buyer_name": "Badami Solutions LLP",
+  "buyer_gstin": "07KQBTD0889K1Z8",
+  "taxable_total": "2239541.07",
+  "cgst": "313535.75",
+  "sgst": "313535.75",
+  "igst": "0.00",
+  "grand_total": "2866613.00",
+  "line_items": [
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "9",
+      "rate": "58063.89",
+      "taxable_value": "522575.01"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "22",
+      "rate": "36102.03",
+      "taxable_value": "794244.66"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "16",
+      "rate": "290.38",
+      "taxable_value": "4646.08"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "9",
+      "rate": "29974.08",
+      "taxable_value": "269766.72"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "13",
+      "rate": "48671.85",
+      "taxable_value": "632734.05"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "5",
+      "rate": "2617.45",
+      "taxable_value": "13087.25"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "6",
+      "rate": "414.55",
+      "taxable_value": "2487.30"
+    }
+  ]
+}

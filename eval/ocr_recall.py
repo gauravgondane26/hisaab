@@ -24,7 +24,7 @@ from hisaab_worker.pages import render_pages
 DATASETS = Path(__file__).resolve().parent / "datasets"
 GROUPS = ("header", "gstin", "totals", "line_items", "rows")
 DATE_FORMATS = ("%d/%m/%Y", "%d-%m-%Y", "%d %b %Y")  # every format the generator prints
-SYNTHETIC_SETS = ("synthetic-v1", "synthetic-heldout")
+SYNTHETIC_SETS = ("synthetic-v1", "synthetic-heldout", "synthetic-scan", "synthetic-heavy")
 
 
 def canon(text: str) -> str:

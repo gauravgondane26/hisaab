@@ -1,0 +1,64 @@
+{
+  "invoice_number": "GST-6206",
+  "invoice_date": "2025-05-13",
+  "seller_name": "Viswanathan Pvt Ltd",
+  "seller_gstin": "19DRJFY3604X8ZS",
+  "buyer_name": "Loyal Agencies",
+  "buyer_gstin": "27RATAV4963L9ZQ",
+  "taxable_total": "1638705.26",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "196644.63",
+  "grand_total": "1835350.00",
+  "line_items": [
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "19",
+      "rate": "463.72",
+      "taxable_value": "8810.68"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "23",
+      "rate": "2814.27",
+      "taxable_value": "64728.21"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "12",
+      "rate": "184.97",
+      "taxable_value": "2219.64"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "17",
+      "rate": "31738.08",
+      "taxable_value": "539547.36"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "15",
+      "rate": "293.04",
+      "taxable_value": "4395.60"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "9",
+      "rate": "338.68",
+      "taxable_value": "3048.12"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "19",
+      "rate": "53471.35",
+      "taxable_value": "1015955.65"
+    }
+  ]
+}

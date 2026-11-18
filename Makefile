@@ -21,6 +21,8 @@ migrate:
 seed-data:
 	docker compose run --rm generator python -m eval.generator --seed 42 --count 20 --out eval/datasets/synthetic-v1
 	docker compose run --rm generator python -m eval.generator --seed 7 --count 12 --layouts bordered --out eval/datasets/synthetic-heldout
+	docker compose run --rm generator python -m eval.generator --seed 101 --count 20 --layouts classic,modern,compact,bordered --noise scan --out eval/datasets/synthetic-scan
+	docker compose run --rm generator python -m eval.generator --seed 202 --count 20 --layouts classic,modern,compact,bordered --noise heavy --out eval/datasets/synthetic-heavy
 
 # Runs in the worker image (Tesseract) against the compose stack; records the git SHA,
 # suffixed -dirty when there are uncommitted changes. Source is bind-mounted (see the eval

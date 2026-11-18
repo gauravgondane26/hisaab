@@ -1,0 +1,50 @@
+{
+  "invoice_number": "INV/25-26/6551",
+  "invoice_date": "2025-09-18",
+  "seller_name": "Banik & Sons",
+  "seller_gstin": "08RIPAZ9121U8Z0",
+  "buyer_name": "Bhasin Industries",
+  "buyer_gstin": "08UQMFA5931A2Z8",
+  "taxable_total": "3236965.18",
+  "cgst": "80924.13",
+  "sgst": "80924.13",
+  "igst": "0.00",
+  "grand_total": "3398813.00",
+  "line_items": [
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "16",
+      "rate": "88976.10",
+      "taxable_value": "1423617.60"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "18",
+      "rate": "52647.62",
+      "taxable_value": "947657.16"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "11",
+      "rate": "74830.14",
+      "taxable_value": "823131.54"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "14",
+      "rate": "2375.28",
+      "taxable_value": "33253.92"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "16",
+      "rate": "581.56",
+      "taxable_value": "9304.96"
+    }
+  ]
+}
