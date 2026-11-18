@@ -1,0 +1,78 @@
+{
+  "invoice_number": "GST-5959",
+  "invoice_date": "2025-04-26",
+  "seller_name": "Maharaj Pvt Ltd",
+  "seller_gstin": "36JWDFP4798Q1ZR",
+  "buyer_name": "Tara Enterprises",
+  "buyer_gstin": "32HOXAD6591U6ZB",
+  "taxable_total": "2398895.96",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "119944.80",
+  "grand_total": "2518841.00",
+  "line_items": [
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "13",
+      "rate": "2563.31",
+      "taxable_value": "33323.03"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "24",
+      "rate": "60886.62",
+      "taxable_value": "1461278.88"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "2",
+      "rate": "79939.96",
+      "taxable_value": "159879.92"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "25",
+      "rate": "4433.32",
+      "taxable_value": "110833.00"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "12",
+      "rate": "30993.14",
+      "taxable_value": "371917.68"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "8",
+      "rate": "256.85",
+      "taxable_value": "2054.80"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "13",
+      "rate": "1842.99",
+      "taxable_value": "23958.87"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "11",
+      "rate": "237.34",
+      "taxable_value": "2610.74"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "16",
+      "rate": "14564.94",
+      "taxable_value": "233039.04"
+    }
+  ]
+}

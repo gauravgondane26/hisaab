@@ -1,0 +1,71 @@
+{
+  "invoice_number": "INV/25-26/7762",
+  "invoice_date": "2026-01-10",
+  "seller_name": "Jani Solutions LLP",
+  "seller_gstin": "24WHXFE7519C5Z5",
+  "buyer_name": "Chadha Pvt Ltd",
+  "buyer_gstin": "29QRXPX0530B5ZX",
+  "taxable_total": "2690526.66",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "322863.20",
+  "grand_total": "3013390.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "11",
+      "rate": "11617.88",
+      "taxable_value": "127796.68"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "22",
+      "rate": "311.90",
+      "taxable_value": "6861.80"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "15",
+      "rate": "2373.60",
+      "taxable_value": "35604.00"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "13",
+      "rate": "516.04",
+      "taxable_value": "6708.52"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "3",
+      "rate": "483.03",
+      "taxable_value": "1449.09"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "19",
+      "rate": "46303.20",
+      "taxable_value": "879760.80"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "11",
+      "rate": "240.67",
+      "taxable_value": "2647.37"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "22",
+      "rate": "74077.20",
+      "taxable_value": "1629698.40"
+    }
+  ]
+}

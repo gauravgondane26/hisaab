@@ -1,0 +1,402 @@
+{
+  "seed": 101,
+  "count": 20,
+  "noise": "scan",
+  "documents": [
+    {
+      "id": "0001",
+      "layout": "classic",
+      "noise": {
+        "level": "scan",
+        "dpi": 168,
+        "skew": -0.24,
+        "blur": 0.11,
+        "jpeg_quality": 69,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0002",
+      "layout": "modern",
+      "noise": {
+        "level": "scan",
+        "dpi": 194,
+        "skew": 1.45,
+        "blur": 0.12,
+        "jpeg_quality": 61,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0003",
+      "layout": "compact",
+      "noise": {
+        "level": "scan",
+        "dpi": 166,
+        "skew": 0.56,
+        "blur": 0.3,
+        "jpeg_quality": 67,
+        "stamp": {
+          "word": "ENTERED",
+          "color": [
+            90,
+            40,
+            150
+          ],
+          "x": 0.708,
+          "y": 0.808,
+          "angle": -5.0,
+          "opacity": 0.75
+        }
+      }
+    },
+    {
+      "id": "0004",
+      "layout": "bordered",
+      "style": {
+        "width": 4,
+        "color": "#666",
+        "line": "dotted",
+        "rules": "horizontal",
+        "header_bg": "#eee",
+        "font_pt": 9.5,
+        "date": "%d-%m-%Y"
+      },
+      "noise": {
+        "level": "scan",
+        "dpi": 187,
+        "skew": -0.17,
+        "blur": 0.46,
+        "jpeg_quality": 85,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0005",
+      "layout": "classic",
+      "noise": {
+        "level": "scan",
+        "dpi": 183,
+        "skew": -0.24,
+        "blur": 0.18,
+        "jpeg_quality": 70,
+        "stamp": {
+          "word": "RECEIVED",
+          "color": [
+            90,
+            40,
+            150
+          ],
+          "x": 0.597,
+          "y": 0.316,
+          "angle": -29.5,
+          "opacity": 0.49
+        }
+      }
+    },
+    {
+      "id": "0006",
+      "layout": "modern",
+      "noise": {
+        "level": "scan",
+        "dpi": 186,
+        "skew": -0.9,
+        "blur": 0.5,
+        "jpeg_quality": 80,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0007",
+      "layout": "compact",
+      "noise": {
+        "level": "scan",
+        "dpi": 164,
+        "skew": 0.59,
+        "blur": 0.13,
+        "jpeg_quality": 67,
+        "stamp": {
+          "word": "VERIFIED",
+          "color": [
+            30,
+            60,
+            180
+          ],
+          "x": 0.207,
+          "y": 0.195,
+          "angle": 1.3,
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "id": "0008",
+      "layout": "bordered",
+      "style": {
+        "width": 1,
+        "color": "#666",
+        "line": "double",
+        "rules": "grid",
+        "header_bg": "#ddd",
+        "font_pt": 8.5,
+        "date": "%d/%m/%Y"
+      },
+      "noise": {
+        "level": "scan",
+        "dpi": 151,
+        "skew": 0.77,
+        "blur": 0.6,
+        "jpeg_quality": 75,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0009",
+      "layout": "classic",
+      "noise": {
+        "level": "scan",
+        "dpi": 197,
+        "skew": -0.17,
+        "blur": 0.07,
+        "jpeg_quality": 77,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0010",
+      "layout": "modern",
+      "noise": {
+        "level": "scan",
+        "dpi": 152,
+        "skew": -1.19,
+        "blur": 0.11,
+        "jpeg_quality": 71,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0011",
+      "layout": "compact",
+      "noise": {
+        "level": "scan",
+        "dpi": 197,
+        "skew": -0.52,
+        "blur": 0.03,
+        "jpeg_quality": 75,
+        "stamp": {
+          "word": "ORIGINAL",
+          "color": [
+            90,
+            40,
+            150
+          ],
+          "x": 0.207,
+          "y": 0.397,
+          "angle": 34.2,
+          "opacity": 0.46
+        }
+      }
+    },
+    {
+      "id": "0012",
+      "layout": "bordered",
+      "style": {
+        "width": 3,
+        "color": "#000",
+        "line": "double",
+        "rules": "grid",
+        "header_bg": "#bbb",
+        "font_pt": 10.5,
+        "date": "%d-%m-%Y"
+      },
+      "noise": {
+        "level": "scan",
+        "dpi": 150,
+        "skew": -1.18,
+        "blur": 0.44,
+        "jpeg_quality": 85,
+        "stamp": {
+          "word": "PAID",
+          "color": [
+            90,
+            40,
+            150
+          ],
+          "x": 0.324,
+          "y": 0.731,
+          "angle": 26.7,
+          "opacity": 0.72
+        }
+      }
+    },
+    {
+      "id": "0013",
+      "layout": "classic",
+      "noise": {
+        "level": "scan",
+        "dpi": 150,
+        "skew": 0.04,
+        "blur": 0.27,
+        "jpeg_quality": 71,
+        "stamp": {
+          "word": "PAID",
+          "color": [
+            30,
+            60,
+            180
+          ],
+          "x": 0.318,
+          "y": 0.727,
+          "angle": 8.5,
+          "opacity": 0.62
+        }
+      }
+    },
+    {
+      "id": "0014",
+      "layout": "modern",
+      "noise": {
+        "level": "scan",
+        "dpi": 182,
+        "skew": -0.43,
+        "blur": 0.13,
+        "jpeg_quality": 85,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0015",
+      "layout": "compact",
+      "noise": {
+        "level": "scan",
+        "dpi": 179,
+        "skew": 0.49,
+        "blur": 0.65,
+        "jpeg_quality": 68,
+        "stamp": {
+          "word": "PAID",
+          "color": [
+            200,
+            30,
+            30
+          ],
+          "x": 0.547,
+          "y": 0.564,
+          "angle": -25.7,
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "id": "0016",
+      "layout": "bordered",
+      "style": {
+        "width": 4,
+        "color": "#333",
+        "line": "dotted",
+        "rules": "grid",
+        "header_bg": "#bbb",
+        "font_pt": 10.5,
+        "date": "%d %b %Y"
+      },
+      "noise": {
+        "level": "scan",
+        "dpi": 165,
+        "skew": 1.34,
+        "blur": 0.3,
+        "jpeg_quality": 82,
+        "stamp": {
+          "word": "RECEIVED",
+          "color": [
+            30,
+            60,
+            180
+          ],
+          "x": 0.343,
+          "y": 0.521,
+          "angle": -21.1,
+          "opacity": 0.59
+        }
+      }
+    },
+    {
+      "id": "0017",
+      "layout": "classic",
+      "noise": {
+        "level": "scan",
+        "dpi": 186,
+        "skew": 0.81,
+        "blur": 0.36,
+        "jpeg_quality": 65,
+        "stamp": {
+          "word": "ORIGINAL",
+          "color": [
+            90,
+            40,
+            150
+          ],
+          "x": 0.677,
+          "y": 0.749,
+          "angle": -9.5,
+          "opacity": 0.58
+        }
+      }
+    },
+    {
+      "id": "0018",
+      "layout": "modern",
+      "noise": {
+        "level": "scan",
+        "dpi": 159,
+        "skew": -1.42,
+        "blur": 0.52,
+        "jpeg_quality": 80,
+        "stamp": {
+          "word": "ORIGINAL",
+          "color": [
+            90,
+            40,
+            150
+          ],
+          "x": 0.296,
+          "y": 0.553,
+          "angle": 19.7,
+          "opacity": 0.78
+        }
+      }
+    },
+    {
+      "id": "0019",
+      "layout": "compact",
+      "noise": {
+        "level": "scan",
+        "dpi": 184,
+        "skew": 0.39,
+        "blur": 0.67,
+        "jpeg_quality": 81,
+        "stamp": null
+      }
+    },
+    {
+      "id": "0020",
+      "layout": "bordered",
+      "style": {
+        "width": 1,
+        "color": "#999",
+        "line": "solid",
+        "rules": "horizontal",
+        "header_bg": "#eee",
+        "font_pt": 9.5,
+        "date": "%d-%m-%Y"
+      },
+      "noise": {
+        "level": "scan",
+        "dpi": 161,
+        "skew": 0.51,
+        "blur": 0.12,
+        "jpeg_quality": 64,
+        "stamp": null
+      }
+    }
+  ]
+}

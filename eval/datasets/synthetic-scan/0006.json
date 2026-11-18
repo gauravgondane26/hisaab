@@ -1,0 +1,22 @@
+{
+  "invoice_number": "GST-7659",
+  "invoice_date": "2025-09-30",
+  "seller_name": "Sachdeva Pvt Ltd",
+  "seller_gstin": "33ZQKCV7062N1Z5",
+  "buyer_name": "Sarin Traders",
+  "buyer_gstin": "36XCVCX8717U1ZZ",
+  "taxable_total": "24163.72",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "6765.84",
+  "grand_total": "30930.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "4",
+      "rate": "6040.93",
+      "taxable_value": "24163.72"
+    }
+  ]
+}

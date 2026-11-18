@@ -174,18 +174,18 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W2D13: Bigger dataset
 
-- [ ] Generator noise: skew, blur, stamps, low resolution (seeded)
-- [ ] Find permissively licensed public sample invoices (~20); hand-label them in a separate folder. If none found, label heavier-noise synthetic docs and record that.
-- [ ] Dataset of ~60 documents; report synthetic and public accuracy separately
+- [x] Generator noise: skew, blur, stamps, low resolution (seeded)
+- [x] Find permissively licensed public sample invoices (~20); hand-label them in a separate folder. If none found, label heavier-noise synthetic docs and record that.
+- [x] Dataset of ~60 documents; report synthetic and public accuracy separately
 - [ ] Rerun all six configs
 
 **Done when:** all configs have results on the larger set.
 
 ### W2D14: First results 🚦 Gate 1
 
-- [ ] Cost versus accuracy plot across all configs (saved under `docs/`)
-- [ ] Identify the knee of the curve
-- [ ] Draft `docs/results.md` with a one-paragraph verdict
+- [x] Cost versus accuracy plot across all configs (saved under `docs/`)
+- [x] Identify the knee of the curve
+- [x] Draft `docs/results.md` with a one-paragraph verdict
 - [ ] 🚦 Report to the user: does the cascade save meaningful cost at near-equal accuracy? If not, stop and re-plan weeks 3 to 5 toward explaining why.
 
 **Done when:** plot and verdict are committed and the user has seen them.

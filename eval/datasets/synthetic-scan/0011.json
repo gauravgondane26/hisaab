@@ -1,0 +1,78 @@
+{
+  "invoice_number": "GST-4370",
+  "invoice_date": "2025-07-02",
+  "seller_name": "Bali Solutions LLP",
+  "seller_gstin": "24SJWCK3582G1Z2",
+  "buyer_name": "Krishnamurthy Distributors",
+  "buyer_gstin": "08OFTPU1969D1ZE",
+  "taxable_total": "321838.76",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "16091.94",
+  "grand_total": "337931.00",
+  "line_items": [
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "21",
+      "rate": "5471.08",
+      "taxable_value": "114892.68"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "1",
+      "rate": "17457.39",
+      "taxable_value": "17457.39"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "19",
+      "rate": "6095.36",
+      "taxable_value": "115811.84"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "24",
+      "rate": "244.23",
+      "taxable_value": "5861.52"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "4",
+      "rate": "412.29",
+      "taxable_value": "1649.16"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "8",
+      "rate": "6566.59",
+      "taxable_value": "52532.72"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "4",
+      "rate": "1929.28",
+      "taxable_value": "7717.12"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "13",
+      "rate": "405.61",
+      "taxable_value": "5272.93"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "2",
+      "rate": "321.70",
+      "taxable_value": "643.40"
+    }
+  ]
+}

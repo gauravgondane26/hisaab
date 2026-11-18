@@ -1,0 +1,36 @@
+{
+  "invoice_number": "GST-3053",
+  "invoice_date": "2025-06-05",
+  "seller_name": "Sawhney Enterprises",
+  "seller_gstin": "24OEZAA3444B4Z6",
+  "buyer_name": "Choudhury Traders",
+  "buyer_gstin": "08IAKHM6010I8ZS",
+  "taxable_total": "937557.02",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "112506.84",
+  "grand_total": "1050064.00",
+  "line_items": [
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "12",
+      "rate": "77666.43",
+      "taxable_value": "931997.16"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "7",
+      "rate": "532.22",
+      "taxable_value": "3725.54"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "8",
+      "rate": "229.29",
+      "taxable_value": "1834.32"
+    }
+  ]
+}

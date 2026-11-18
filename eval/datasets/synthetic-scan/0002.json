@@ -1,0 +1,29 @@
+{
+  "invoice_number": "A/7141/25-26",
+  "invoice_date": "2025-05-27",
+  "seller_name": "Radhakrishnan & Sons",
+  "seller_gstin": "29ZTWFM3747Y8ZM",
+  "buyer_name": "Mane Enterprises",
+  "buyer_gstin": "09TVSPY6766J3ZN",
+  "taxable_total": "23476.66",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "2817.20",
+  "grand_total": "26294.00",
+  "line_items": [
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "2",
+      "rate": "8012.02",
+      "taxable_value": "16024.04"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "14",
+      "rate": "532.33",
+      "taxable_value": "7452.62"
+    }
+  ]
+}

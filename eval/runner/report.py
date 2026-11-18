@@ -34,7 +34,8 @@ def report(session: Session, run_id: int) -> str:
     per_doc = run.total_cost_usd / run.document_count if run.document_count else Decimal(0)
 
     lines = [
-        f"**Run {run.id}** · config `{run.config_name}` · git `{run.git_sha[:12]}` · "
+        f"**Run {run.id}** · config `{run.config_name}` · dataset `{run.config['dataset']}` · "
+        f"git `{run.git_sha[:12]}` · "
         f"{run.created_at:%Y-%m-%d %H:%M} UTC · OCR `{run.config.get('ocr_engine', 'unrecorded')}`",
         "",
         "| Metric | Value |",

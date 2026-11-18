@@ -1,0 +1,57 @@
+{
+  "invoice_number": "INV/25-26/2825",
+  "invoice_date": "2025-10-25",
+  "seller_name": "Khanna Agencies",
+  "seller_gstin": "08ZPSHR1079P6ZG",
+  "buyer_name": "Bali Enterprises",
+  "buyer_gstin": "32SUKAQ5651H5ZP",
+  "taxable_total": "206533.31",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "37176.00",
+  "grand_total": "243709.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "1",
+      "rate": "334.21",
+      "taxable_value": "334.21"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "2",
+      "rate": "2906.34",
+      "taxable_value": "5812.68"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "10",
+      "rate": "646.38",
+      "taxable_value": "6463.80"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "6",
+      "rate": "29136.11",
+      "taxable_value": "174816.66"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "10",
+      "rate": "336.19",
+      "taxable_value": "3361.90"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "6",
+      "rate": "2624.01",
+      "taxable_value": "15744.06"
+    }
+  ]
+}

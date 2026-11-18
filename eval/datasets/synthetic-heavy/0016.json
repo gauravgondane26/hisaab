@@ -1,0 +1,29 @@
+{
+  "invoice_number": "GST-4839",
+  "invoice_date": "2026-03-18",
+  "seller_name": "Sampath Enterprises",
+  "seller_gstin": "27UEJPM6493H9Z7",
+  "buyer_name": "Patla Industries",
+  "buyer_gstin": "27ZPZFT7935W4ZQ",
+  "taxable_total": "828746.60",
+  "cgst": "116024.52",
+  "sgst": "116024.52",
+  "igst": "0.00",
+  "grand_total": "1060796.00",
+  "line_items": [
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "45350.70",
+      "taxable_value": "272104.20"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "10",
+      "rate": "55664.24",
+      "taxable_value": "556642.40"
+    }
+  ]
+}

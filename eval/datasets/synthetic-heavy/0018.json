@@ -1,0 +1,22 @@
+{
+  "invoice_number": "G/1277/25-26",
+  "invoice_date": "2025-07-29",
+  "seller_name": "Dewan Distributors",
+  "seller_gstin": "08ITPAE1425P4ZV",
+  "buyer_name": "Kibe Agencies",
+  "buyer_gstin": "08VWWHH6547Q2Z7",
+  "taxable_total": "8510.16",
+  "cgst": "510.61",
+  "sgst": "510.61",
+  "igst": "0.00",
+  "grand_total": "9531.00",
+  "line_items": [
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "24",
+      "rate": "354.59",
+      "taxable_value": "8510.16"
+    }
+  ]
+}

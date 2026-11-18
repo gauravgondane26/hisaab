@@ -1,0 +1,78 @@
+{
+  "invoice_number": "INV/25-26/3872",
+  "invoice_date": "2025-07-01",
+  "seller_name": "Kanda Enterprises",
+  "seller_gstin": "19ZLKAM3197Z5ZM",
+  "buyer_name": "Loke Traders",
+  "buyer_gstin": "08IVDCE0581Z9Z3",
+  "taxable_total": "2840892.63",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "511360.67",
+  "grand_total": "3352253.00",
+  "line_items": [
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "14",
+      "rate": "472.83",
+      "taxable_value": "6619.62"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "24",
+      "rate": "9182.40",
+      "taxable_value": "220377.60"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "14",
+      "rate": "593.53",
+      "taxable_value": "8309.42"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "2",
+      "rate": "2394.72",
+      "taxable_value": "4789.44"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "18",
+      "rate": "73410.85",
+      "taxable_value": "1321395.30"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "22",
+      "rate": "38390.71",
+      "taxable_value": "844595.62"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "17",
+      "rate": "236.58",
+      "taxable_value": "4021.86"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "4",
+      "rate": "6243.42",
+      "taxable_value": "24973.68"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "21",
+      "rate": "19324.29",
+      "taxable_value": "405810.09"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "invoice_number": "C/9205/25-26",
+  "invoice_date": "2026-03-25",
+  "seller_name": "Brar Traders",
+  "seller_gstin": "07DQTTS8691U4ZN",
+  "buyer_name": "Sarraf & Sons",
+  "buyer_gstin": "09FBAPP0685Z2ZC",
+  "taxable_total": "370044.64",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "66608.04",
+  "grand_total": "436653.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "11",
+      "rate": "477.71",
+      "taxable_value": "5254.81"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "8",
+      "rate": "44883.51",
+      "taxable_value": "359068.08"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "25",
+      "rate": "228.87",
+      "taxable_value": "5721.75"
+    }
+  ]
+}

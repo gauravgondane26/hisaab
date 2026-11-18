@@ -1,0 +1,12 @@
+# 009: Noisy synthetic datasets, and heavy noise in place of public samples
+
+**Context.** W2D13 asks for about 60 documents: generator noise (skew, blur, stamps, low resolution) and about 20 permissively licensed public sample invoices, hand-labelled; if none can be found, heavier-noise synthetic documents instead, recorded as such. `synthetic-v1` alone (20 clean renders) flatters the models: cheap-only already scores 99.1%, so it can't show where a cascade earns its cost.
+
+**Choice.**
+1. **Scan noise in the generator** (`eval/generator/noise.py`, `--noise scan|heavy`). Each rendered PDF is rasterized at a lower resolution, a stamp ("PAID", "RECEIVED", …) is pressed on at partial opacity, the page is skewed and blurred, and the images are wrapped in a PDF with JPEG compression, as a scanner writes them. Every value is drawn per document from its own seeded RNG (`<seed>:<n>:noise`) and recorded in the manifest. Ground truth stays the clean invoice's: the question is whether the pipeline still reads the printed values. Pillow's PDF dates are pinned so `make seed-data` stays byte-identical.
+2. **Two sets, both measure-only:** `synthetic-scan` (seed 101: 150–200 dpi, ≤1.5° skew, light blur, stamps on about half) and `synthetic-heavy` (seed 202: 100–130 dpi, ≤4° skew, heavier blur, strong compression, always stamped). 20 invoices each, all four layouts. Never tuned on, like `synthetic-heldout`.
+3. **`synthetic-heavy` stands in for public samples.** A search found no clearly licensed, labelled set of Indian GST invoices. One candidate, MIDD (Multi-layout Invoice Document Dataset, MDPI *Data* 2021, reportedly CC-BY-4.0, with supplier-GST labels), couldn't be checked (the publisher blocks automated reads). It appears to contain real businesses' invoices, so using it is a decision for the project owner (licence and privacy), not a default.
+
+**Why.** Seeded noise keeps the datasets reproducible and inspectable (the manifest says exactly what was done to each page), and two levels separate "ordinary scan" from "the OCR text is broken". Synthetic noise is still not real-world variety (handwriting, folds, photos at an angle, other templates), so results on these sets bound the problem rather than measure it. Real or public invoices (the gitignored `eval/datasets/private/`, or an approved public set) remain the real test.
+
+**Measured** (OCR recall, free): `synthetic-v1` 91–98% by layout, `synthetic-scan` 70–96%, `synthetic-heavy` 32–62%. Eval results are in `docs/results.md` (W2D13).
