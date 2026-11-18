@@ -125,6 +125,8 @@ class EvalRun(Base):
     git_sha: Mapped[str] = mapped_column(String(64))
     document_count: Mapped[int]
     total_cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    # {"cheap": "0.022", "strong": "0.017"}: model cost split by tier (W2D12)
+    cost_by_tier: Mapped[dict[str, str] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

@@ -47,6 +47,9 @@ def report(session: Session, run_id: int) -> str:
         f"| Total cost | ${run.total_cost_usd:.6f} |",
         f"| Cost per document | ${per_doc:.6f} |",
     ]
+    if run.cost_by_tier:
+        split = ", ".join(f"{tier} ${Decimal(c):.6f}" for tier, c in run.cost_by_tier.items())
+        lines.append(f"| Cost by tier | {split} |")
     lines += _routing(rows)
     lines += [
         "",

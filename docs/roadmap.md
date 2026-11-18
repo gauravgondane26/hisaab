@@ -166,9 +166,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W2D12: Cost accounting check
 
-- [ ] Per-run and per-document cost totals from `prices.yaml`
+- [x] Per-run and per-document cost totals from `prices.yaml`
 - [ ] Compare against the provider usage dashboard for a known window; fix any token-counting gaps (cached tokens, retries, failed calls)
-- [ ] Note the comparison in a decision record
+- [x] Note the comparison in a decision record
 
 **Done when:** totals match the provider usage dashboard within a few percent.
 

@@ -6,7 +6,7 @@ hardcodes a model or a price.
 
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -37,6 +37,17 @@ class TokenUsage:
     output_tokens: int
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
+
+
+class BilledCallError(LLMError):
+    """The provider answered (and billed the tokens) but the answer is unusable: a refusal, a
+    cut-off at the token limit, a content filter, or output that doesn't parse. The client
+    records the cost before re-raising, so the ledger matches the provider's bill."""
+
+    def __init__(self, message: str, usage: TokenUsage, model: str) -> None:
+        super().__init__(message)
+        self.usage = usage
+        self.model = model
 
 
 @dataclass(frozen=True)
@@ -129,25 +140,71 @@ class Counter(Protocol):
     def get(self, key: str) -> Any: ...
     def incrby(self, key: str, amount: int) -> Any: ...
     def expire(self, key: str, seconds: int) -> Any: ...
+    def hincrby(self, key: str, field: str, amount: int) -> Any: ...
+    def hgetall(self, key: str) -> Any: ...
+    def sadd(self, key: str, *values: str) -> Any: ...
+    def smembers(self, key: str) -> Any: ...
+
+
+USAGE_FIELDS = ("calls", "failed_calls", *TokenUsage.__dataclass_fields__, "cost_micro")
+KEEP_SECONDS = 35 * 24 * 3600  # long enough to compare with a monthly provider bill
 
 
 class SpendLedger:
-    """Today's (UTC) LLM spend, kept in Redis as integer micro-dollars."""
+    """LLM spend per UTC day, kept in Redis as integer micro-dollars.
+
+    `llm:spend:<date>` is the day's total (the spend cap reads it). Per model, the hash
+    `llm:usage:<date>:<model>` counts calls, billed failed calls, tokens by kind and cost,
+    so a day can be compared with the provider's usage dashboard model by model.
+    """
 
     def __init__(self, redis: Counter) -> None:
         self._redis = redis
 
     @staticmethod
-    def _key() -> str:
-        return f"llm:spend:{datetime.now(UTC).date().isoformat()}"
+    def _today() -> str:
+        return datetime.now(UTC).date().isoformat()
 
     def spent_today(self) -> Decimal:
-        return Decimal(int(self._redis.get(self._key()) or 0)) * MICRO
+        return self.spent_on(self._today())
 
-    def add(self, cost: Decimal) -> None:
-        key = self._key()
-        self._redis.incrby(key, int((cost / MICRO).to_integral_value()))
-        self._redis.expire(key, 3 * 24 * 3600)
+    def spent_on(self, day: str) -> Decimal:
+        return Decimal(int(self._redis.get(f"llm:spend:{day}") or 0)) * MICRO
+
+    def add(
+        self,
+        cost: Decimal,
+        model: str | None = None,
+        usage: TokenUsage | None = None,
+        failed: bool = False,
+    ) -> None:
+        day = self._today()
+        micro = int((cost / MICRO).to_integral_value())
+        self._redis.incrby(f"llm:spend:{day}", micro)
+        self._redis.expire(f"llm:spend:{day}", KEEP_SECONDS)
+        if model is None:
+            return
+        key = f"llm:usage:{day}:{model}"
+        counts = {"calls": 1, "failed_calls": int(failed), "cost_micro": micro}
+        counts |= asdict(usage) if usage else {}
+        for field, amount in counts.items():
+            self._redis.hincrby(key, field, amount)
+        self._redis.expire(key, KEEP_SECONDS)
+        self._redis.sadd(f"llm:usage-models:{day}", model)
+        self._redis.expire(f"llm:usage-models:{day}", KEEP_SECONDS)
+
+    def usage_on(self, day: str) -> dict[str, dict[str, int]]:
+        """{model: {calls, failed_calls, input_tokens, ..., cost_micro}} for one UTC day."""
+        out = {}
+        for model in sorted(_text(m) for m in self._redis.smembers(f"llm:usage-models:{day}")):
+            raw = self._redis.hgetall(f"llm:usage:{day}:{model}")
+            counts = {_text(k): int(v) for k, v in raw.items()}
+            out[model] = {field: counts.get(field, 0) for field in USAGE_FIELDS}
+        return out
+
+
+def _text(value: str | bytes) -> str:
+    return value.decode() if isinstance(value, bytes) else value
 
 
 class LLMClient:
@@ -184,13 +241,20 @@ class LLMClient:
             )
 
         start = time.perf_counter()
-        resp = self.provider.generate(
-            model=model, system=system, user=user, schema=schema, max_tokens=max_tokens
-        )
+        try:
+            resp = self.provider.generate(
+                model=model, system=system, user=user, schema=schema, max_tokens=max_tokens
+            )
+        except BilledCallError as exc:
+            # Answered but unusable: the tokens are billed, so they go on the ledger too.
+            self.ledger.add(self.prices.cost(model, exc.usage), model, exc.usage, failed=True)
+            raise
         latency_ms = round((time.perf_counter() - start) * 1000)
 
         cost = self.prices.cost(model, resp.usage)
-        self.ledger.add(cost)  # the money is spent even if the caller later rolls back
+        # The money is spent even if the caller later rolls back. Usage is keyed by the
+        # configured model name, which is what prices.yaml is keyed by.
+        self.ledger.add(cost, model, resp.usage)
         return LLMResult(resp.output, resp.raw, resp.usage, resp.model, tier, cost, latency_ms)
 
 
@@ -216,10 +280,6 @@ class AnthropicProvider:
             messages=[{"role": "user", "content": user}],
             output_format=schema,
         )
-        if response.stop_reason in ("refusal", "max_tokens"):
-            raise LLMError(f"{model} stopped with {response.stop_reason}")
-        if response.parsed_output is None:
-            raise LLMError(f"{model} returned no parseable output")
         u = response.usage
         usage = TokenUsage(
             input_tokens=u.input_tokens,
@@ -227,6 +287,10 @@ class AnthropicProvider:
             cache_read_tokens=u.cache_read_input_tokens or 0,
             cache_write_tokens=u.cache_creation_input_tokens or 0,
         )
+        if response.stop_reason in ("refusal", "max_tokens"):
+            raise BilledCallError(f"{model} stopped with {response.stop_reason}", usage, model)
+        if response.parsed_output is None:
+            raise BilledCallError(f"{model} returned no parseable output", usage, model)
         raw = json.loads(response.to_json())  # JSON-safe copy for the attempt's raw_output
         return ProviderResponse(response.parsed_output, raw, usage, response.model)
 
@@ -247,34 +311,47 @@ class OpenAIProvider:
     def generate[T: BaseModel](
         self, *, model: str, system: str, user: str, schema: type[T], max_tokens: int
     ) -> ProviderResponse[T]:
-        completion = self._client.chat.completions.parse(
-            model=model,
-            max_completion_tokens=max_tokens,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            response_format=schema,
-        )
+        try:
+            completion = self._client.chat.completions.parse(
+                model=model,
+                max_completion_tokens=max_tokens,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                response_format=schema,
+            )
+        except Exception as exc:
+            # The SDK raises on a length cut-off or a content filter, after the tokens were
+            # billed; those exceptions carry the completion and its usage.
+            billed = getattr(exc, "completion", None)
+            if billed is None or getattr(billed, "usage", None) is None:
+                raise
+            raise BilledCallError(f"{model}: {exc}", _openai_usage(billed), model) from exc
         choice = completion.choices[0]
+        usage = _openai_usage(completion)
         if choice.message.refusal:
-            raise LLMError(f"{model} refused: {choice.message.refusal}")
+            raise BilledCallError(f"{model} refused: {choice.message.refusal}", usage, model)
         if choice.message.parsed is None:
-            raise LLMError(f"{model} returned no parseable output ({choice.finish_reason})")
-        u = completion.usage
-        details = u.prompt_tokens_details
-        cached = (details.cached_tokens or 0) if details else 0
-        written = (getattr(details, "cache_write_tokens", None) or 0) if details else 0
-        usage = TokenUsage(
-            # prompt_tokens includes cached tokens; split them out so each is priced once.
-            input_tokens=u.prompt_tokens - cached - written,
-            output_tokens=u.completion_tokens,  # includes any reasoning tokens
-            cache_read_tokens=cached,
-            cache_write_tokens=written,
-        )
+            reason = f"{model} returned no parseable output ({choice.finish_reason})"
+            raise BilledCallError(reason, usage, model)
         # warnings=False: the SDK types `parsed` as None, so serializing our model would warn.
         raw = json.loads(completion.model_dump_json(warnings=False))
         return ProviderResponse(choice.message.parsed, raw, usage, completion.model)
+
+
+def _openai_usage(completion: Any) -> TokenUsage:
+    u = completion.usage
+    details = u.prompt_tokens_details
+    cached = (details.cached_tokens or 0) if details else 0
+    written = (getattr(details, "cache_write_tokens", None) or 0) if details else 0
+    return TokenUsage(
+        # prompt_tokens includes cached tokens; split them out so each is priced once.
+        input_tokens=u.prompt_tokens - cached - written,
+        output_tokens=u.completion_tokens,  # includes any reasoning tokens
+        cache_read_tokens=cached,
+        cache_write_tokens=written,
+    )
 
 
 PROVIDERS: dict[str, type] = {"anthropic": AnthropicProvider, "openai": OpenAIProvider}

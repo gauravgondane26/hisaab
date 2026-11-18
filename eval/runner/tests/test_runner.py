@@ -161,6 +161,7 @@ def test_cascade_run_routes_fields_and_writes_only_eval_tables(
     assert fake_provider.calls_by_model["fake-strong"] == 20
     # Per document: 2 cheap samples at $0.0045 + 1 strong call at 1500*$20 + 600*$100 per M.
     assert run.total_cost_usd == (Decimal("0.009") + Decimal("0.09")) * 20
+    assert run.cost_by_tier == {"cheap": "0.180000", "strong": "1.800000"}
     assert count(session, ExtractionAttempt) == count(session, FinalField) == 0
 
     md = report(session, run.id)
@@ -168,6 +169,7 @@ def test_cascade_run_routes_fields_and_writes_only_eval_tables(
     assert "| Escalation rate (fields sent to the strong tier) | 180/240 (75.0%) |" in md
     assert "| Documents needing review | 20/20 (100.0%) |" in md
     assert "Wrong and not flagged for review" in md
+    assert "| Cost by tier | cheap $0.180000, strong $1.800000 |" in md
 
 
 def test_single_mode_report_has_no_routing_rows(session, store, llm, engine_factory) -> None:
