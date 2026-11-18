@@ -9,7 +9,7 @@ from hisaab_schemas.llm import LLMLineItem
 from hisaab_schemas.ocr import OCRPage, OCRResult
 from hisaab_validators import run_all
 from hisaab_worker.bbox import match_bboxes
-from hisaab_worker.confidence import ConfidenceConfig, score
+from hisaab_worker.confidence import ConfidenceConfig, score, signals
 from hisaab_worker.extraction import to_extraction
 from hisaab_worker.pipeline import validator_status
 
@@ -48,7 +48,7 @@ def scores(first, second=None, ocr=OCR):
     ext, _, _ = to_extraction(first)
     other = to_extraction(second)[0] if second is not None else None
     passed = validator_status(run_all(ext))
-    return score(FIELDS, ext, other, passed, match_bboxes(ext, ocr), ocr, CONFIG)
+    return score(signals(FIELDS, ext, other, passed, match_bboxes(ext, ocr), ocr), CONFIG)
 
 
 def test_all_signals_agree_scores_one() -> None:
