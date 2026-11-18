@@ -68,6 +68,27 @@ def test_config_file_loads() -> None:
     assert EvalConfig.load(path) == CONFIG  # gstin_repair defaults to true
 
 
+@pytest.mark.parametrize("threshold", ["0.6", "0.7", "0.8", "0.9"])
+def test_cascade_configs_load(threshold: str) -> None:
+    path = Path(__file__).resolve().parents[2] / "configs" / f"cascade-{threshold}.yaml"
+    config = EvalConfig.load(path)
+    assert (config.mode, config.threshold, config.tier) == ("cascade", Decimal(threshold), None)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"mode": "single"},  # no tier
+        {"mode": "single", "tier": "cheap", "threshold": "0.8"},
+        {"mode": "cascade"},  # no threshold
+        {"mode": "cascade", "threshold": "0.8", "tier": "cheap"},
+    ],
+)
+def test_config_rejects_mixed_modes(fields: dict) -> None:
+    with pytest.raises(ValueError):
+        EvalConfig(name="x", dataset="synthetic-v1", **fields)
+
+
 # --- seeding and runs (need Postgres + object store) ---
 
 
@@ -117,3 +138,38 @@ def test_report_shows_per_field_table(session, store, llm, engine_factory) -> No
     assert "Document accuracy" in md and "Cost per document" in md
     assert "| Documents | 20 |" in md
     assert json.dumps(run.config)  # snapshot is JSON
+
+
+CASCADE = EvalConfig(name="cascade-0.8", dataset="synthetic-v1", mode="cascade", threshold="0.8")
+
+
+def test_cascade_run_routes_fields_and_writes_only_eval_tables(
+    session, store, llm, fake_provider, engine_factory
+) -> None:
+    llm.daily_cap_usd = Decimal("100")  # fake strong calls are priced high
+    run = run_eval(CASCADE, session, store, engine_factory(), llm, git_sha="abc123")
+
+    assert run.config["threshold"] == "0.8"
+    results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
+    assert all(r.needs_review is not None for r in results)
+    # The fake OCR holds only the invoice number: it stays with the cheap tier, while the
+    # rest (not found in the OCR) escalate and, still not found, need review.
+    by_field = {r.field_name: r for r in results if r.document_id == results[0].document_id}
+    assert by_field["invoice_number"].tier_used == "cheap"
+    assert by_field["seller_name"].tier_used == "strong"
+    assert by_field["seller_name"].needs_review is True
+    assert fake_provider.calls_by_model["fake-strong"] == 20
+    # Per document: 2 cheap samples at $0.0045 + 1 strong call at 1500*$20 + 600*$100 per M.
+    assert run.total_cost_usd == (Decimal("0.009") + Decimal("0.09")) * 20
+    assert count(session, ExtractionAttempt) == count(session, FinalField) == 0
+
+    md = report(session, run.id)
+    # Per document, 3 of 12 fields stay cheap: the invoice number and 0002's zero CGST/SGST.
+    assert "| Escalation rate (fields sent to the strong tier) | 180/240 (75.0%) |" in md
+    assert "| Documents needing review | 20/20 (100.0%) |" in md
+    assert "Wrong and not flagged for review" in md
+
+
+def test_single_mode_report_has_no_routing_rows(session, store, llm, engine_factory) -> None:
+    run = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="abc123")
+    assert "Escalation rate" not in report(session, run.id)
