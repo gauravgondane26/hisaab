@@ -2,7 +2,8 @@
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from decimal import Decimal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -57,3 +58,46 @@ class CorrectionOut(BaseModel):
     old_value: str | None
     new_value: str | None  # canonical: amounts to 2 places, ISO date, line items as JSON
     created_at: datetime
+
+
+class Ratio(BaseModel):
+    """`hits` out of `total`; the client turns it into a percentage."""
+
+    hits: int
+    total: int
+
+
+class FieldResult(BaseModel):
+    field_name: str  # a scalar field, or a line-item check: line_item_count, line_items_sum
+    correct: Ratio
+
+
+class Routing(BaseModel):
+    """Cascade runs only. Field rates are over routed fields: the scalars plus line items,
+    scored once via `line_item_count`."""
+
+    escalated_fields: Ratio  # sent to the strong tier
+    escalated_documents: Ratio  # with any escalated field
+    review_fields: Ratio
+    review_documents: Ratio
+    wrong_unflagged: int  # wrong values not routed to a human
+
+
+class EvalRunSummary(BaseModel):
+    id: int
+    config_name: str
+    dataset: str
+    git_sha: str
+    created_at: datetime
+    document_count: int
+    total_cost_usd: Decimal
+    cost_per_document_usd: Decimal
+    scalar_accuracy: Ratio
+    document_accuracy: Ratio  # documents with every scalar field correct
+
+
+class EvalRunDetail(EvalRunSummary):
+    config: dict[str, Any]  # the run's full config snapshot
+    cost_by_tier: dict[str, Decimal] | None
+    routing: Routing | None
+    fields: list[FieldResult]

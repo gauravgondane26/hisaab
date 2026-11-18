@@ -1,0 +1,120 @@
+import uuid
+from decimal import Decimal
+
+import pytest
+
+from hisaab_api.models import Document, EvalResult, EvalRun
+from hisaab_schemas import SCALAR_FIELDS
+from hisaab_schemas.api import EvalRunSummary
+
+CHECKS = (*SCALAR_FIELDS, "line_item_count", "line_items_sum")
+
+
+def _doc(session) -> uuid.UUID:
+    doc = Document(
+        storage_key=f"datasets/test/{uuid.uuid4()}.pdf",
+        filename="0001.pdf",
+        content_type="application/pdf",
+        status="done",
+    )
+    session.add(doc)
+    session.flush()
+    return doc.id
+
+
+def _run(session, name: str, docs: list, wrong: set, cascade: dict | None = None) -> int:
+    """A run with a result for every check of every document. `wrong` holds (doc, check)
+    pairs; `cascade` maps (doc, check) to (tier_used, needs_review), default (cheap, False)."""
+    mode = {"mode": "cascade", "threshold": "0.8"} if cascade is not None else {"tier": "cheap"}
+    run = EvalRun(
+        config_name=name,
+        config={"name": name, "dataset": "synthetic-v1", **mode},
+        git_sha="abc123def4567890",
+        document_count=len(docs),
+        total_cost_usd=Decimal("0.003"),
+        cost_by_tier={"cheap": "0.003000"},
+    )
+    session.add(run)
+    session.flush()
+    for doc in docs:
+        for check in CHECKS:
+            tier, review = (cascade or {}).get((doc, check), ("cheap", False))
+            session.add(
+                EvalResult(
+                    run_id=run.id,
+                    document_id=doc,
+                    field_name=check,
+                    predicted="x",
+                    expected="x",
+                    correct=(doc, check) not in wrong,
+                    tier_used=tier,
+                    needs_review=review if cascade is not None else None,
+                    cost_usd=Decimal("0.0001"),
+                )
+            )
+    session.commit()
+    return run.id
+
+
+@pytest.fixture
+def runs(session) -> tuple[int, int, uuid.UUID, uuid.UUID]:
+    a, b = _doc(session), _doc(session)
+    single = _run(session, "cheap-only", [a, b], wrong={(b, "grand_total"), (b, "line_items_sum")})
+    cascade = _run(
+        session,
+        "cascade-0.8",
+        [a, b],
+        wrong={(a, "seller_name"), (b, "grand_total")},
+        cascade={(a, "seller_name"): ("strong", True)},  # escalated, still unsure: review
+    )
+    return single, cascade, a, b
+
+
+def test_list_is_newest_first_with_summary_metrics(client, runs) -> None:
+    single, cascade, *_ = runs
+    listed = client.get("/eval/runs").json()
+    assert [r["id"] for r in listed] == [cascade, single]
+    assert set(listed[1]) == set(EvalRunSummary.model_fields)  # no per-field detail
+    assert listed[1] | {"created_at": None} == {
+        "id": single,
+        "config_name": "cheap-only",
+        "dataset": "synthetic-v1",
+        "git_sha": "abc123def4567890",
+        "created_at": None,
+        "document_count": 2,
+        "total_cost_usd": "0.003000",
+        "cost_per_document_usd": "0.001500",
+        "scalar_accuracy": {"hits": 21, "total": 22},
+        "document_accuracy": {"hits": 1, "total": 2},  # b got grand_total wrong
+    }
+    assert [r["id"] for r in client.get("/eval/runs?limit=1").json()] == [cascade]
+
+
+def test_single_tier_run_detail(client, runs) -> None:
+    single, *_ = runs
+    detail = client.get(f"/eval/runs/{single}").json()
+    assert detail["routing"] is None
+    assert detail["config"]["tier"] == "cheap"
+    assert detail["cost_by_tier"] == {"cheap": "0.003000"}
+    fields = {f["field_name"]: f["correct"] for f in detail["fields"]}
+    assert list(fields) == list(CHECKS)
+    assert fields["grand_total"] == {"hits": 1, "total": 2}
+    assert fields["line_items_sum"] == {"hits": 1, "total": 2}
+    assert fields["seller_name"] == {"hits": 2, "total": 2}
+
+
+def test_cascade_run_detail_has_routing_rates(client, runs) -> None:
+    _, cascade, *_ = runs
+    detail = client.get(f"/eval/runs/{cascade}").json()
+    # 12 routed fields per document: the scalars plus line items (via line_item_count)
+    assert detail["routing"] == {
+        "escalated_fields": {"hits": 1, "total": 24},
+        "escalated_documents": {"hits": 1, "total": 2},
+        "review_fields": {"hits": 1, "total": 24},
+        "review_documents": {"hits": 1, "total": 2},
+        "wrong_unflagged": 1,  # b's grand_total; a's seller_name went to review
+    }
+
+
+def test_unknown_run_is_404(client) -> None:
+    assert client.get("/eval/runs/999999").status_code == 404
