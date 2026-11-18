@@ -202,9 +202,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D16: Corrections become eval cases
 
-- [ ] Each correction creates or updates an `eval_case` (origin `correction`)
-- [ ] Accepting a field unchanged also records an eval case (value confirmed)
-- [ ] Document status → `done` once no field `needs_review`
+- [x] Each correction creates or updates an `eval_case` (origin `correction`)
+- [x] Accepting a field unchanged also records an eval case (value confirmed)
+- [x] Document status → `done` once no field `needs_review`
 
 ### W3D17: Eval runs and results endpoints
 
