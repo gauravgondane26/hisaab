@@ -19,8 +19,41 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 | 15 | `cascade-0.7` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.001725 |
 | 16 | `cascade-0.8` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.003088 |
 | 17 | `cascade-0.9` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.003016 |
+| 18 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-scan (20) | 99.1% | 90.0% | $0.001238 |
+| 20 | `cascade-0.6` | + line removal + row reading (psm 4) | yes | synthetic-scan (20) | 99.1% | 90.0% | $0.003974 |
+| 22 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-scan (20) | 99.1% | 90.0% | $0.007214 |
+| 19 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-heavy (20) | 54.5% | 5.0% | $0.001874 |
+| 21 | `cascade-0.6` | + line removal + row reading (psm 4) | yes | synthetic-heavy (20) | 56.4% | 10.0% | $0.010095 |
+| 23 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-heavy (20) | 53.2% | 5.0% | $0.008264 |
 
-Runs 1–4, 10, 11, 13 use `gpt-6-luna` (cheap tier), runs 5 and 12 `gpt-6.1-sol` (strong tier), runs 14–17 both; all use prompt `extract-v1`, and the cascade's strong calls use `extract-v1-escalate`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08`, run 13 at `02fdc0b`, runs 14–17 at `c413b8c` (runs 10–17 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 12–17 are recorded as `-dirty` because of one uncommitted, unrelated `.gitignore` line (local handoff folders); no code differed from the cited commit. Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
+Runs 1–4, 10, 11, 13, 18, 19 use `gpt-6-luna` (cheap tier), runs 5, 12, 22, 23 `gpt-6.1-sol` (strong tier), runs 14–17, 20, 21 both; all use prompt `extract-v1`, and the cascade's strong calls use `extract-v1-escalate`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08`, run 13 at `02fdc0b`, runs 14–17 at `c413b8c`, runs 18–23 at `9a13cb6` (runs 10–23 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 12–17 are recorded as `-dirty` because of one uncommitted, unrelated `.gitignore` line (local handoff folders); no code differed from the cited commit. Runs 18–23 are clean. Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
+
+## Bigger dataset: scanned and badly scanned invoices (W2D13)
+
+Two new measurement sets (never tuned on), 20 invoices each across all four layouts, made by degrading rendered invoices the way scanning does: lower resolution, skew, blur, JPEG compression and a rubber stamp, all seeded (`eval/generator/noise.py`, `make seed-data`). Ground truth is the clean invoice's.
+
+- **`synthetic-scan`** (seed 101): an office scanner. 150–200 dpi, up to 1.5° skew, light blur, a stamp on half the pages. OCR recall 70–96% by layout.
+- **`synthetic-heavy`** (seed 202): a poor scan. 100–130 dpi, up to 4° skew, heavier blur, strong JPEG compression, always a stamp. OCR recall 32–62%. **This set stands in for public samples**: no permissively licensed, labelled Indian GST invoices were found (one candidate, MIDD, couldn't be checked and seems to hold real businesses' invoices; it's listed for a decision, not used).
+
+With `synthetic-v1` that's 60 documents. Each set is reported on its own:
+
+| | v1: cheap | v1: cascade-0.6 | v1: strong | scan: cheap | scan: cascade-0.6 | scan: strong | heavy: cheap | heavy: cascade-0.6 | heavy: strong |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Run | 13 | 14 | 12 | 18 | 20 | 22 | 19 | 21 | 23 |
+| Scalar field accuracy | 99.1% | **100%** | 99.1% | 99.1% | 99.1% | 99.1% | 54.5% | 56.4% | 53.2% |
+| Line item count correct | 95% | 95% | 85% | 65% | 70% | 70% | 35% | 20% | 20% |
+| Cost per document | $0.00113 | $0.00200 | $0.00710 | $0.00124 | $0.00397 | $0.00721 | $0.00187 | $0.01010 | $0.00826 |
+| Documents escalated | – | 3/20 | – | – | 8/20 | – | – | 18/20 | – |
+| Documents needing review | – | 1/20 | – | – | 7/20 | – | – | 17/20 | – |
+| Wrong and not flagged | – | 0 | – | – | 1 | – | – | 73 | – |
+
+What the new sets show:
+
+- **On ordinary scans nothing beats the cheap tier.** All three configs score 99.1% on `synthetic-scan`. What noise breaks is line items (OCR loses table rows; neither model can rebuild them from the same text) and one IGST that OCR dropped entirely. The cascade correctly sends all of these to review but fixes none, at 3.2× cheap-only's cost.
+- **On bad scans no model helps.** `synthetic-heavy` scores 53–56% whatever reads it; the strong tier alone is slightly *worse* than the cheap tier. The information is gone from the OCR text before any model sees it.
+- **On bad scans the cascade costs more than strong-only and still lets most errors through.** 18 of 20 documents escalate, each with many fields, so the strong call (the full OCR text plus long notes and many fields out) averages $0.0092 per document, more than a plain strong-only extraction ($0.0083). And 73 wrong values go out unflagged.
+- **Why the cascade can't see these errors: missing values look confident.** About two thirds of the heavy-set errors are nulls (OCR lost the value; the model correctly says it isn't there). A null passes every validator that applies to it (only four fields are required), both cheap samples agree on it, and it scores 0.7, above a 0.6 threshold. The rest are wrong values copied from garbled OCR that "match" the OCR text, the same failure as one silent `seller_name` error on `synthetic-scan` ("oer Agencies" for "Mistry Agencies", under a stamp, at confidence 1.0). Fixing either is a change to the routing rules; it's proposed for a decision, not made here, because these sets are for measuring, not tuning.
+- **Not yet run** (daily spend cap; each run checked its worst case against the remaining budget before starting): `cascade-0.7`, `0.8` and `0.9` on both new sets. On `synthetic-v1`, 0.7 escalated exactly what 0.6 did, and 0.8/0.9 cost more for no accuracy.
 
 ## First cascade runs (W2D11)
 
