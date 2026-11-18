@@ -64,7 +64,6 @@ def _as_read(ext: InvoiceExtraction, field: str) -> str:
 @dataclass(frozen=True)
 class Routed:
     extraction: InvoiceExtraction  # the merged result
-    validation: list[ValidationResult]  # of the merged result
     accepted_from: dict[str, str]  # field -> "cheap" or "strong"
     confidence: dict[str, Decimal]
     needs_review: dict[str, bool]
@@ -93,15 +92,13 @@ def route(
     merged = cheap.model_copy(
         update={field: getattr(strong, field) for field in escalated} if strong else {}
     )
-    validation = run_all(merged, today=today)
-    passed = validator_status(validation)
+    passed = validator_status(run_all(merged, today=today))
     rescored = score(
         signals(escalated, merged, None, passed, match_bboxes(merged, ocr), ocr), config
     )
     confidence = {**cheap_confidence, **rescored}
     return Routed(
         extraction=merged,
-        validation=validation,
         accepted_from={f: "strong" if f in escalated else "cheap" for f in ALL_FIELDS},
         confidence=confidence,
         needs_review={f: confidence[f] < threshold or not passed.get(f, True) for f in ALL_FIELDS},

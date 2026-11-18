@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 from hisaab_api.models import EvalResult, EvalRun
 from hisaab_schemas import SCALAR_FIELDS
 
-CHECKS = ("line_item_count", "line_items_sum")
 ROUTED_CHECKS = (*SCALAR_FIELDS, "line_item_count")  # one row per routed field
 
 

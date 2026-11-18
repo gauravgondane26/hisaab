@@ -19,10 +19,9 @@ from hisaab_schemas import InvoiceExtraction
 from hisaab_schemas.ocr import OCRResult
 from hisaab_validators.normalize import normalize_name
 from hisaab_worker.bbox import MAX_AMOUNT_WINDOW, canon
-from hisaab_worker.extraction import field_text
+from hisaab_worker.extraction import NAME_FIELDS, field_text
 
 TAX_FIELDS = ("cgst", "sgst", "igst")
-NAME_FIELDS = ("seller_name", "buyer_name")
 PLACES = Decimal("0.0001")
 
 
