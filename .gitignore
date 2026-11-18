@@ -21,3 +21,5 @@ coverage/
 
 # Real invoices for local testing only. Never commit them (PLAN.md rule 2).
 eval/datasets/private/
+/CLAUDE HANDOFFS/
+/CLAUDE CLEANUP/
