@@ -208,8 +208,8 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D17: Eval runs and results endpoints
 
-- [ ] `GET /eval/runs` and `GET /eval/runs/{id}` (per-field results, cost, rates)
-- [ ] Response schemas in `packages/schemas`
+- [x] `GET /eval/runs` and `GET /eval/runs/{id}` (per-field results, cost, rates)
+- [x] Response schemas in `packages/schemas`
 
 ### W3D18: Eval on demand
 

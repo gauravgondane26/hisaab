@@ -4,10 +4,12 @@ from fastapi.responses import JSONResponse
 from hisaab_api import health
 from hisaab_api.corrections import router as corrections_router
 from hisaab_api.documents import router as documents_router
+from hisaab_api.eval_runs import router as eval_runs_router
 
 app = FastAPI(title="Hisaab API")
 app.include_router(documents_router)
 app.include_router(corrections_router)
+app.include_router(eval_runs_router)
 
 
 @app.get("/healthz")
