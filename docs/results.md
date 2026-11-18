@@ -15,8 +15,38 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 | 11 | `cheap-only-heldout` | + line removal + row reading (psm 4) | yes | synthetic-heldout (12) | **97.7%** | **91.7%** | $0.000364 |
 | 12 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | 99.1% | 90.0% | $0.007099 |
 | 13 | `cheap-only`, 2 samples for confidence | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | 99.1% | 90.0% | $0.001134 |
+| 14 | `cascade-0.6` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.001999 |
+| 15 | `cascade-0.7` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.001725 |
+| 16 | `cascade-0.8` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.003088 |
+| 17 | `cascade-0.9` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.003016 |
 
-Runs 1–4, 10, 11, 13 use `gpt-6-luna` (cheap tier), runs 5 and 12 `gpt-6.1-sol` (strong tier); all use prompt `extract-v1`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08`, run 13 at `02fdc0b` (runs 10–13 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
+Runs 1–4, 10, 11, 13 use `gpt-6-luna` (cheap tier), runs 5 and 12 `gpt-6.1-sol` (strong tier), runs 14–17 both; all use prompt `extract-v1`, and the cascade's strong calls use `extract-v1-escalate`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08`, run 13 at `02fdc0b`, runs 14–17 at `c413b8c` (runs 10–17 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 12–17 are recorded as `-dirty` because of one uncommitted, unrelated `.gitignore` line (local handoff folders); no code differed from the cited commit. Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
+
+## First cascade runs (W2D11)
+
+Cascade = cheap tier (2 samples) → escalate fields touched by a failed validator or below the threshold, with the reasons (decision 007) → strong tier for those fields only → re-validate → review whatever is still uncertain.
+
+| | cheap-only (run 13) | cascade-0.6 (14) | cascade-0.7 (15) | cascade-0.8 (16) | cascade-0.9 (17) | strong-only (run 12) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Scalar field accuracy | 99.1% | **100%** | **100%** | **100%** | **100%** | 99.1% |
+| Line item count correct | 95% | 95% | 95% | 90% | 90% | 85% |
+| Cost per document | $0.00113 | $0.00200 | $0.00173 | $0.00309 | $0.00302 | $0.00710 |
+| Fields escalated | – | 1.7% | 1.7% | 3.3% | 3.3% | – |
+| Documents with any escalation | – | 3/20 | 3/20 | 7/20 | 7/20 | – |
+| Fields sent to review | – | 0.8% | 1.7% | 3.8% | 3.8% | – |
+| Documents needing review | – | 1/20 | 3/20 | 7/20 | 7/20 | – |
+| Wrong and not flagged for review | 2 GSTINs, 1 line-item list | 0 | 0 | 0 | 0 | – |
+
+What happened, field by field:
+
+- **The two OCR-garbled seller GSTINs (`0002`, `0015`) were fixed in every cascade run.** Their checksum failed, so they escalated, and told why ("length is 17, expected 15", "unknown state code 'LY'"), the strong tier returned the right GSTIN. Given the same OCR with `extract-v1`, the strong tier copied them wrong (run 12). The reason, not the stronger model, is what fixed them. At 0.6 they're accepted; at 0.7 and above their re-score (0.6: the corrected value isn't in the OCR text) sends them to review.
+- **`0012`'s line items** (one item short) escalate in every run, come back still one short, and go to review. Nothing silently wrong reaches the output in any cascade run.
+- **At 0.8 and 0.9, correct values the OCR matcher couldn't find (confidence 0.7) also escalate**: `0007`'s GSTIN and three invoices' line items. That doubles the documents escalated and the cost, buys no accuracy, and once makes things worse: `0003`'s correct 7 line items came back as 6 from the strong tier (it is worse at line items; run 12). The re-run totals check caught it and sent it to review.
+- **The thresholds collapse in pairs.** Cheap confidences only take the values 0, 0.5, 0.7 and 1.0, so 0.6 and 0.7 escalate the same fields (they differ only in what goes to review) and so do 0.8 and 0.9. The 0.6/0.7 cost difference is run-to-run variation in tokens on identical routing.
+
+**Against the baselines:** cascade-0.6/0.7 is 100% on scalar fields at $0.0017–0.0020 per document: about 3.5–4× cheaper than strong-only, which scores 99.1%. It is 1.5–1.8× the cost of cheap-only with two samples (run 13), and 3.7–4.2× cheap-only with one sample (run 10, $0.00047). Most of that is the second cheap sample, which never changed routing in these runs: at 0.6/0.7 only validator failures escalated.
+
+**Caveats, before any of this goes in the Gate 1 verdict (W2D14):** 20 easy synthetic invoices; the whole accuracy gain is two GSTINs; strong-only was never given reasons (it can't be: the reasons come from the cheap pass). Run W2D13's larger, noisier dataset and the held-out set before trusting these numbers.
 
 ## Both baselines on current OCR (W2D9)
 

@@ -160,7 +160,7 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 - [x] Threshold read from config in both worker and eval runner
 - [x] `cascade-0.6/0.7/0.8/0.9.yaml`
 - [x] Eval metrics: escalation rate and human review rate
-- [ ] Run all four
+- [x] Run all four
 
 **Done when:** four cascade runs exist.
 
