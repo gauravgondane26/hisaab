@@ -147,11 +147,11 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W2D10: Cascade router v1
 
-- [ ] Select fields to escalate: below `ESCALATION_THRESHOLD` or implicated in a failed validator (plus cross-check set for cross-field failures)
-- [ ] Call strong tier for only those fields; re-validate the merged result
-- [ ] Write `final_fields` with `accepted_from_tier`; mark remaining low-confidence fields `needs_review`
-- [ ] Document status → `done` or `needs_review`
-- [ ] Idempotency test for the strong step (kill/retry)
+- [x] Select fields to escalate: below `ESCALATION_THRESHOLD` or implicated in a failed validator (plus cross-check set for cross-field failures)
+- [x] Call strong tier for only those fields; re-validate the merged result
+- [x] Write `final_fields` with `accepted_from_tier`; mark remaining low-confidence fields `needs_review`
+- [x] Document status → `done` or `needs_review`
+- [x] Idempotency test for the strong step (kill/retry)
 
 **Done when:** one document can finish with fields from two tiers.
 
