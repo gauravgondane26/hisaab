@@ -30,5 +30,7 @@ class EvalConfig(BaseModel):
         return self
 
     @classmethod
-    def load(cls, path: str | Path) -> "EvalConfig":
-        return cls.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+    def load(cls, path: str | Path, dataset: str | None = None) -> "EvalConfig":
+        """`dataset` replaces the config's own, so one config can run on every dataset."""
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        return cls.model_validate(data | ({"dataset": dataset} if dataset else {}))

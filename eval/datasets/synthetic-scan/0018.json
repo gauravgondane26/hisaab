@@ -1,0 +1,29 @@
+{
+  "invoice_number": "INV/25-26/8839",
+  "invoice_date": "2025-08-16",
+  "seller_name": "Manda & Sons",
+  "seller_gstin": "32TGZFG9123V8Z7",
+  "buyer_name": "Chopra Distributors",
+  "buyer_gstin": "32MNCPP7068Y9ZD",
+  "taxable_total": "363639.83",
+  "cgst": "21818.39",
+  "sgst": "21818.39",
+  "igst": "0.00",
+  "grand_total": "407277.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "13",
+      "rate": "586.43",
+      "taxable_value": "7623.59"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "6",
+      "rate": "59336.04",
+      "taxable_value": "356016.24"
+    }
+  ]
+}

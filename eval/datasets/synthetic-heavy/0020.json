@@ -1,0 +1,85 @@
+{
+  "invoice_number": "GST-9525",
+  "invoice_date": "2025-06-22",
+  "seller_name": "Bir & Sons",
+  "seller_gstin": "08VAHAZ4861O5ZV",
+  "buyer_name": "Atwal Agencies",
+  "buyer_gstin": "08KANHL0270M8ZE",
+  "taxable_total": "1574925.28",
+  "cgst": "94495.52",
+  "sgst": "94495.52",
+  "igst": "0.00",
+  "grand_total": "1763916.00",
+  "line_items": [
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "10",
+      "rate": "9136.22",
+      "taxable_value": "91362.20"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "23",
+      "rate": "3436.25",
+      "taxable_value": "79033.75"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "7",
+      "rate": "72994.30",
+      "taxable_value": "510960.10"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "18",
+      "rate": "1864.83",
+      "taxable_value": "33566.94"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "19",
+      "rate": "12699.85",
+      "taxable_value": "241297.15"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "22",
+      "rate": "334.52",
+      "taxable_value": "7359.44"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "14",
+      "rate": "263.88",
+      "taxable_value": "3694.32"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "19",
+      "rate": "30933.00",
+      "taxable_value": "587727.00"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "3",
+      "rate": "4986.99",
+      "taxable_value": "14960.97"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "9",
+      "rate": "551.49",
+      "taxable_value": "4963.41"
+    }
+  ]
+}

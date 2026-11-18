@@ -66,6 +66,7 @@ def test_scoring_rules(check: str, predicted, expected, correct: bool) -> None:
 def test_config_file_loads() -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "cheap-only.yaml"
     assert EvalConfig.load(path) == CONFIG  # gstin_repair defaults to true
+    assert EvalConfig.load(path, "synthetic-heavy").dataset == "synthetic-heavy"
 
 
 @pytest.mark.parametrize("threshold", ["0.6", "0.7", "0.8", "0.9"])
@@ -137,6 +138,7 @@ def test_report_shows_per_field_table(session, store, llm, engine_factory) -> No
     assert "| `grand_total` |" in md
     assert "Document accuracy" in md and "Cost per document" in md
     assert "| Documents | 20 |" in md
+    assert "· dataset `synthetic-v1` ·" in md
     assert json.dumps(run.config)  # snapshot is JSON
 
 

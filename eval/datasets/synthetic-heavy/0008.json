@@ -1,0 +1,36 @@
+{
+  "invoice_number": "INV/25-26/5516",
+  "invoice_date": "2026-01-22",
+  "seller_name": "Venkatesh Agencies",
+  "seller_gstin": "27XLPTR8847W5ZD",
+  "buyer_name": "Magar Pvt Ltd",
+  "buyer_gstin": "27WSFPF1974X4Z3",
+  "taxable_total": "188109.96",
+  "cgst": "11286.60",
+  "sgst": "11286.60",
+  "igst": "0.00",
+  "grand_total": "210683.00",
+  "line_items": [
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "18",
+      "rate": "2121.11",
+      "taxable_value": "38179.98"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "23",
+      "rate": "6449.16",
+      "taxable_value": "148330.68"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "5",
+      "rate": "319.86",
+      "taxable_value": "1599.30"
+    }
+  ]
+}

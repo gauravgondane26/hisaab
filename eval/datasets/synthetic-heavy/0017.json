@@ -1,0 +1,78 @@
+{
+  "invoice_number": "A/3476/25-26",
+  "invoice_date": "2026-01-13",
+  "seller_name": "Bhardwaj Solutions LLP",
+  "seller_gstin": "33LKJPT9377O4ZO",
+  "buyer_name": "Kuruvilla Pvt Ltd",
+  "buyer_gstin": "19ZFZPO7617Z9ZM",
+  "taxable_total": "1041387.14",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "187449.69",
+  "grand_total": "1228837.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "10",
+      "rate": "4369.84",
+      "taxable_value": "43698.40"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "12",
+      "rate": "569.84",
+      "taxable_value": "6838.08"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "21",
+      "rate": "189.52",
+      "taxable_value": "3979.92"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "6",
+      "rate": "24780.98",
+      "taxable_value": "148685.88"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "10",
+      "rate": "350.46",
+      "taxable_value": "3504.60"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "25",
+      "rate": "30648.02",
+      "taxable_value": "766200.50"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "7",
+      "rate": "222.62",
+      "taxable_value": "1558.34"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "3",
+      "rate": "5673.70",
+      "taxable_value": "17021.10"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "16",
+      "rate": "3118.77",
+      "taxable_value": "49900.32"
+    }
+  ]
+}

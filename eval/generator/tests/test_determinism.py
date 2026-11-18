@@ -5,12 +5,21 @@ from pathlib import Path
 import pytest
 
 from eval.generator.invoice import build_invoice
+from eval.generator.noise import noise_params
 from hisaab_schemas import InvoiceExtraction
 
 DATASETS = Path(__file__).resolve().parents[2] / "datasets"
 
 
-@pytest.mark.parametrize(("dataset", "count"), [("synthetic-v1", 20), ("synthetic-heldout", 12)])
+@pytest.mark.parametrize(
+    ("dataset", "count"),
+    [
+        ("synthetic-v1", 20),
+        ("synthetic-heldout", 12),
+        ("synthetic-scan", 20),
+        ("synthetic-heavy", 20),
+    ],
+)
 def test_committed_ground_truth_matches_its_seed(dataset: str, count: int) -> None:
     """Runs anywhere: ground truth does not depend on WeasyPrint or fonts."""
     folder = DATASETS / dataset
@@ -20,6 +29,9 @@ def test_committed_ground_truth_matches_its_seed(dataset: str, count: int) -> No
         expected = build_invoice(random.Random(f"{manifest['seed']}:{i}")).truth
         actual = (folder / f"{doc['id']}.json").read_text(encoding="utf-8")
         assert InvoiceExtraction.model_validate_json(actual) == expected
+        if "noise" in manifest:  # and each document's noise is the one its seed draws
+            rng = random.Random(f"{manifest['seed']}:{i}:noise")
+            assert doc["noise"] == noise_params(rng, manifest["noise"])
 
 
 def test_same_seed_regenerates_identical_files(tmp_path: Path) -> None:

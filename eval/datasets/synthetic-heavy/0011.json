@@ -1,0 +1,29 @@
+{
+  "invoice_number": "INV/25-26/4865",
+  "invoice_date": "2025-05-23",
+  "seller_name": "Lalla & Sons",
+  "seller_gstin": "09OCMAP8259I7Z3",
+  "buyer_name": "Loke Traders",
+  "buyer_gstin": "09OZWHR9260N6ZY",
+  "taxable_total": "925309.57",
+  "cgst": "55518.57",
+  "sgst": "55518.57",
+  "igst": "0.00",
+  "grand_total": "1036347.00",
+  "line_items": [
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "20",
+      "rate": "9525.29",
+      "taxable_value": "190505.80"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "23",
+      "rate": "31947.99",
+      "taxable_value": "734803.77"
+    }
+  ]
+}

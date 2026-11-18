@@ -1,0 +1,64 @@
+{
+  "invoice_number": "INV/25-26/3492",
+  "invoice_date": "2025-07-22",
+  "seller_name": "Khanna Solutions LLP",
+  "seller_gstin": "09QAUHJ5853E4Z7",
+  "buyer_name": "Muni & Sons",
+  "buyer_gstin": "09LCTCW1396S8ZB",
+  "taxable_total": "1407533.08",
+  "cgst": "84451.98",
+  "sgst": "84451.98",
+  "igst": "0.00",
+  "grand_total": "1576437.00",
+  "line_items": [
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "14",
+      "rate": "575.81",
+      "taxable_value": "8061.34"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "7",
+      "rate": "44681.76",
+      "taxable_value": "312772.32"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "15",
+      "rate": "172.50",
+      "taxable_value": "2587.50"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "15",
+      "rate": "341.64",
+      "taxable_value": "5124.60"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "19",
+      "rate": "14724.81",
+      "taxable_value": "279771.39"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "6",
+      "rate": "1855.14",
+      "taxable_value": "11130.84"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "9",
+      "rate": "87565.01",
+      "taxable_value": "788085.09"
+    }
+  ]
+}

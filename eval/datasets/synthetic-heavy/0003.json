@@ -1,0 +1,78 @@
+{
+  "invoice_number": "D/362/25-26",
+  "invoice_date": "2025-07-01",
+  "seller_name": "Walia Solutions LLP",
+  "seller_gstin": "08RFDHL0628B1ZZ",
+  "buyer_name": "Bassi Solutions LLP",
+  "buyer_gstin": "27KYVTS0332Z2ZI",
+  "taxable_total": "1971319.50",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "354837.51",
+  "grand_total": "2326157.00",
+  "line_items": [
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "15",
+      "rate": "58200.44",
+      "taxable_value": "873006.60"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "10",
+      "rate": "72557.87",
+      "taxable_value": "725578.70"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "19",
+      "rate": "4840.10",
+      "taxable_value": "91961.90"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "21",
+      "rate": "643.38",
+      "taxable_value": "13510.98"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "17",
+      "rate": "223.10",
+      "taxable_value": "3792.70"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "4",
+      "rate": "34284.85",
+      "taxable_value": "137139.40"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "3",
+      "rate": "5998.58",
+      "taxable_value": "17995.74"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "14",
+      "rate": "7245.18",
+      "taxable_value": "101432.52"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "22",
+      "rate": "313.68",
+      "taxable_value": "6900.96"
+    }
+  ]
+}

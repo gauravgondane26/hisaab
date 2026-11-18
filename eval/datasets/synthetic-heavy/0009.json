@@ -1,0 +1,50 @@
+{
+  "invoice_number": "F/8838/25-26",
+  "invoice_date": "2025-12-23",
+  "seller_name": "Raja Traders",
+  "seller_gstin": "24OBOPH8368T1Z6",
+  "buyer_name": "Thaker & Sons",
+  "buyer_gstin": "08PNHCD4443E1ZN",
+  "taxable_total": "1353329.22",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "67666.46",
+  "grand_total": "1420996.00",
+  "line_items": [
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "7",
+      "rate": "14059.75",
+      "taxable_value": "98418.25"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "7",
+      "rate": "88255.65",
+      "taxable_value": "617789.55"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "13",
+      "rate": "43692.71",
+      "taxable_value": "568005.23"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "11",
+      "rate": "6098.99",
+      "taxable_value": "67088.89"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "10",
+      "rate": "202.73",
+      "taxable_value": "2027.30"
+    }
+  ]
+}

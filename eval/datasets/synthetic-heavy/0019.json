@@ -1,0 +1,50 @@
+{
+  "invoice_number": "INV/25-26/5432",
+  "invoice_date": "2025-07-11",
+  "seller_name": "Deshmukh Enterprises",
+  "seller_gstin": "36EKITS5344I3ZD",
+  "buyer_name": "Ratti Pvt Ltd",
+  "buyer_gstin": "36ECBHG0630J3ZD",
+  "taxable_total": "282180.43",
+  "cgst": "16930.83",
+  "sgst": "16930.83",
+  "igst": "0.00",
+  "grand_total": "316042.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "12",
+      "rate": "216.75",
+      "taxable_value": "2601.00"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "5",
+      "rate": "453.66",
+      "taxable_value": "2268.30"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "24",
+      "rate": "11165.23",
+      "taxable_value": "267965.52"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "8",
+      "rate": "221.28",
+      "taxable_value": "1770.24"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "17",
+      "rate": "445.61",
+      "taxable_value": "7575.37"
+    }
+  ]
+}

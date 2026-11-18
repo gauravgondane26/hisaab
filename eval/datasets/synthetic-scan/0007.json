@@ -1,0 +1,36 @@
+{
+  "invoice_number": "D/9657/25-26",
+  "invoice_date": "2025-10-24",
+  "seller_name": "Sinha & Sons",
+  "seller_gstin": "36OYVFF5898Q9ZZ",
+  "buyer_name": "Borde Solutions LLP",
+  "buyer_gstin": "09NOUAR8563N8ZV",
+  "taxable_total": "47515.73",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "13304.40",
+  "grand_total": "60820.00",
+  "line_items": [
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "10",
+      "rate": "308.73",
+      "taxable_value": "3087.30"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "25",
+      "rate": "401.18",
+      "taxable_value": "10029.50"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "3",
+      "rate": "11466.31",
+      "taxable_value": "34398.93"
+    }
+  ]
+}

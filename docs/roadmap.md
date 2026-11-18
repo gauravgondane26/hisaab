@@ -174,9 +174,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W2D13: Bigger dataset
 
-- [ ] Generator noise: skew, blur, stamps, low resolution (seeded)
-- [ ] Find permissively licensed public sample invoices (~20); hand-label them in a separate folder. If none found, label heavier-noise synthetic docs and record that.
-- [ ] Dataset of ~60 documents; report synthetic and public accuracy separately
+- [x] Generator noise: skew, blur, stamps, low resolution (seeded)
+- [x] Find permissively licensed public sample invoices (~20); hand-label them in a separate folder. If none found, label heavier-noise synthetic docs and record that.
+- [x] Dataset of ~60 documents; report synthetic and public accuracy separately
 - [ ] Rerun all six configs
 
 **Done when:** all configs have results on the larger set.
