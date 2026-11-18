@@ -1,0 +1,7 @@
+# Cascade: cheap tier first; fields below 0.7 confidence or touched by a failed validator
+# escalate to the strong tier with the reasons (decision 007).
+name: cascade-0.7
+dataset: synthetic-v1
+mode: cascade
+threshold: 0.7
+gstin_repair: true

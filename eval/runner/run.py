@@ -5,6 +5,7 @@ OCR output is cached in object storage per document, so repeated runs pay for OC
 """
 
 import logging
+from dataclasses import dataclass
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -14,11 +15,15 @@ from eval.runner.config import EvalConfig
 from eval.runner.scoring import is_correct, predicted_value
 from eval.runner.seed import seed_dataset
 from hisaab_api.models import Document, EvalCase, EvalResult, EvalRun
+from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore
+from hisaab_schemas import InvoiceExtraction
 from hisaab_schemas.ocr import OCRResult
+from hisaab_worker.cascade import escalation_notes, route
+from hisaab_worker.confidence import load_config
 from hisaab_worker.llm import LLMClient
 from hisaab_worker.ocr import OCREngine
-from hisaab_worker.pipeline import ocr_key, run_extraction, run_ocr
+from hisaab_worker.pipeline import ALL_FIELDS, ocr_key, run_extraction, run_ocr
 
 log = logging.getLogger(__name__)
 
@@ -37,6 +42,47 @@ def load_or_run_ocr(doc: Document, store: ObjectStore, engine: OCREngine) -> OCR
     return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
 
 
+@dataclass(frozen=True)
+class Outcome:
+    """What the pipeline produced for one document under a config, per field."""
+
+    extraction: InvoiceExtraction
+    confidence: dict[str, Decimal]
+    tier: dict[str, str]
+    needs_review: dict[str, bool] | None  # None in single mode: no routing happens
+    cost_usd: Decimal
+
+
+def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
+    """Run one document through the config's pipeline, in memory (writes nothing)."""
+    if config.mode == "single":
+        run = run_extraction(config.tier, ocr, llm, gstin_repair=config.gstin_repair)
+        tier = dict.fromkeys(ALL_FIELDS, config.tier)
+        return Outcome(run.extraction, run.confidence, tier, None, run.cost_usd)
+
+    # Cascade: the same pure steps as jobs.cascade, without the database.
+    cheap = run_extraction("cheap", ocr, llm, gstin_repair=config.gstin_repair)
+    notes = escalation_notes(
+        cheap.extraction, cheap.validation, cheap.signals, cheap.confidence, config.threshold
+    )
+    strong = None
+    if notes:
+        strong = run_extraction("strong", ocr, llm, gstin_repair=config.gstin_repair, notes=notes)
+    routed = route(
+        cheap.extraction,
+        cheap.confidence,
+        strong.extraction if strong else None,
+        tuple(notes),
+        ocr,
+        config.threshold,
+        load_config(get_settings().confidence_path),
+    )
+    cost = cheap.cost_usd + (strong.cost_usd if strong else 0)
+    return Outcome(
+        routed.extraction, routed.confidence, routed.accepted_from, routed.needs_review, cost
+    )
+
+
 def run_eval(
     config: EvalConfig,
     session: Session,
@@ -52,12 +98,13 @@ def run_eval(
     for n, doc in enumerate(docs, start=1):
         cases = session.scalars(select(EvalCase).where(EvalCase.document_id == doc.id)).all()
         ocr = load_or_run_ocr(doc, store, engine)
-        extraction = run_extraction(config.tier, ocr, llm, gstin_repair=config.gstin_repair)
-        cost = extraction.cost_usd
+        outcome = extract(config, ocr, llm)
+        cost = outcome.cost_usd
         total += cost
         share = (cost / len(cases)).quantize(Decimal("0.000001"))
         for case in cases:
-            predicted = predicted_value(extraction.extraction, case.field_name)
+            predicted = predicted_value(outcome.extraction, case.field_name)
+            field = LINE_ITEM_CHECKS.get(case.field_name, case.field_name)
             results.append(
                 EvalResult(
                     document_id=doc.id,
@@ -65,10 +112,11 @@ def run_eval(
                     predicted=predicted,
                     expected=case.expected_value,
                     correct=is_correct(case.field_name, predicted, case.expected_value),
-                    confidence=extraction.confidence.get(
-                        LINE_ITEM_CHECKS.get(case.field_name, case.field_name)
-                    ),
-                    tier_used=config.tier,
+                    confidence=outcome.confidence.get(field),
+                    tier_used=outcome.tier[field],
+                    needs_review=None
+                    if outcome.needs_review is None
+                    else outcome.needs_review[field],
                     cost_usd=share,
                 )
             )
@@ -78,7 +126,7 @@ def run_eval(
         config_name=config.name,
         # The OCR engine name includes a preprocessing fingerprint, so the run records exactly
         # which OCR code produced its inputs.
-        config={**config.model_dump(), "ocr_engine": engine.name},
+        config={**config.model_dump(mode="json"), "ocr_engine": engine.name},
         git_sha=git_sha,
         document_count=len(docs),
         total_cost_usd=total,
