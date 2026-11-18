@@ -1,4 +1,5 @@
 import json
+import uuid
 from decimal import Decimal
 from pathlib import Path
 
@@ -20,6 +21,8 @@ from hisaab_api.models import (
     FinalField,
 )
 from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
+from hisaab_schemas.ocr import OCRResult
+from hisaab_worker.pipeline import ocr_key
 
 DATASET = Path(__file__).resolve().parents[2] / "datasets" / "synthetic-v1"
 CHECKS_PER_DOC = len(SCALAR_FIELDS) + 2  # + line_item_count, line_items_sum
@@ -177,3 +180,89 @@ def test_cascade_run_routes_fields_and_writes_only_eval_tables(
 def test_single_mode_report_has_no_routing_rows(session, store, llm, engine_factory) -> None:
     run = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="abc123")
     assert "Escalation rate" not in report(session, run.id)
+
+
+# --- the `corrections` dataset: uploads a human reviewed ---
+
+CORRECTIONS = EvalConfig(name="cheap-only", dataset="corrections", mode="single", tier="cheap")
+
+
+def _reviewed_upload(session, store, ocr_engine: str) -> Document:
+    """An upload with its own OCR (from `ocr_engine`) and two correction-origin eval cases."""
+    doc_id = uuid.uuid4()
+    doc = Document(
+        id=doc_id,
+        storage_key=f"documents/{doc_id}/original.pdf",
+        filename="upload.pdf",
+        content_type="application/pdf",
+        status="done",
+    )
+    store.put(doc.storage_key, (DATASET / "0002.pdf").read_bytes(), "application/pdf")
+    own_ocr = OCRResult(engine=ocr_engine, pages=[]).model_dump_json().encode()
+    store.put(ocr_key(doc_id), own_ocr, "application/json")
+    session.add(doc)
+    session.flush()
+    expected = expected_values(truth("0002"))
+    for field in ("grand_total", "line_item_count"):
+        session.add(
+            EvalCase(
+                document_id=doc_id,
+                field_name=field,
+                expected_value=expected[field],
+                origin="correction",
+            )
+        )
+    session.commit()
+    return doc
+
+
+def test_corrections_run_scores_reviewed_uploads_only(session, store, llm, engine_factory) -> None:
+    seed_dataset(session, store, "synthetic-v1")  # seed documents must stay out of it
+    doc = _reviewed_upload(session, store, ocr_engine="older-engine")
+    engine = engine_factory()
+    run = run_eval(CORRECTIONS, session, store, engine, llm, git_sha="abc123")
+
+    assert (run.document_count, run.config["dataset"]) == (1, "corrections")
+    results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
+    assert {(r.document_id, r.field_name) for r in results} == {
+        (doc.id, "grand_total"),
+        (doc.id, "line_item_count"),
+    }
+    assert all(r.correct for r in results)  # the fake answers with 0002's ground truth
+    assert "· dataset `corrections` ·" in report(session, run.id)
+
+
+def test_corrections_run_never_overwrites_an_uploads_ocr(
+    session, store, llm, engine_factory
+) -> None:
+    doc = _reviewed_upload(session, store, ocr_engine="older-engine")
+    engine = engine_factory()
+    run_eval(CORRECTIONS, session, store, engine, llm, git_sha="a")
+
+    # OCR from the current engine went to eval-ocr/; the upload's own is untouched.
+    assert engine.calls == 1
+    own = OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
+    assert own.engine == "older-engine"
+    cached = OCRResult.model_validate_json(store.get(ocr_key(doc.id, "eval-ocr")))
+    assert cached.engine == engine.name
+    assert cached.pages[0].image_key.startswith("eval-ocr/")
+
+    second = engine_factory()
+    run_eval(CORRECTIONS, session, store, second, llm, git_sha="b")
+    assert second.calls == 0  # reused from eval-ocr/
+
+
+def test_corrections_run_reuses_an_uploads_ocr_from_the_same_engine(
+    session, store, llm, engine_factory
+) -> None:
+    engine = engine_factory()
+    _reviewed_upload(session, store, ocr_engine=engine.name)
+    run_eval(CORRECTIONS, session, store, engine, llm, git_sha="a")
+    assert engine.calls == 0
+
+
+def test_a_dataset_without_documents_records_no_run(session, store, llm, engine_factory) -> None:
+    for config in (CORRECTIONS, CONFIG.model_copy(update={"dataset": "no-such-folder"})):
+        with pytest.raises(ValueError, match="has no documents"):
+            run_eval(config, session, store, engine_factory(), llm, git_sha="a")
+    assert count(session, EvalRun) == 0

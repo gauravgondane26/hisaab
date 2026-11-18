@@ -2,6 +2,9 @@
 
 Writes only to eval_* tables (PLAN.md section 7): never extraction_attempts or final_fields.
 OCR output is cached in object storage per document, so repeated runs pay for OCR once.
+
+The dataset `corrections` is every uploaded document a human reviewed, scored against its
+correction-origin eval cases; folder datasets are scored against their seed cases.
 """
 
 import logging
@@ -29,17 +32,38 @@ log = logging.getLogger(__name__)
 
 # Checks derived from the line items are scored with the line items' confidence.
 LINE_ITEM_CHECKS = {"line_item_count": "line_items", "line_items_sum": "line_items"}
+CORRECTIONS = "corrections"  # the reviewed uploads, not a folder
+EVAL_OCR = "eval-ocr"  # fresh OCR of uploads goes here, never over the upload's own
 
 
-def load_or_run_ocr(doc: Document, store: ObjectStore, engine: OCREngine) -> OCRResult:
-    """Cached OCR is reused only if the same engine and settings produced it."""
-    try:
-        cached = OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
-        if cached.engine == engine.name:
-            return cached
-    except store.missing:
-        pass
-    return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
+def load_or_run_ocr(
+    doc: Document, store: ObjectStore, engine: OCREngine, owned: bool = True
+) -> OCRResult:
+    """Cached OCR is reused only if the same engine and settings produced it.
+
+    An upload's OCR (a document the eval doesn't own) is read but never overwritten: the review
+    UI and the worker use it, so OCR from different code is cached under `eval-ocr/` instead.
+    """
+    prefixes = ("documents",) if owned else ("documents", EVAL_OCR)
+    for prefix in prefixes:
+        try:
+            cached = OCRResult.model_validate_json(store.get(ocr_key(doc.id, prefix)))
+            if cached.engine == engine.name:
+                return cached
+        except store.missing:
+            pass
+    return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine, prefixes[-1])
+
+
+def eval_documents(session: Session, store: ObjectStore, dataset: str) -> list[Document]:
+    if dataset != CORRECTIONS:
+        return seed_dataset(session, store, dataset)
+    reviewed = select(EvalCase.document_id).where(EvalCase.origin == "correction")
+    return list(
+        session.scalars(
+            select(Document).where(Document.id.in_(reviewed)).order_by(Document.created_at)
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -95,14 +119,19 @@ def run_eval(
     llm: LLMClient,
     git_sha: str,
 ) -> EvalRun:
-    docs = seed_dataset(session, store, config.dataset)
+    docs = eval_documents(session, store, config.dataset)
+    if not docs:  # a typo'd folder, or no reviews yet: refuse before spending anything
+        raise ValueError(f"dataset {config.dataset!r} has no documents")
+    origin = "correction" if config.dataset == CORRECTIONS else "seed"
     results: list[EvalResult] = []
     total = Decimal("0")
     by_tier: dict[str, Decimal] = {}
 
     for n, doc in enumerate(docs, start=1):
-        cases = session.scalars(select(EvalCase).where(EvalCase.document_id == doc.id)).all()
-        ocr = load_or_run_ocr(doc, store, engine)
+        cases = session.scalars(
+            select(EvalCase).where(EvalCase.document_id == doc.id, EvalCase.origin == origin)
+        ).all()
+        ocr = load_or_run_ocr(doc, store, engine, owned=origin == "seed")
         outcome = extract(config, ocr, llm)
         cost = outcome.cost_usd
         total += cost
