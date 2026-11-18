@@ -90,8 +90,9 @@ def test_eval_run_writes_only_eval_tables(session, store, llm, engine_factory) -
     assert run.config["ocr_engine"] == "fake"  # which OCR produced the inputs
     results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
     assert len(results) == 20 * CHECKS_PER_DOC
-    # Each fake call costs 1500*$1 + 600*$5 per million = $0.0045.
-    assert run.total_cost_usd == Decimal("0.0045") * 20
+    # Each fake call costs 1500*$1 + 600*$5 per million = $0.0045; the cheap tier samples twice.
+    assert run.total_cost_usd == Decimal("0.0045") * 2 * 20
+    assert all(r.confidence is not None for r in results)
     assert abs(sum(r.cost_usd for r in results) - run.total_cost_usd) < Decimal("0.0001")
     # The fake always answers with invoice 0002's ground truth, so 0002 scores perfectly.
     doc_0002 = session.scalars(select(Document).where(Document.filename == "0002.pdf")).one()

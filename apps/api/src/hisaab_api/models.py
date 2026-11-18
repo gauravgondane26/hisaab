@@ -142,5 +142,6 @@ class EvalResult(Base):
     predicted: Mapped[str | None] = mapped_column(Text)
     expected: Mapped[str | None] = mapped_column(Text)
     correct: Mapped[bool]
+    confidence: Mapped[Decimal | None] = mapped_column(Numeric(5, 4))  # for calibration
     tier_used: Mapped[str] = mapped_column(String(10))
     cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))

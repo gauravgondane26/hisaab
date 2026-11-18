@@ -137,11 +137,11 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W2D9: Confidence scoring
 
-- [ ] Confidence weights in config (initial 0.5 / 0.3 / 0.2)
-- [ ] `validator_signal` from validators implicating each field
-- [ ] `ocr_agreement`: normalized value found in OCR text or per-field regex match
-- [ ] `model_signal`: logprobs if the provider returns them, else agreement across 2 cheap runs, else 0.5 (decision record either way)
-- [ ] Write `confidence` and `validator_passed` on every `field_value`
+- [x] Confidence weights in config (initial 0.5 / 0.3 / 0.2)
+- [x] `validator_signal` from validators implicating each field
+- [x] `ocr_agreement`: normalized value found in OCR text or per-field regex match
+- [x] `model_signal`: logprobs if the provider returns them, else agreement across 2 cheap runs, else 0.5 (decision record either way)
+- [x] Write `confidence` and `validator_passed` on every `field_value`
 
 **Done when:** every `field_value` carries a confidence.
 

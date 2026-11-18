@@ -3,14 +3,17 @@
 import uuid
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
+from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore
 from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
 from hisaab_schemas.llm import LLMInvoice, as_full_invoice, subset_schema
 from hisaab_schemas.ocr import OCRPage, OCRResult
 from hisaab_validators import ValidationResult, run_all
 from hisaab_worker.bbox import match_bboxes
+from hisaab_worker.confidence import ConfidenceConfig, load_config, score
 from hisaab_worker.extraction import to_extraction
 from hisaab_worker.llm import LLMClient, LLMResult
 from hisaab_worker.ocr import OCREngine
@@ -67,14 +70,29 @@ class ExtractionRun:
     fields: tuple[str, ...]  # what was asked for: every field, or a subset (escalation)
     validation: list[ValidationResult]
     bboxes: dict[str, dict[str, Any] | None]
+    confidence: dict[str, Decimal]  # per requested field
+    # A second answer to the same request, taken only to measure agreement (model_signal).
+    second_llm: LLMResult[LLMInvoice] | None = None
+
+    @property
+    def cost_usd(self) -> Decimal:
+        return self.llm.cost_usd + (self.second_llm.cost_usd if self.second_llm else 0)
+
+    @property
+    def latency_ms(self) -> int:
+        return self.llm.latency_ms + (self.second_llm.latency_ms if self.second_llm else 0)
 
     def validator_passed(self) -> dict[str, bool]:
-        """Per field: True if every validator touching it passed, False if any failed."""
-        status: dict[str, bool] = {}
-        for result in self.validation:
-            for field in result.fields:
-                status[field] = status.get(field, True) and result.passed
-        return status
+        return validator_status(self.validation)
+
+
+def validator_status(validation: list[ValidationResult]) -> dict[str, bool]:
+    """Per field: True if every validator touching it passed, False if any failed."""
+    status: dict[str, bool] = {}
+    for result in validation:
+        for field in result.fields:
+            status[field] = status.get(field, True) and result.passed
+    return status
 
 
 def run_extraction(
@@ -84,25 +102,41 @@ def run_extraction(
     today: date | None = None,
     gstin_repair: bool = True,
     fields: tuple[str, ...] | None = None,
+    confidence: ConfidenceConfig | None = None,
 ) -> ExtractionRun:
-    """Call the tier's model on the OCR text, normalize, validate and locate the fields.
+    """Call the tier's model on the OCR text, normalize, validate, locate and score the fields.
 
     With `fields`, the model is asked for only those (a strict subset schema plus a line in
-    the prompt); the rest of the extraction stays empty. Without it, every field.
+    the prompt); the rest of the extraction stays empty. Without it, every field. If the
+    confidence config asks for 2 samples for this tier, the same request is sent twice and
+    the second answer is used only to measure agreement.
     """
+    confidence = confidence or load_config(get_settings().confidence_path)
     schema = subset_schema(fields) if fields else LLMInvoice
-    result = llm.generate(
-        tier, system=EXTRACT_SYSTEM, user=extract_user_message(ocr, fields), schema=schema
-    )
+    user = extract_user_message(ocr, fields)
+    samples = [
+        llm.generate(tier, system=EXTRACT_SYSTEM, user=user, schema=schema)
+        for _ in range(confidence.samples.get(tier, 1))
+    ]
     extraction, errors, repairs = to_extraction(
-        as_full_invoice(result.output), gstin_repair=gstin_repair
+        as_full_invoice(samples[0].output), gstin_repair=gstin_repair
     )
+    second = None
+    if len(samples) > 1:
+        second, _, _ = to_extraction(as_full_invoice(samples[1].output), gstin_repair=gstin_repair)
+    fields = fields or (*SCALAR_FIELDS, "line_items")
+    validation = run_all(extraction, today=today)
+    bboxes = match_bboxes(extraction, ocr)
     return ExtractionRun(
-        llm=result,
+        llm=samples[0],
         extraction=extraction,
         normalization_errors=errors,
         gstin_repairs=repairs,
-        fields=fields or (*SCALAR_FIELDS, "line_items"),
-        validation=run_all(extraction, today=today),
-        bboxes=match_bboxes(extraction, ocr),
+        fields=fields,
+        validation=validation,
+        bboxes=bboxes,
+        confidence=score(
+            fields, extraction, second, validator_status(validation), bboxes, ocr, confidence
+        ),
+        second_llm=samples[1] if len(samples) > 1 else None,
     )

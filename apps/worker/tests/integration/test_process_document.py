@@ -111,10 +111,12 @@ def test_cheap_tier_writes_attempt_with_provenance_and_field_values(
         "fake-cheap",
         "extract-v1",
     )
-    assert attempt.cost_usd == Decimal("0.004500")  # 1500 * $1 + 600 * $5 per million
+    # Two samples (config/confidence.yaml), each 1500 * $1 + 600 * $5 per million.
+    assert attempt.cost_usd == Decimal("0.009000")
     assert attempt.latency_ms >= 0
     assert attempt.raw_output["response"] == {"id": "msg_fake"}
     assert attempt.raw_output["usage"]["input_tokens"] == 1500
+    assert attempt.raw_output["second_sample"]["usage"]["input_tokens"] == 1500
 
     values = {
         fv.field_name: fv
@@ -125,6 +127,11 @@ def test_cheap_tier_writes_attempt_with_provenance_and_field_values(
     for field in SCALAR_FIELDS:
         assert values[field].value == truth[field], field
     assert values["grand_total"].validator_passed is True
+    assert all(fv.confidence is not None for fv in values.values())
+    assert all(fv.validator_passed is not None for fv in values.values())
+    # The fake OCR holds only the invoice number; both samples agree and validators pass.
+    assert values["invoice_number"].confidence == Decimal("1.0000")
+    assert values["seller_name"].confidence == Decimal("0.7000")  # not in the OCR text
     assert values["invoice_number"].bbox == {"page": 1, "x0": 1, "y0": 2, "x1": 3, "y1": 4}
     assert len(json.loads(values["line_items"].value)) == len(truth["line_items"])
 
@@ -133,6 +140,7 @@ def test_retried_job_makes_no_second_llm_call_and_no_duplicates(
     session, store, uploaded, llm, fake_provider, engine_factory
 ) -> None:
     process(uploaded.id, session, store, engine_factory(), llm)
+    calls = fake_provider.calls
     before = (
         keys(store, uploaded.id),
         count(session, ExtractionAttempt),
@@ -142,7 +150,7 @@ def test_retried_job_makes_no_second_llm_call_and_no_duplicates(
     second_engine = engine_factory()
     process(uploaded.id, session, store, second_engine, llm)
 
-    assert (second_engine.calls, fake_provider.calls) == (0, 1)
+    assert (second_engine.calls, fake_provider.calls) == (0, calls)
     after = (
         keys(store, uploaded.id),
         count(session, ExtractionAttempt),
