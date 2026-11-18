@@ -28,6 +28,20 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 
 Runs 1–4, 10, 11, 13, 18, 19 use `gpt-6-luna` (cheap tier), runs 5, 12, 22, 23 `gpt-6.1-sol` (strong tier), runs 14–17, 20, 21 both; all use prompt `extract-v1`, and the cascade's strong calls use `extract-v1-escalate`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08`, run 13 at `02fdc0b`, runs 14–17 at `c413b8c`, runs 18–23 at `9a13cb6` (runs 10–23 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 12–17 are recorded as `-dirty` because of one uncommitted, unrelated `.gitignore` line (local handoff folders); no code differed from the cited commit. Runs 18–23 are clean. Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
 
+## Gate 1: does the cascade save cost at near-equal accuracy? (W2D14, draft for review)
+
+![Cost per document vs scalar field accuracy, one panel per dataset](cost-vs-accuracy.svg)
+
+Latest run of each config on each dataset (`make plot` redraws it from `eval_runs`). `cascade-0.7/0.8/0.9` on the two noisy sets aren't run yet (W2D13).
+
+**The knee**, the cheapest point before extra spend stops buying accuracy:
+
+- **`synthetic-v1`: `cascade-0.7`** ($0.0017/doc, 100%). It's the cheapest config at the top accuracy; 0.8, 0.9 and strong-only cost more for nothing. The step up from cheap-only (99.1%) is two OCR-garbled GSTINs that the strong tier fixed once told why they were flagged.
+- **`synthetic-scan`: `cheap-only`** ($0.0012/doc, 99.1%). Every config ties on accuracy, so the cheapest wins. `cascade-0.6` costs 3.2× more and fixes nothing. What it adds is flagging: 7 documents to review and 1 silent error, where cheap-only has 9 silent errors (2 fields and 7 line-item lists) and flags none.
+- **`synthetic-heavy`: no knee.** Everything lands at 53–56%; the cascade is the most expensive point and the strong tier is the least accurate. The OCR text, not the model, is the limit.
+
+**Verdict (draft).** Measured against strong-only, the cascade does what the thesis says: on clean and ordinarily scanned invoices `cascade-0.6/0.7` matches or beats strong-only's accuracy (100% vs 99.1% on `synthetic-v1`, 99.1% vs 99.1% on `synthetic-scan`) at 24–55% of its cost. But that comparison flatters it, because the cheap tier alone also matches strong-only on every set, at 16–23% of the cost. So the saving comes from the cheap model, not from the cascade. Against cheap-only, the cascade *adds* cost (1.5–5.4×) for +0.9 points on `synthetic-v1` (two GSTINs fixed by telling the strong tier why they failed), none on `synthetic-scan`, and +1.9 on `synthetic-heavy` (to 56%). Its real value is routing errors to a human (silent errors 3 → 0 on `synthetic-v1`, 9 → 1 on `synthetic-scan`), and on bad scans it loses even that (73 errors pass unflagged, mostly missing values that score as confident). On 60 synthetic invoices, the honest claim is: *a cheap model with deterministic validators matches a strong model at a fifth of the cost; escalating with the failure reason fixes checksum-detectable errors; everything else is a review-routing problem, and bad OCR defeats every model.* By PLAN.md section 13, "saves meaningful cost at near-equal accuracy" is only true against a baseline the cheap tier already matches, so this draft reads Gate 1 as **not clearly passed** and leaves the decision (continue, or re-plan weeks 3–5 toward explaining why) to the project owner.
+
 ## Bigger dataset: scanned and badly scanned invoices (W2D13)
 
 Two new measurement sets (never tuned on), 20 invoices each across all four layouts, made by degrading rendered invoices the way scanning does: lower resolution, skew, blur, JPEG compression and a rubber stamp, all seeded (`eval/generator/noise.py`, `make seed-data`). Ground truth is the clean invoice's.

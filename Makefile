@@ -1,4 +1,4 @@
-.PHONY: up down test lint migrate seed-data eval usage kind-up
+.PHONY: up down test lint migrate seed-data eval usage plot kind-up
 
 up:
 	docker compose up -d --build --wait
@@ -35,6 +35,10 @@ eval:
 # dashboard (decision 008). DATE=YYYY-MM-DD, default today (UTC).
 usage:
 	docker compose run --rm eval python -m hisaab_worker.usage $(if $(DATE),--date $(DATE))
+
+# Cost per document vs accuracy, latest run per config and dataset (W2D14).
+plot:
+	docker compose run --rm -T eval python -m eval.plot > docs/cost-vs-accuracy.svg
 
 # Stub until W5.
 kind-up:

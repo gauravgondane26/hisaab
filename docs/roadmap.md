@@ -183,9 +183,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W2D14: First results 🚦 Gate 1
 
-- [ ] Cost versus accuracy plot across all configs (saved under `docs/`)
-- [ ] Identify the knee of the curve
-- [ ] Draft `docs/results.md` with a one-paragraph verdict
+- [x] Cost versus accuracy plot across all configs (saved under `docs/`)
+- [x] Identify the knee of the curve
+- [x] Draft `docs/results.md` with a one-paragraph verdict
 - [ ] 🚦 Report to the user: does the cascade save meaningful cost at near-equal accuracy? If not, stop and re-plan weeks 3 to 5 toward explaining why.
 
 **Done when:** plot and verdict are committed and the user has seen them.
