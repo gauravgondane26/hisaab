@@ -29,7 +29,9 @@ def test_normalize_amount(raw, expected: str) -> None:
     assert result.as_tuple().exponent == -2
 
 
-@pytest.mark.parametrize("raw", ["", "abc", "1.2.3", "₹"])
+@pytest.mark.parametrize(
+    "raw", ["", "abc", "1.2.3", "₹", "NaN", "sNaN", "Infinity", "-inf", "1e40"]
+)
 def test_normalize_amount_rejects_garbage(raw: str) -> None:
     with pytest.raises(ValueError):
         normalize_amount(raw)

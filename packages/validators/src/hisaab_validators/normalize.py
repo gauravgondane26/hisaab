@@ -15,10 +15,13 @@ def normalize_amount(value: str | Decimal | int) -> Decimal:
         raise TypeError("amounts must never be floats")
     text = _CURRENCY.sub("", str(value)).replace(",", "").strip()
     try:
-        amount = Decimal(text)
+        # quantize raises for infinities and for values too large to hold two places
+        amount = Decimal(text).quantize(PAISE, ROUND_HALF_UP)
     except InvalidOperation:
         raise ValueError(f"not an amount: {value!r}") from None
-    return amount.quantize(PAISE, ROUND_HALF_UP)
+    if amount.is_nan():
+        raise ValueError(f"not an amount: {value!r}")
+    return amount
 
 
 def normalize_date(value: str | date) -> date:

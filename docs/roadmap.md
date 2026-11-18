@@ -186,7 +186,7 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 - [x] Cost versus accuracy plot across all configs (saved under `docs/`)
 - [x] Identify the knee of the curve
 - [x] Draft `docs/results.md` with a one-paragraph verdict
-- [ ] 🚦 Report to the user: does the cascade save meaningful cost at near-equal accuracy? If not, stop and re-plan weeks 3 to 5 toward explaining why.
+- [x] 🚦 Report to the user: does the cascade save meaningful cost at near-equal accuracy? If not, stop and re-plan weeks 3 to 5 toward explaining why.
 
 **Done when:** plot and verdict are committed and the user has seen them.
 
@@ -196,9 +196,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D15: Corrections schema and API
 
-- [ ] Migration: `corrections`
-- [ ] `POST /documents/{id}/corrections`: validate field name and value, write `correction`, update `final_fields` (source `human`), all in one transaction
-- [ ] API tests including invalid field names and repeated edits
+- [x] Migration: `corrections`
+- [x] `POST /documents/{id}/corrections`: validate field name and value, write `correction`, update `final_fields` (source `human`), all in one transaction
+- [x] API tests including invalid field names and repeated edits
 
 ### W3D16: Corrections become eval cases
 
@@ -225,12 +225,14 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 ### W3D20: Calibration findings
 
 - [ ] If buckets are off (e.g. 0.9 is not ~90% correct), adjust weights toward validators in config and rerun
+- [ ] Gate 1 confidence fixes (decision 010): a null in a field every invoice carries fails its check; Tesseract word confidence as an OCR-quality signal; one cheap sample unless the second earns its cost. Measure on `synthetic-v1` plus fresh noisy held-out sets (new seeds), never on `synthetic-scan`/`synthetic-heavy`
 - [ ] Decision record with before/after calibration
 
 ### W3D21: Generate TS types and week wrap-up
 
 - [ ] Generate TS types from Pydantic schemas into `apps/web` (script + CI check that they are current)
 - [ ] End-to-end test: correction via API → eval case → appears in next eval run
+- [ ] 🚦 Re-run Gate 1 with the fixed confidence (cheap-only, strong-only, cascade at the knee, every dataset) and update the verdict in `docs/results.md` (decision 010)
 
 **Week 3 done when:** a correction made through the API shows up as an eval case and appears in the next eval run.
 

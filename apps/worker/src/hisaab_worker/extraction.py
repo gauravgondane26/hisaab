@@ -1,11 +1,11 @@
 """Turn the model's as-printed strings into a typed InvoiceExtraction, field by field."""
 
 from hisaab_schemas import InvoiceExtraction, LineItem
+from hisaab_schemas.invoice import AMOUNT_FIELDS
 from hisaab_schemas.llm import LLMInvoice
 from hisaab_validators.gstin import GSTIN_FIELDS, gstin_error, repair_gstin
 from hisaab_validators.normalize import normalize_amount, normalize_date, normalize_gstin
 
-AMOUNT_FIELDS = ("taxable_total", "cgst", "sgst", "igst", "grand_total")
 TEXT_FIELDS = ("invoice_number", "seller_name", "buyer_name")
 NAME_FIELDS = ("seller_name", "buyer_name")  # compared case- and space-insensitively
 

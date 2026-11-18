@@ -1,0 +1,144 @@
+import json
+import uuid
+
+import pytest
+from sqlalchemy import select
+
+from hisaab_api.models import Correction, Document, FinalField
+
+FINAL = {  # field: (value, accepted_from_tier, needs_review)
+    "invoice_number": ("INV-1", "cheap", False),
+    "grand_total": ("100.00", "strong", True),
+    "seller_gstin": ("27AAPFU0939F1ZV", "cheap", False),
+    "igst": ("0.00", "cheap", False),
+    "line_items": ("[]", "cheap", True),
+}
+
+
+def _document(session, status: str = "needs_review", fields: dict = FINAL) -> uuid.UUID:
+    doc = Document(
+        storage_key=f"documents/{uuid.uuid4()}/original.pdf",
+        filename="a.pdf",
+        content_type="application/pdf",
+        status=status,
+    )
+    session.add(doc)
+    session.flush()
+    for name, (value, tier, review) in fields.items():
+        session.add(
+            FinalField(
+                document_id=doc.id,
+                field_name=name,
+                value=value,
+                accepted_from_tier=tier,
+                needs_review=review,
+            )
+        )
+    session.commit()
+    return doc.id
+
+
+@pytest.fixture
+def doc_id(session) -> uuid.UUID:
+    return _document(session)
+
+
+def correct(client, doc_id, field: str, value):
+    return client.post(
+        f"/documents/{doc_id}/corrections", json={"field_name": field, "value": value}
+    )
+
+
+def _final(session, doc_id, field: str) -> FinalField:
+    session.expire_all()
+    return session.scalars(
+        select(FinalField).where(FinalField.document_id == doc_id, FinalField.field_name == field)
+    ).one()
+
+
+def _corrections(session, doc_id) -> list[tuple]:
+    rows = session.scalars(
+        select(Correction).where(Correction.document_id == doc_id).order_by(Correction.id)
+    )
+    return [(c.field_name, c.old_value, c.new_value) for c in rows]
+
+
+def test_correction_updates_final_field_and_records_the_edit(client, session, doc_id) -> None:
+    resp = correct(client, doc_id, "grand_total", "₹1,180.00")
+    assert resp.status_code == 201
+    body = resp.json()
+    assert (body["document_id"], body["field_name"]) == (str(doc_id), "grand_total")
+    assert (body["old_value"], body["new_value"]) == ("100.00", "1180.00")
+
+    final = _final(session, doc_id, "grand_total")
+    assert (final.value, final.accepted_from_tier, final.needs_review) == (
+        "1180.00",
+        "human",
+        False,
+    )
+    assert _corrections(session, doc_id) == [("grand_total", "100.00", "1180.00")]
+    # other fields untouched
+    assert _final(session, doc_id, "line_items").needs_review is True
+
+
+def test_repeated_edits_are_each_recorded(client, session, doc_id) -> None:
+    assert correct(client, doc_id, "invoice_number", "INV-2").status_code == 201
+    assert correct(client, doc_id, "invoice_number", "INV-3").status_code == 201
+    assert correct(client, doc_id, "igst", "").status_code == 201  # cleared
+
+    assert _final(session, doc_id, "invoice_number").value == "INV-3"
+    assert _final(session, doc_id, "igst").value is None
+    assert _corrections(session, doc_id) == [
+        ("invoice_number", "INV-1", "INV-2"),
+        ("invoice_number", "INV-2", "INV-3"),
+        ("igst", "0.00", None),
+    ]
+
+
+def test_line_items_correction(client, session, doc_id) -> None:
+    items = [
+        {"description": "Rod", "hsn_sac": "7214", "quantity": 2, "rate": 50, "taxable_value": 100}
+    ]
+    resp = correct(client, doc_id, "line_items", json.dumps(items))
+    assert resp.status_code == 201
+    assert resp.json()["new_value"] == (
+        '[{"description": "Rod", "hsn_sac": "7214", "quantity": "2.00", "rate": "50.00", '
+        '"taxable_value": "100.00"}]'
+    )
+    assert _final(session, doc_id, "line_items").accepted_from_tier == "human"
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "detail"),
+    [
+        ("total", "100", None),  # not a field: rejected by the schema
+        ("line_item_count", "3", None),  # an eval check, not a field
+        ("grand_total", "abc", "grand_total: not an amount"),
+        ("seller_gstin", "27AAPFU0939F1ZW", "seller_gstin: invalid GSTIN"),
+        ("invoice_number", None, "invoice_number: required"),
+        ("line_items", "[1, 2]", "line_items: not a JSON array of line items"),
+    ],
+)
+def test_invalid_field_or_value_changes_nothing(
+    client, session, doc_id, field: str, value, detail: str | None
+) -> None:
+    resp = correct(client, doc_id, field, value)
+    assert resp.status_code == 422
+    if detail:
+        assert resp.json()["detail"].startswith(detail)
+    assert _corrections(session, doc_id) == []
+    for name, (value, tier, review) in FINAL.items():
+        final = _final(session, doc_id, name)
+        assert (final.value, final.accepted_from_tier, final.needs_review) == (value, tier, review)
+
+
+def test_unknown_document_is_404(client) -> None:
+    assert correct(client, uuid.uuid4(), "grand_total", "1").status_code == 404
+
+
+def test_document_without_final_fields_is_409(client, session) -> None:
+    doc_id = _document(session, status="ocr_done", fields={})
+    resp = correct(client, doc_id, "grand_total", "1")
+    assert resp.status_code == 409
+    assert "ocr_done" in resp.json()["detail"]
+    assert _corrections(session, doc_id) == []
