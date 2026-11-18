@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     max_daily_spend_usd: Decimal = Decimal("5.00")
     prices_path: str = "config/prices.yaml"
     confidence_path: str = "config/confidence.yaml"
+    escalation_threshold: Decimal = Decimal("0.8")  # fields below this go to the strong tier
 
 
 @lru_cache

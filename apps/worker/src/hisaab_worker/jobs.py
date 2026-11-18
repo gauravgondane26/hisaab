@@ -4,6 +4,7 @@ import json
 import logging
 import uuid
 from dataclasses import asdict
+from decimal import Decimal
 from functools import lru_cache
 
 from redis import Redis
@@ -11,16 +12,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_engine
-from hisaab_api.models import Document, ExtractionAttempt, FieldValue
+from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
-from hisaab_schemas import SCALAR_FIELDS
+from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
 from hisaab_schemas.ocr import OCRResult
+from hisaab_validators import run_all
+from hisaab_worker.cascade import escalation_notes, route
+from hisaab_worker.confidence import Signals, load_config
 from hisaab_worker.extraction import field_text
 from hisaab_worker.llm import LLMClient, build_llm_client
 from hisaab_worker.ocr import OCREngine, TesseractEngine
-from hisaab_worker.pipeline import ExtractionRun, ocr_key, run_extraction, run_ocr
-from hisaab_worker.prompts import prompt_version
+from hisaab_worker.pipeline import ALL_FIELDS, ExtractionRun, ocr_key, run_extraction, run_ocr
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +40,7 @@ def get_llm_client() -> LLMClient:
 
 
 def process_document(document_id: str) -> None:
-    """The cheap-tier job enqueued by POST /documents: OCR, then cheap-tier extraction."""
+    """The job enqueued by POST /documents: OCR, cheap tier, then the cascade."""
     with Session(get_engine()) as session:
         process(uuid.UUID(document_id), session, get_store(), get_ocr_engine(), get_llm_client())
 
@@ -75,7 +78,87 @@ def process(
     if doc.status == "ocr_done":
         extract_tier(session, doc, "cheap", store, llm, ocr=ocr)  # no-op if already attempted
         doc.status = "extracted"  # same transaction as the attempt: both or neither
+        session.commit()
+        doc = _lock(session, document_id)
+        if doc is None:
+            return
+
+    if doc.status == "extracted":
+        cascade(session, doc, store, llm, ocr=ocr)  # sets status done or needs_review
     session.commit()
+
+
+def cascade(
+    session: Session,
+    doc: Document,
+    store: ObjectStore,
+    llm: LLMClient,
+    ocr: OCRResult | None = None,
+) -> None:
+    """Escalate flagged cheap fields to the strong tier, then write final_fields and status.
+
+    Works from the stored cheap attempt, not memory, so a retry after a crash sees exactly
+    what the first try saw. The strong attempt, final_fields and the status change share one
+    transaction (the caller commits): a kill mid-call leaves the document `extracted`.
+    """
+    settings = get_settings()
+    config = load_config(settings.confidence_path)
+    threshold = settings.escalation_threshold
+    ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
+
+    cheap, cheap_confidence, cheap_signals = load_attempt(session, _attempt(session, doc, "cheap"))
+    notes = escalation_notes(cheap, run_all(cheap), cheap_signals, cheap_confidence, threshold)
+    strong, escalated = None, ()
+    if notes:
+        extract_tier(session, doc, "strong", store, llm, ocr=ocr, notes=notes)
+        attempt = _attempt(session, doc, "strong")
+        strong = load_attempt(session, attempt)[0]
+        escalated = tuple(attempt.raw_output["fields"])  # what was actually asked
+
+    routed = route(cheap, cheap_confidence, strong, escalated, ocr, threshold, config)
+    for field in ALL_FIELDS:
+        session.add(
+            FinalField(
+                document_id=doc.id,
+                field_name=field,
+                value=_stored_value(routed.extraction, field),
+                accepted_from_tier=routed.accepted_from[field],
+                needs_review=routed.needs_review[field],
+            )
+        )
+    doc.status = routed.status
+
+
+def _attempt(session: Session, doc: Document, tier: str) -> ExtractionAttempt:
+    return session.scalars(
+        select(ExtractionAttempt).where(
+            ExtractionAttempt.document_id == doc.id, ExtractionAttempt.tier == tier
+        )
+    ).one()
+
+
+def load_attempt(
+    session: Session, attempt: ExtractionAttempt
+) -> tuple[InvoiceExtraction, dict[str, Decimal], dict[str, Signals]]:
+    """Rebuild an attempt's extraction, confidences and signals from its stored rows."""
+    rows = session.scalars(select(FieldValue).where(FieldValue.attempt_id == attempt.id)).all()
+    values = {
+        fv.field_name: json.loads(fv.value) if fv.field_name == "line_items" else fv.value
+        for fv in rows
+    }
+    extraction = InvoiceExtraction.model_validate(values)
+    confidence = {fv.field_name: fv.confidence for fv in rows}
+    signals = {
+        field: Signals(*(Decimal(v) for v in triple))
+        for field, triple in attempt.raw_output["signals"].items()
+    }
+    return extraction, confidence, signals
+
+
+def _stored_value(ext: InvoiceExtraction, field: str) -> str | None:
+    if field == "line_items":
+        return json.dumps([item.model_dump(mode="json") for item in ext.line_items])
+    return field_text(ext, field)
 
 
 def extract_tier(
@@ -86,10 +169,12 @@ def extract_tier(
     llm: LLMClient,
     fields: tuple[str, ...] | None = None,
     ocr: OCRResult | None = None,
+    notes: dict[str, str] | None = None,
 ) -> ExtractionAttempt | None:
-    """Run one tier on a document (optionally for some fields) and add its attempt to the
-    session. Idempotent per (document, tier): if that attempt exists, nothing is called or
-    written and None is returned. The caller commits.
+    """Run one tier on a document (optionally for some fields, or for flagged fields with
+    escalation `notes`) and add its attempt to the session. Idempotent per (document, tier):
+    if that attempt exists, nothing is called or written and None is returned. The caller
+    commits.
     """
     exists = session.scalar(
         select(ExtractionAttempt.id).where(
@@ -99,19 +184,22 @@ def extract_tier(
     if exists is not None:
         return None
     ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
-    return _save_attempt(session, doc.id, tier, run_extraction(tier, ocr, llm, fields=fields))
+    run = run_extraction(tier, ocr, llm, fields=fields, notes=notes)
+    return _save_attempt(session, doc.id, tier, run, notes)
 
 
 def _save_attempt(
-    session: Session, document_id: uuid.UUID, tier: str, run: ExtractionRun
+    session: Session,
+    document_id: uuid.UUID,
+    tier: str,
+    run: ExtractionRun,
+    notes: dict[str, str] | None = None,
 ) -> ExtractionAttempt:
     attempt = ExtractionAttempt(
         document_id=document_id,
         tier=tier,
         model=run.llm.model,
-        prompt_version=prompt_version(
-            None if set(run.fields) >= {*SCALAR_FIELDS, "line_items"} else run.fields
-        ),
+        prompt_version=run.prompt_version,
         cost_usd=run.cost_usd,  # both samples when model_signal needed a second one
         latency_ms=run.latency_ms,
         raw_output={
@@ -120,6 +208,12 @@ def _save_attempt(
             "normalization_errors": run.normalization_errors,
             "gstin_repairs": run.gstin_repairs,
             "fields": list(run.fields),
+            "notes": notes,  # escalation reasons sent to the model, if any
+            # (validator, ocr, model) per field: why each confidence is what it is
+            "signals": {
+                field: [str(s.validator), str(s.ocr), str(s.model)]
+                for field, s in run.signals.items()
+            },
             "second_sample": None
             if run.second_llm is None
             else {"response": run.second_llm.raw, "usage": asdict(run.second_llm.usage)},
@@ -141,12 +235,11 @@ def _save_attempt(
             )
         )
     if "line_items" in run.fields:
-        items = [item.model_dump(mode="json") for item in run.extraction.line_items]
         session.add(
             FieldValue(
                 attempt_id=attempt.id,
                 field_name="line_items",
-                value=json.dumps(items),
+                value=_stored_value(run.extraction, "line_items"),
                 confidence=run.confidence["line_items"],
                 validator_passed=passed.get("line_items", True),
             )

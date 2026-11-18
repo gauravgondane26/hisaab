@@ -50,16 +50,30 @@ def load_config(path: str) -> ConfidenceConfig:
     return ConfidenceConfig.load(path)
 
 
-def score(
+@dataclass(frozen=True)
+class Signals:
+    """The three signals behind one field's confidence, each 0, 0.5 or 1."""
+
+    validator: Decimal
+    ocr: Decimal
+    model: Decimal
+
+    def total(self, config: ConfidenceConfig) -> Decimal:
+        weighted = (
+            config.validator * self.validator + config.ocr * self.ocr + config.model * self.model
+        )
+        return weighted.quantize(PLACES)
+
+
+def signals(
     fields: tuple[str, ...],
     extraction: InvoiceExtraction,
     second: InvoiceExtraction | None,
     passed: dict[str, bool],
     bboxes: dict[str, dict[str, Any] | None],
     ocr: OCRResult,
-    config: ConfidenceConfig,
-) -> dict[str, Decimal]:
-    """Confidence for each requested field (scalars and `line_items`), 4 decimal places."""
+) -> dict[str, Signals]:
+    """Signals for each requested field (scalars and `line_items`)."""
     out = {}
     for field in fields:
         validator = Decimal(1) if passed.get(field, True) else Decimal(0)
@@ -68,9 +82,13 @@ def score(
         else:
             ocr_signal = _scalar_in_ocr(field, extraction, bboxes)
         model = Decimal("0.5") if second is None else _agree(field, extraction, second)
-        total = config.validator * validator + config.ocr * ocr_signal + config.model * model
-        out[field] = total.quantize(PLACES)
+        out[field] = Signals(validator, ocr_signal, model)
     return out
+
+
+def score(sigs: dict[str, Signals], config: ConfidenceConfig) -> dict[str, Decimal]:
+    """Confidence per field, 4 decimal places."""
+    return {field: s.total(config) for field, s in sigs.items()}
 
 
 def _scalar_in_ocr(field: str, ext: InvoiceExtraction, bboxes: dict) -> Decimal:

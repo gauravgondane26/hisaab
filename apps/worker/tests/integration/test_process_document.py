@@ -8,9 +8,10 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from hisaab_api.models import Document, ExtractionAttempt, FieldValue
+from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
+from hisaab_api.settings import get_settings
 from hisaab_schemas import SCALAR_FIELDS
-from hisaab_schemas.ocr import OCRResult
+from hisaab_schemas.ocr import OCRResult, OCRWord
 from hisaab_worker.jobs import process
 from hisaab_worker.llm import LLMError, SpendCapExceeded
 from hisaab_worker.pipeline import ocr_key, page_key
@@ -71,11 +72,11 @@ def test_rerun_after_ocr_crash_completes_exactly_once(
 
     process(uploaded.id, session, store, engine_factory(), llm)
 
-    assert status(session, uploaded) == "extracted"
+    assert status(session, uploaded) == "needs_review"  # ran through to the cascade
     assert keys(store, uploaded.id) == sorted(
         [uploaded.storage_key, page_key(uploaded.id, 1), ocr_key(uploaded.id)]
     )
-    assert count(session, ExtractionAttempt) == 1
+    assert count(session, ExtractionAttempt) == 2  # cheap + strong, each once
 
 
 def test_concurrent_duplicate_job_is_a_no_op(
@@ -104,8 +105,12 @@ def test_cheap_tier_writes_attempt_with_provenance_and_field_values(
 ) -> None:
     process(uploaded.id, session, store, engine_factory(), llm)
 
-    assert status(session, uploaded) == "extracted"
-    attempt = session.scalars(select(ExtractionAttempt)).one()
+    # The fake OCR holds only the invoice number, so most fields escalate and, still not found
+    # in the OCR after the strong tier, end up needing review.
+    assert status(session, uploaded) == "needs_review"
+    attempt = session.scalars(
+        select(ExtractionAttempt).where(ExtractionAttempt.tier == "cheap")
+    ).one()
     assert (attempt.tier, attempt.model, attempt.prompt_version) == (
         "cheap",
         "fake-cheap",
@@ -173,8 +178,9 @@ def test_llm_failure_keeps_ocr_and_retry_resumes_at_extraction(
     retry_engine = engine_factory()
     process(uploaded.id, session, store, retry_engine, llm)
     assert retry_engine.calls == 0  # OCR not redone
-    assert status(session, uploaded) == "extracted"
-    assert count(session, ExtractionAttempt) == 1
+    assert status(session, uploaded) == "needs_review"
+    tiers = session.scalars(select(ExtractionAttempt.tier).order_by(ExtractionAttempt.tier)).all()
+    assert tiers == ["cheap", "strong"]
 
 
 def test_spend_cap_stops_extraction_without_writing_an_attempt(
@@ -202,11 +208,14 @@ def test_real_tesseract_ocr_text_contains_invoice_number(session, store, uploade
 
 
 def test_strong_tier_for_a_subset_writes_its_own_attempt(
-    session, store, uploaded, llm, fake_provider, engine_factory
+    session, store, uploaded, llm, fake_provider, engine_factory, monkeypatch
 ) -> None:
     from hisaab_worker.jobs import extract_tier
 
+    # Threshold 0: the cascade escalates nothing, leaving the strong slot for this test.
+    monkeypatch.setattr(get_settings(), "escalation_threshold", Decimal("0"))
     process(uploaded.id, session, store, engine_factory(), llm)  # cheap tier first
+    assert status(session, uploaded) == "done"
     doc = session.get(Document, uploaded.id)
     attempt = extract_tier(session, doc, "strong", store, llm, fields=("seller_gstin", "cgst"))
     session.commit()
@@ -233,3 +242,89 @@ def test_strong_tier_for_a_subset_writes_its_own_attempt(
         select(ExtractionAttempt.tier).where(ExtractionAttempt.document_id == uploaded.id)
     ).all()
     assert sorted(tiers) == ["cheap", "strong"]
+
+
+# --- cascade router (W2D10) ---
+
+
+TRUTH = json.loads((SAMPLE / "0002.json").read_text(encoding="utf-8"))
+BAD_GSTIN = "07EDRPE0846V7ZX"  # wrong check character; repair can't fix it
+
+
+class PrintedEngine:
+    """Fake OCR that reads every true value of invoice 0002, so the cheap tier is confident."""
+
+    name = "fake-printed"
+
+    def read(self, image):
+        texts = [str(v) for k, v in TRUTH.items() if k != "line_items"]
+        texts += [i["taxable_value"] for i in TRUTH["line_items"]]
+        words = [
+            OCRWord(text=t, conf=95.0, bbox=(0, 30 * n, 100, 30 * n + 20))
+            for n, t in enumerate(texts)
+        ]
+        return "\n".join(texts), words
+
+
+def finals(session: Session, doc: Document) -> dict[str, FinalField]:
+    rows = session.scalars(select(FinalField).where(FinalField.document_id == doc.id))
+    return {f.field_name: f for f in rows}
+
+
+def test_document_finishes_with_fields_from_two_tiers(
+    session, store, uploaded, llm, fake_provider
+) -> None:
+    from conftest import truth_as_printed
+    from hisaab_worker.pipeline import ALL_FIELDS
+
+    fake_provider.outputs["fake-cheap"] = truth_as_printed().model_copy(
+        update={"seller_gstin": BAD_GSTIN}
+    )
+    process(uploaded.id, session, store, PrintedEngine(), llm)
+
+    assert status(session, uploaded) == "done"
+    strong = session.scalars(
+        select(ExtractionAttempt).where(ExtractionAttempt.tier == "strong")
+    ).one()
+    assert strong.prompt_version == "extract-v1-escalate"
+    assert strong.raw_output["fields"] == ["seller_gstin"]  # only the flagged field
+    assert "gstin check failed" in strong.raw_output["notes"]["seller_gstin"]
+    assert BAD_GSTIN in fake_provider.last_user  # the model is told what was read and why
+    assert "Copy them exactly, even if they look wrong" not in fake_provider.last_system
+
+    final = finals(session, uploaded)
+    assert set(final) == set(ALL_FIELDS)
+    assert final["seller_gstin"].value == TRUTH["seller_gstin"]
+    assert final["seller_gstin"].accepted_from_tier == "strong"
+    assert {f.accepted_from_tier for n, f in final.items() if n != "seller_gstin"} == {"cheap"}
+    assert not any(f.needs_review for f in final.values())
+
+
+def test_strong_step_killed_mid_call_retries_cleanly(
+    session, store, uploaded, llm, fake_provider
+) -> None:
+    from conftest import truth_as_printed
+
+    fake_provider.outputs["fake-cheap"] = truth_as_printed().model_copy(
+        update={"seller_gstin": BAD_GSTIN}
+    )
+    fake_provider.fail_model = "fake-strong"  # the worker dies during the strong call
+    with pytest.raises(LLMError):
+        process(uploaded.id, session, store, PrintedEngine(), llm)
+    session.rollback()
+    assert status(session, uploaded) == "extracted"  # cheap tier kept, nothing half-written
+    assert count(session, ExtractionAttempt) == 1
+    assert count(session, FinalField) == 0
+    cheap_calls = fake_provider.calls_by_model["fake-cheap"]
+
+    fake_provider.fail_model = None
+    process(uploaded.id, session, store, PrintedEngine(), llm)
+    assert status(session, uploaded) == "done"
+    assert fake_provider.calls_by_model["fake-cheap"] == cheap_calls  # cheap tier not redone
+    assert count(session, ExtractionAttempt) == 2
+    assert count(session, FinalField) == len(SCALAR_FIELDS) + 1
+
+    # A third run of a finished document calls nothing and writes nothing.
+    calls, rows = fake_provider.calls, count(session, FinalField)
+    process(uploaded.id, session, store, PrintedEngine(), llm)
+    assert (fake_provider.calls, count(session, FinalField)) == (calls, rows)
