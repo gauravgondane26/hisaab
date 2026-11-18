@@ -74,7 +74,7 @@ def external_values(ann: dict) -> dict[str, list[Value]]:
 
 
 def documents():
-    """(set name, document id, page images, expected values) for every labeled document."""
+    """(set name, page images, expected values) for every labeled document."""
     for name in SYNTHETIC_SETS:
         folder = DATASETS / name
         manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -83,11 +83,11 @@ def documents():
                 (folder / f"{doc['id']}.json").read_text(encoding="utf-8")
             )
             pages = render_pages((folder / f"{doc['id']}.pdf").read_bytes(), "application/pdf")
-            yield f"{name}/{doc['layout']}", doc["id"], pages, synthetic_values(truth)
+            yield f"{name}/{doc['layout']}", pages, synthetic_values(truth)
     for img in sorted((DATASETS / "external" / "kaggle-invoices").glob("*.jpg")):
         ann = json.loads(img.with_suffix(".json").read_text(encoding="utf-8"))
         pages = render_pages(img.read_bytes(), "image/jpeg")
-        yield "external/kaggle", img.stem, pages, external_values(ann)
+        yield "external/kaggle", pages, external_values(ann)
 
 
 def main() -> None:
@@ -97,7 +97,7 @@ def main() -> None:
     args = parser.parse_args()
     engine = TesseractEngine(preprocess=args.preprocess, psm=args.psm)
     found: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
-    for set_name, _doc_id, pages, values in documents():
+    for set_name, pages, values in documents():
         raw = "\n".join(engine.read(page)[0] for page in pages)
         text = canon(raw)
         lines = [canon(line) for line in raw.splitlines()]

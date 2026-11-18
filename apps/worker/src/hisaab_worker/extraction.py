@@ -7,6 +7,7 @@ from hisaab_validators.normalize import normalize_amount, normalize_date, normal
 
 AMOUNT_FIELDS = ("taxable_total", "cgst", "sgst", "igst", "grand_total")
 TEXT_FIELDS = ("invoice_number", "seller_name", "buyer_name")
+NAME_FIELDS = ("seller_name", "buyer_name")  # compared case- and space-insensitively
 
 
 def to_extraction(

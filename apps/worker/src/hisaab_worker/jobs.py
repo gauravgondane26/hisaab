@@ -110,8 +110,10 @@ def cascade(
     notes = escalation_notes(cheap, run_all(cheap), cheap_signals, cheap_confidence, threshold)
     strong, escalated = None, ()
     if notes:
-        extract_tier(session, doc, "strong", store, llm, ocr=ocr, notes=notes)
-        attempt = _attempt(session, doc, "strong")
+        # None if a strong attempt already exists (a retry): then load the stored one.
+        attempt = extract_tier(
+            session, doc, "strong", store, llm, ocr=ocr, notes=notes
+        ) or _attempt(session, doc, "strong")
         strong = load_attempt(session, attempt)[0]
         escalated = tuple(attempt.raw_output["fields"])  # what was actually asked
 
