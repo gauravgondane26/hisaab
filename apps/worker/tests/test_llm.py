@@ -4,7 +4,9 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
+from conftest import FakeRedis
 from hisaab_worker.llm import (
+    BilledCallError,
     LLMClient,
     LLMError,
     ModelPrice,
@@ -29,29 +31,18 @@ class Answer(BaseModel):
     value: str
 
 
-class FakeRedis:
-    def __init__(self) -> None:
-        self.data: dict[str, int] = {}
-
-    def get(self, key):
-        return self.data.get(key)
-
-    def incrby(self, key, amount):
-        self.data[key] = self.data.get(key, 0) + amount
-
-    def expire(self, key, seconds):
-        pass
-
-
 class FakeProvider:
     name = "fake"
 
-    def __init__(self, usage: TokenUsage) -> None:
+    def __init__(self, usage: TokenUsage, billed_failure: bool = False) -> None:
         self.usage = usage
         self.calls = 0
+        self.billed_failure = billed_failure
 
     def generate(self, *, model, system, user, schema, max_tokens):
         self.calls += 1
+        if self.billed_failure:
+            raise BilledCallError("cut off at the token limit", self.usage, model)
         return ProviderResponse(schema(value="ok"), {"id": "msg_fake"}, self.usage, model)
 
 
@@ -167,20 +158,110 @@ def test_openai_provider_maps_parsed_output_and_splits_cached_tokens() -> None:
     assert seen["messages"][0] == {"role": "system", "content": "sys"}
 
 
-def test_openai_refusal_raises() -> None:
+def _usage(prompt: int, completion: int):
+    from types import SimpleNamespace
+
+    details = SimpleNamespace(cached_tokens=0, cache_write_tokens=None)
+    return SimpleNamespace(
+        prompt_tokens=prompt, completion_tokens=completion, prompt_tokens_details=details
+    )
+
+
+def _openai_provider(parse):
     from types import SimpleNamespace
 
     from hisaab_worker.llm import OpenAIProvider
 
-    refused = SimpleNamespace(
-        choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(refusal="no"))]
-    )
-    provider = OpenAIProvider.__new__(OpenAIProvider)
+    provider = OpenAIProvider.__new__(OpenAIProvider)  # skip SDK client construction
     provider._client = SimpleNamespace(
-        chat=SimpleNamespace(completions=SimpleNamespace(parse=lambda **_: refused))
+        chat=SimpleNamespace(completions=SimpleNamespace(parse=parse))
     )
-    with pytest.raises(LLMError):
+    return provider
+
+
+def test_openai_refusal_raises_with_its_billed_usage() -> None:
+    from types import SimpleNamespace
+
+    refused = SimpleNamespace(
+        choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(refusal="no"))],
+        usage=_usage(900, 12),
+    )
+    provider = _openai_provider(lambda **_: refused)
+    with pytest.raises(BilledCallError) as caught:
         provider.generate(model="m", system="s", user="u", schema=Answer, max_tokens=5)
+    assert caught.value.usage == TokenUsage(input_tokens=900, output_tokens=12)
+
+
+def test_openai_length_cutoff_is_a_billed_failure() -> None:
+    import openai
+    from openai.types.chat import ChatCompletion
+
+    completion = ChatCompletion.model_validate(
+        {
+            "id": "c",
+            "object": "chat.completion",
+            "created": 0,
+            "model": "m",
+            "choices": [
+                {
+                    "index": 0,
+                    "finish_reason": "length",
+                    "message": {"role": "assistant", "content": '{"value": "o'},
+                }
+            ],
+            "usage": {"prompt_tokens": 1_000, "completion_tokens": 50, "total_tokens": 1_050},
+        }
+    )
+
+    def parse(**_):
+        raise openai.LengthFinishReasonError(completion=completion)
+
+    with pytest.raises(BilledCallError) as caught:
+        _openai_provider(parse).generate(
+            model="m", system="s", user="u", schema=Answer, max_tokens=50
+        )
+    assert caught.value.usage == TokenUsage(input_tokens=1_000, output_tokens=50)
+
+
+def test_openai_errors_without_a_completion_pass_through() -> None:
+    def parse(**_):
+        raise RuntimeError("connection reset")
+
+    with pytest.raises(RuntimeError):
+        _openai_provider(parse).generate(
+            model="m", system="s", user="u", schema=Answer, max_tokens=5
+        )
+
+
+def test_billed_failure_is_recorded_then_reraised() -> None:
+    redis = FakeRedis()
+    c = client(FakeProvider(TokenUsage(1_000, 200), billed_failure=True), redis=redis)
+    with pytest.raises(BilledCallError):
+        c.generate("cheap", system="s", user="u", schema=Answer)
+    assert c.ledger.spent_today() == Decimal("0.002000")  # 1000*$1 + 200*$5 per million
+    usage = c.ledger.usage_on(c.ledger._today())["cheap-test-model"]
+    assert (usage["calls"], usage["failed_calls"]) == (1, 1)
+
+
+def test_ledger_keeps_per_model_usage_per_day() -> None:
+    redis = FakeRedis()
+    c = client(FakeProvider(TokenUsage(1_000, 200, cache_read_tokens=500)), redis=redis)
+    c.generate("cheap", system="s", user="u", schema=Answer)
+    c.generate("cheap", system="s", user="u", schema=Answer)
+    day = c.ledger._today()
+    assert c.ledger.usage_on(day) == {
+        "cheap-test-model": {
+            "calls": 2,
+            "failed_calls": 0,
+            "input_tokens": 2_000,
+            "output_tokens": 400,
+            "cache_read_tokens": 1_000,
+            "cache_write_tokens": 0,
+            "cost_micro": 4_100,  # (1000*1 + 200*5 + 500*0.1) per million, twice
+        }
+    }
+    assert c.ledger.spent_on(day) == Decimal("0.004100")
+    assert c.ledger.usage_on("1999-01-01") == {}
 
 
 def test_missing_cache_price_refused_before_call_when_provider_reports_cache() -> None:

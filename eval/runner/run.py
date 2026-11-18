@@ -50,7 +50,11 @@ class Outcome:
     confidence: dict[str, Decimal]
     tier: dict[str, str]
     needs_review: dict[str, bool] | None  # None in single mode: no routing happens
-    cost_usd: Decimal
+    cost_by_tier: dict[str, Decimal]
+
+    @property
+    def cost_usd(self) -> Decimal:
+        return sum(self.cost_by_tier.values(), Decimal(0))
 
 
 def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
@@ -58,7 +62,7 @@ def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
     if config.mode == "single":
         run = run_extraction(config.tier, ocr, llm, gstin_repair=config.gstin_repair)
         tier = dict.fromkeys(ALL_FIELDS, config.tier)
-        return Outcome(run.extraction, run.confidence, tier, None, run.cost_usd)
+        return Outcome(run.extraction, run.confidence, tier, None, {config.tier: run.cost_usd})
 
     # Cascade: the same pure steps as jobs.cascade, without the database.
     cheap = run_extraction("cheap", ocr, llm, gstin_repair=config.gstin_repair)
@@ -77,7 +81,7 @@ def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
         config.threshold,
         load_config(get_settings().confidence_path),
     )
-    cost = cheap.cost_usd + (strong.cost_usd if strong else 0)
+    cost = {"cheap": cheap.cost_usd, "strong": strong.cost_usd if strong else Decimal(0)}
     return Outcome(
         routed.extraction, routed.confidence, routed.accepted_from, routed.needs_review, cost
     )
@@ -94,6 +98,7 @@ def run_eval(
     docs = seed_dataset(session, store, config.dataset)
     results: list[EvalResult] = []
     total = Decimal("0")
+    by_tier: dict[str, Decimal] = {}
 
     for n, doc in enumerate(docs, start=1):
         cases = session.scalars(select(EvalCase).where(EvalCase.document_id == doc.id)).all()
@@ -101,6 +106,8 @@ def run_eval(
         outcome = extract(config, ocr, llm)
         cost = outcome.cost_usd
         total += cost
+        for tier, amount in outcome.cost_by_tier.items():
+            by_tier[tier] = by_tier.get(tier, Decimal(0)) + amount
         share = (cost / len(cases)).quantize(Decimal("0.000001"))
         for case in cases:
             predicted = predicted_value(outcome.extraction, case.field_name)
@@ -130,6 +137,7 @@ def run_eval(
         git_sha=git_sha,
         document_count=len(docs),
         total_cost_usd=total,
+        cost_by_tier={tier: str(amount) for tier, amount in by_tier.items()},
     )
     session.add(run)
     session.flush()

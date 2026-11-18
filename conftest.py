@@ -9,6 +9,7 @@ import os
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
@@ -171,8 +172,10 @@ class FakeProvider:
 
 
 class FakeRedis:
+    """The Redis commands the spend ledger uses, in memory."""
+
     def __init__(self) -> None:
-        self.data: dict[str, int] = {}
+        self.data: dict[str, Any] = {}
 
     def get(self, key):
         return self.data.get(key)
@@ -182,6 +185,19 @@ class FakeRedis:
 
     def expire(self, key, seconds):
         pass
+
+    def hincrby(self, key, field, amount):
+        hash_ = self.data.setdefault(key, {})
+        hash_[field] = hash_.get(field, 0) + amount
+
+    def hgetall(self, key):
+        return dict(self.data.get(key, {}))
+
+    def sadd(self, key, *values):
+        self.data.setdefault(key, set()).update(values)
+
+    def smembers(self, key):
+        return set(self.data.get(key, set()))
 
 
 @pytest.fixture
