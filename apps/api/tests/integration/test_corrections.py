@@ -228,3 +228,33 @@ def test_document_without_final_fields_is_409(client, session) -> None:
         assert resp.status_code == 409
         assert "ocr_done" in resp.json()["detail"]
     _assert_unchanged(session, doc_id, {})
+
+
+def _status(session, doc_id) -> str:
+    session.expire_all()
+    return session.get(Document, doc_id).status
+
+
+def test_document_is_done_once_no_field_needs_review(client, session, doc_id) -> None:
+    # FINAL has two fields under review: grand_total and line_items
+    assert correct(client, doc_id, "grand_total", "100").status_code == 201
+    assert _status(session, doc_id) == "needs_review"
+    assert accept(client, doc_id, "invoice_number").json()["status"] == "needs_review"
+
+    assert accept(client, doc_id, "line_items").json()["status"] == "done"
+    assert _status(session, doc_id) == "done"
+
+
+def test_review_of_a_done_document_keeps_it_done(client, session) -> None:
+    doc_id = _document(session, status="done")  # FINAL still flags two fields
+    assert correct(client, doc_id, "invoice_number", "INV-9").status_code == 201
+    assert _status(session, doc_id) == "done"
+
+
+def test_failed_review_leaves_status_alone(client, session) -> None:
+    # grand_total is the last field under review, and empty, so it can't be accepted
+    last = {**FINAL, "grand_total": (None, "cheap", True), "line_items": ("[]", "cheap", False)}
+    doc_id = _document(session, fields=last)
+    assert correct(client, doc_id, "grand_total", "abc").status_code == 422
+    assert accept(client, doc_id, "grand_total").status_code == 422
+    assert _status(session, doc_id) == "needs_review"

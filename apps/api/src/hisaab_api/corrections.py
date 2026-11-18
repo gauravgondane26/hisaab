@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import TypeAdapter, ValidationError
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -98,6 +98,7 @@ def correct_field(
     final.value, final.accepted_from_tier, final.needs_review = value, "human", False
     session.add(correction)
     _record_eval_cases(session, final)
+    _finish_review(session, doc)
     session.commit()
     return CorrectionOut.model_validate(correction, from_attributes=True)
 
@@ -113,18 +114,26 @@ def accept_fields(
     doc = _locked_document(session, document_id)
     for field in dict.fromkeys(body.field_names):
         final = _final_field(session, doc, field)
+        # A value a correction could not set can't be accepted either.
         try:
-            canonical_value(
-                field, final.value
-            )  # what a correction could not set, can't be accepted
+            canonical_value(field, final.value)
         except ValueError as exc:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, f"{field}: {exc}; correct it instead"
             ) from None
         final.needs_review = False
         _record_eval_cases(session, final)
+    _finish_review(session, doc)
     session.commit()
     return get_document(doc.id, session)
+
+
+def _finish_review(session: Session, doc: Document) -> None:
+    """A document under review is `done` once none of its fields needs review."""
+    if doc.status == "needs_review" and not session.scalar(
+        select(exists().where(FinalField.document_id == doc.id, FinalField.needs_review.is_(True)))
+    ):
+        doc.status = "done"
 
 
 def _locked_document(session: Session, document_id: uuid.UUID) -> Document:
