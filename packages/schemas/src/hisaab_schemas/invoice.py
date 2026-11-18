@@ -39,3 +39,4 @@ class InvoiceExtraction(BaseModel):
 SCALAR_FIELDS: tuple[str, ...] = tuple(
     f for f in InvoiceExtraction.model_fields if f != "line_items"
 )
+AMOUNT_FIELDS: tuple[str, ...] = ("taxable_total", "cgst", "sgst", "igst", "grand_total")
