@@ -95,6 +95,20 @@ class FinalField(Base):
     needs_review: Mapped[bool] = mapped_column(default=False)
 
 
+class Correction(Base):
+    """One human edit of a final field (PLAN.md section 7, step 6). Repeated edits of a
+    field each add a row; `old_value` is the final value the edit replaced."""
+
+    __tablename__ = "corrections"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    field_name: Mapped[str] = mapped_column(String(50))
+    old_value: Mapped[str | None] = mapped_column(Text)
+    new_value: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 EVAL_ORIGINS = ("seed", "correction")
 
 
