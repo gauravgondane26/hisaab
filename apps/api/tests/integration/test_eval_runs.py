@@ -2,8 +2,12 @@ import uuid
 from decimal import Decimal
 
 import pytest
+from rq import Queue
 
+import hisaab_api.queue as queue_module
+from hisaab_api.main import app
 from hisaab_api.models import Document, EvalResult, EvalRun
+from hisaab_api.queue import EVAL_QUEUE, RUN_EVAL, enqueue_document, get_eval_queue
 from hisaab_schemas import SCALAR_FIELDS
 from hisaab_schemas.api import EvalRunSummary
 
@@ -118,3 +122,77 @@ def test_cascade_run_detail_has_routing_rates(client, runs) -> None:
 
 def test_unknown_run_is_404(client) -> None:
     assert client.get("/eval/runs/999999").status_code == 404
+
+
+# --- queued runs (POST /eval/runs, GET /eval/jobs/{id}) ---
+
+
+def fake_eval(config_name: str, dataset: str | None) -> int:
+    """Stands in for eval.runner.jobs.run_config, which needs the eval worker."""
+    if config_name == "broken":
+        raise FileNotFoundError(f"no config {config_name}")
+    return 42
+
+
+@pytest.fixture
+def eval_queue(client, queue) -> Queue:
+    q = Queue(EVAL_QUEUE, connection=queue.connection)  # test Redis, flushed by `queue`
+    app.dependency_overrides[get_eval_queue] = lambda: q
+    return q
+
+
+def test_start_run_queues_a_job_for_the_eval_worker(client, eval_queue) -> None:
+    resp = client.post("/eval/runs", json={"config_name": "cascade-0.8", "dataset": "corrections"})
+    assert resp.status_code == 202
+    body = resp.json()
+    assert body | {"id": None} == {
+        "id": None,
+        "status": "queued",
+        "config_name": "cascade-0.8",
+        "dataset": "corrections",
+        "run_id": None,
+        "error": None,
+    }
+    job = eval_queue.fetch_job(body["id"])
+    assert (job.func_name, list(job.args), job.timeout) == (
+        RUN_EVAL,
+        ["cascade-0.8", "corrections"],
+        3600,
+    )
+    assert client.get(f"/eval/jobs/{body['id']}").json() == body
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"config_name": "../secrets"},
+        {"config_name": "Cheap Only"},
+        {"config_name": "cheap-only", "dataset": "../../etc"},
+        {"config_name": "cheap-only", "dataset": "a.b"},
+    ],
+)
+def test_start_run_rejects_bad_names(client, eval_queue, body: dict) -> None:
+    assert client.post("/eval/runs", json=body).status_code == 422
+    assert eval_queue.count == 0
+
+
+def test_job_reports_the_new_run_or_the_error(client, queue, monkeypatch) -> None:
+    sync = Queue(EVAL_QUEUE, connection=queue.connection, is_async=False)  # runs on enqueue
+    app.dependency_overrides[get_eval_queue] = lambda: sync
+    monkeypatch.setattr(
+        queue_module, "RUN_EVAL", "apps.api.tests.integration.test_eval_runs.fake_eval"
+    )
+
+    done = client.post("/eval/runs", json={"config_name": "cheap-only"}).json()
+    assert (done["status"], done["run_id"], done["error"]) == ("finished", 42, None)
+    failed = client.post("/eval/runs", json={"config_name": "broken"}).json()
+    assert (failed["status"], failed["run_id"]) == ("failed", None)
+    assert failed["error"] == "FileNotFoundError: no config broken"
+    assert client.get(f"/eval/jobs/{failed['id']}").json() == failed
+
+
+def test_unknown_and_other_queues_jobs_are_404(client, eval_queue, queue) -> None:
+    assert client.get("/eval/jobs/nope").status_code == 404
+    document_job = enqueue_document(queue, uuid.uuid4())
+    assert client.get(f"/eval/jobs/{document_job.id}").status_code == 404

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import func, select
 
+from eval.runner import jobs
 from eval.runner.config import EvalConfig
 from eval.runner.report import report
 from eval.runner.run import run_eval
@@ -266,3 +267,27 @@ def test_a_dataset_without_documents_records_no_run(session, store, llm, engine_
         with pytest.raises(ValueError, match="has no documents"):
             run_eval(config, session, store, engine_factory(), llm, git_sha="a")
     assert count(session, EvalRun) == 0
+
+
+def test_queued_job_runs_a_config_file(
+    session, store, llm, engine, engine_factory, monkeypatch
+) -> None:
+    _reviewed_upload(session, store, ocr_engine="fake")
+    for name, fake in {
+        "get_engine": lambda: engine,
+        "get_store": lambda: store,
+        "get_ocr_engine": engine_factory,
+        "get_llm_client": lambda: llm,
+    }.items():
+        monkeypatch.setattr(jobs, name, fake)
+    monkeypatch.setenv("GIT_SHA", "abc123-dirty")
+
+    run = session.get(EvalRun, jobs.run_config("cheap-only", "corrections"))
+    assert (run.config_name, run.config["dataset"], run.git_sha, run.document_count) == (
+        "cheap-only",
+        "corrections",
+        "abc123-dirty",
+        1,
+    )
+    with pytest.raises(FileNotFoundError):
+        jobs.run_config("no-such-config")

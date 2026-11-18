@@ -1,7 +1,8 @@
 .PHONY: up down test lint migrate seed-data eval usage plot kind-up
 
+# GIT_SHA is what queued eval runs record (eval-worker): run `make up` again after committing.
 up:
-	docker compose up -d --build --wait
+	GIT_SHA=$$(git rev-parse HEAD)$$(git diff --quiet HEAD || echo -dirty) docker compose up -d --build --wait
 
 down:
 	docker compose down

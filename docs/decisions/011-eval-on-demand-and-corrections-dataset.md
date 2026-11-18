@@ -1,0 +1,16 @@
+# 011: Eval on demand, and corrections as their own dataset
+
+**Context.** W3D18 asks for two things: start an eval run from an endpoint or the CLI as a queued job (not inside the request), and include correction-origin eval cases in the runner, reporting them separately from seed cases. Two constraints shape the answer. First, the eval runner lives in `eval/`, which is deliberately not installed in the API or worker images. Second, since W2D13 every run covers one dataset, and the Gate 1 numbers compare runs on the same dataset over time.
+
+**Choice.**
+1. **`POST /eval/runs` `{config_name, dataset?}` queues an RQ job on its own `eval` queue** and returns 202 with the job. `GET /eval/jobs/{id}` reports its status, the new run's id once finished, or the exception's last line once failed. The API enqueues by import path (`eval.runner.jobs.run_config`), so it never imports `eval/`. Names are checked against a strict pattern (no dots in datasets, no slashes in configs), so a request can't point outside `eval/configs/` or `eval/datasets/`.
+2. **A new `eval-worker` compose service** runs `rq worker eval` with the `eval` service's image and source mounts, started by `make up`. The rq CLI imports none of the project's code, and each job imports it in a freshly forked process, so a queued run executes the working tree as it is at that moment, as `make eval` does. A queued run records the `GIT_SHA` that `make up` computed (with `-dirty`). Code edited or committed after `make up` therefore runs under the older SHA until the next `make up`. Runs to cite in `docs/results.md` should still come from `make eval` on a committed tree.
+3. **Correction cases form a pseudo-dataset, `corrections`:** every document with correction-origin eval cases, scored against those cases only. Folder datasets are scored against seed cases only. Seed and correction results are therefore always separate runs, each with its own report and its own entry in `GET /eval/runs`.
+4. **An upload's OCR is never overwritten by an eval.** If the upload's stored OCR came from the current engine, the eval reuses it. Otherwise fresh OCR is cached under `eval-ocr/<id>/`, because the worker and the review UI read `documents/<id>/`.
+5. **A dataset with no documents fails before any model call** instead of recording an empty run. This covers a typo'd folder or "no reviews yet".
+
+**Why.** A separate queue and worker keep eval code and its dependencies out of the product images. They also stop a long eval from blocking document processing. Running every dataset with correction cases mixed in (PLAN.md section 10's "loads all eval_cases") would make the synthetic numbers drift as reviews accumulate, breaking the run-over-run comparison Gate 1 rests on. Reviewed uploads are also the closest thing the project has to real invoices, and like the external samples they should be reported on their own, because synthetic data flatters models.
+
+**Known limits.**
+- A queued run spends model money with no worst-case check. It stays within `MAX_DAILY_SPEND_USD`, but a run that hits the cap mid-way still records nothing and loses what it spent (as with `make eval`). A pre-flight budget check belongs with W7's spend-cap hardening.
+- `document_accuracy` on `corrections` means "every reviewed scalar field correct", since a document only has cases for the fields a reviewer touched.

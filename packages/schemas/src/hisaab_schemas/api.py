@@ -101,3 +101,20 @@ class EvalRunDetail(EvalRunSummary):
     cost_by_tier: dict[str, Decimal] | None
     routing: Routing | None
     fields: list[FieldResult]
+
+
+class EvalRunIn(BaseModel):
+    """A config in eval/configs/ (name without `.yaml`), run on its own dataset or on another:
+    a folder under eval/datasets/, or `corrections` for the uploads a human reviewed."""
+
+    config_name: str = Field(pattern=r"^[a-z0-9][a-z0-9.-]*$", max_length=100)
+    dataset: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_/-]*$", max_length=100)
+
+
+class EvalJobOut(BaseModel):
+    id: str
+    status: str  # queued, started, finished, failed, ...
+    config_name: str
+    dataset: str | None
+    run_id: int | None  # once finished
+    error: str | None  # once failed: the exception's last line

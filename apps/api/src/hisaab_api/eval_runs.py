@@ -6,15 +6,26 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from rq import Queue
+from rq.job import Job, JobStatus
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
 from hisaab_api.models import EvalResult, EvalRun
+from hisaab_api.queue import enqueue_eval, get_eval_queue
 from hisaab_schemas import SCALAR_FIELDS
-from hisaab_schemas.api import EvalRunDetail, EvalRunSummary, FieldResult, Ratio, Routing
+from hisaab_schemas.api import (
+    EvalJobOut,
+    EvalRunDetail,
+    EvalRunIn,
+    EvalRunSummary,
+    FieldResult,
+    Ratio,
+    Routing,
+)
 
-router = APIRouter(prefix="/eval/runs", tags=["eval"])
+router = APIRouter(prefix="/eval", tags=["eval"])
 
 CHECKS = (*SCALAR_FIELDS, "line_item_count", "line_items_sum")  # every scored check, in order
 ROUTED_CHECKS = (*SCALAR_FIELDS, "line_item_count")  # one per routed field
@@ -73,7 +84,7 @@ def _routing(rows: Sequence[EvalResult]) -> Routing | None:
     )
 
 
-@router.get("", response_model=list[EvalRunSummary])
+@router.get("/runs", response_model=list[EvalRunSummary])
 def list_runs(
     session: Annotated[Session, Depends(get_session)],
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
@@ -88,10 +99,42 @@ def list_runs(
     return [summarize(run, results[run.id]) for run in runs]
 
 
-@router.get("/{run_id}", response_model=EvalRunDetail)
+@router.get("/runs/{run_id}", response_model=EvalRunDetail)
 def get_run(run_id: int, session: Annotated[Session, Depends(get_session)]) -> EvalRunDetail:
     run = session.get(EvalRun, run_id)
     if run is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "eval run not found")
     rows = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
     return summarize(run, rows)
+
+
+@router.post("/runs", status_code=status.HTTP_202_ACCEPTED, response_model=EvalJobOut)
+def start_run(body: EvalRunIn, queue: Annotated[Queue, Depends(get_eval_queue)]) -> EvalJobOut:
+    """Queue an eval run for the eval worker (it spends model money, within the daily cap).
+    Poll `GET /eval/jobs/{id}`: once finished it names the new run."""
+    return _job_out(enqueue_eval(queue, body.config_name, body.dataset))
+
+
+@router.get("/jobs/{job_id}", response_model=EvalJobOut)
+def get_job(job_id: str, queue: Annotated[Queue, Depends(get_eval_queue)]) -> EvalJobOut:
+    job = queue.fetch_job(job_id)  # None for unknown ids and for other queues' jobs
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "eval job not found")
+    return _job_out(job)
+
+
+def _job_out(job: Job) -> EvalJobOut:
+    state = job.get_status()
+    result = job.latest_result()
+    error = None
+    if state == JobStatus.FAILED and result is not None and result.exc_string:
+        error = result.exc_string.strip().splitlines()[-1]
+    config_name, dataset = job.args
+    return EvalJobOut(
+        id=job.id,
+        status=state.value,
+        config_name=config_name,
+        dataset=dataset,
+        run_id=job.return_value() if state == JobStatus.FINISHED else None,
+        error=error,
+    )
