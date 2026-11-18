@@ -404,13 +404,17 @@ dependencies = [
     { name = "hisaab-api" },
     { name = "hisaab-schemas" },
     { name = "hisaab-validators" },
+    { name = "numpy" },
     { name = "openai" },
     { name = "opencv-python-headless" },
     { name = "pillow" },
+    { name = "pydantic" },
     { name = "pypdfium2" },
     { name = "pytesseract" },
     { name = "pyyaml" },
+    { name = "redis" },
     { name = "rq" },
+    { name = "sqlalchemy" },
 ]
 
 [package.metadata]
@@ -419,13 +423,17 @@ requires-dist = [
     { name = "hisaab-api", editable = "apps/api" },
     { name = "hisaab-schemas", editable = "packages/schemas" },
     { name = "hisaab-validators", editable = "packages/validators" },
+    { name = "numpy", specifier = ">=2" },
     { name = "openai", specifier = ">=1.40" },
     { name = "opencv-python-headless", specifier = ">=4.10" },
     { name = "pillow", specifier = ">=10" },
+    { name = "pydantic", specifier = ">=2.8" },
     { name = "pypdfium2", specifier = ">=4.30" },
     { name = "pytesseract", specifier = ">=0.3.13" },
     { name = "pyyaml", specifier = ">=6" },
+    { name = "redis", specifier = ">=5" },
     { name = "rq", specifier = ">=2.0" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
 ]
 
 [[package]]
