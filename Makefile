@@ -28,8 +28,8 @@ seed-data:
 # suffixed -dirty when there are uncommitted changes. Source is bind-mounted (see the eval
 # service in docker-compose.yml); --build keeps the image's dependencies and Tesseract current.
 eval:
-	@test -n "$(CONFIG)" || (echo "usage: make eval CONFIG=eval/configs/<name>.yaml" && exit 1)
-	GIT_SHA=$$(git rev-parse HEAD)$$(git diff --quiet HEAD || echo -dirty) docker compose run --build --rm eval python -m eval.runner run --config $(CONFIG)
+	@test -n "$(CONFIG)" || (echo "usage: make eval CONFIG=eval/configs/<name>.yaml [DATASET=<folder>]" && exit 1)
+	GIT_SHA=$$(git rev-parse HEAD)$$(git diff --quiet HEAD || echo -dirty) docker compose run --build --rm eval python -m eval.runner run --config $(CONFIG) $(if $(DATASET),--dataset $(DATASET))
 
 # One UTC day of LLM spend from our ledger, per model, to hold against the provider's usage
 # dashboard (decision 008). DATE=YYYY-MM-DD, default today (UTC).

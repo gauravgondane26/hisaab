@@ -22,6 +22,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     run_p = sub.add_parser("run", help="replay a dataset under a config and record the run")
     run_p.add_argument("--config", required=True)
+    run_p.add_argument("--dataset", help="run the config on this dataset instead of its own")
     report_p = sub.add_parser("report", help="print a run's summary as markdown")
     report_p.add_argument("--run-id", type=int, required=True)
     args = parser.parse_args()
@@ -31,7 +32,7 @@ def main() -> None:
     with Session(get_engine()) as session:
         if args.command == "run":
             run = run_eval(
-                EvalConfig.load(args.config),
+                EvalConfig.load(args.config, args.dataset),
                 session,
                 get_store(),
                 get_ocr_engine(),
