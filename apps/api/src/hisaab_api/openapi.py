@@ -15,4 +15,4 @@ def document() -> str:
 
 
 if __name__ == "__main__":
-    sys.stdout.write(document())
+    sys.stdout.buffer.write(document().encode())  # LF, even on Windows
