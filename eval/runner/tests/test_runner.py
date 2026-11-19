@@ -118,7 +118,7 @@ def test_eval_run_writes_only_eval_tables(session, store, llm, engine_factory) -
     results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
     assert len(results) == 20 * CHECKS_PER_DOC
     # Each fake call costs 1500*$1 + 600*$5 per million = $0.0045; the cheap tier samples twice.
-    assert run.total_cost_usd == Decimal("0.0045") * 2 * 20
+    assert run.total_cost_usd == Decimal("0.0045") * 20  # one cheap sample (decision 012)
     assert all(r.confidence is not None for r in results)
     assert all(set(r.signals) == {"validator", "ocr", "model"} for r in results)
     assert abs(sum(r.cost_usd for r in results) - run.total_cost_usd) < Decimal("0.0001")
@@ -168,8 +168,8 @@ def test_cascade_run_routes_fields_and_writes_only_eval_tables(
     assert by_field["seller_name"].needs_review is True
     assert fake_provider.calls_by_model["fake-strong"] == 20
     # Per document: 2 cheap samples at $0.0045 + 1 strong call at 1500*$20 + 600*$100 per M.
-    assert run.total_cost_usd == (Decimal("0.009") + Decimal("0.09")) * 20
-    assert run.cost_by_tier == {"cheap": "0.180000", "strong": "1.800000"}
+    assert run.total_cost_usd == (Decimal("0.0045") + Decimal("0.09")) * 20
+    assert run.cost_by_tier == {"cheap": "0.090000", "strong": "1.800000"}
     assert count(session, ExtractionAttempt) == count(session, FinalField) == 0
 
     md = report(session, run.id)
@@ -177,7 +177,7 @@ def test_cascade_run_routes_fields_and_writes_only_eval_tables(
     assert "| Escalation rate (fields sent to the strong tier) | 180/240 (75.0%) |" in md
     assert "| Documents needing review | 20/20 (100.0%) |" in md
     assert "Wrong and not flagged for review" in md
-    assert "| Cost by tier | cheap $0.180000, strong $1.800000 |" in md
+    assert "| Cost by tier | cheap $0.090000, strong $1.800000 |" in md
     assert "| Field | Correct | Accuracy | Escalated | Review | Wrong, unflagged |" in md
     assert "| Confidence | Fields | Accuracy |" in md
 
@@ -308,17 +308,17 @@ def test_a_run_that_could_hit_the_spend_cap_is_refused(
     session, store, llm, fake_provider, engine_factory
 ) -> None:
     first = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="a")
-    assert first.total_cost_usd == Decimal("0.18")  # $0.009 per document
+    assert first.total_cost_usd == Decimal("0.09")  # $0.0045 per document
     calls = fake_provider.calls
 
-    # Worst case for a rerun: 20 documents × ~$0.009 + 25% ≈ $0.225. Leave $0.20 of the cap.
-    llm.daily_cap_usd = Decimal("0.38")
-    with pytest.raises(BudgetError, match=r"exceeds the \$0\.200000 left"):
+    # Worst case for a rerun: 20 documents × ~$0.0045 + 25% ≈ $0.1125. Leave $0.10 of the cap.
+    llm.daily_cap_usd = Decimal("0.19")
+    with pytest.raises(BudgetError, match=r"exceeds the \$0\.100000 left"):
         run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="b")
     assert fake_provider.calls == calls  # refused before any model call
     assert count(session, EvalRun) == 1
 
-    llm.daily_cap_usd = Decimal("0.41")  # $0.23 left: fits
+    llm.daily_cap_usd = Decimal("0.21")  # $0.12 left: fits
     run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="c")
     assert count(session, EvalRun) == 2
 
@@ -328,6 +328,6 @@ def test_budget_estimate_falls_back_to_the_config_on_another_dataset(
 ) -> None:
     run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="a")  # synthetic-v1
     _reviewed_upload(session, store, ocr_engine="fake")
-    llm.daily_cap_usd = llm.ledger.spent_today() + Decimal("0.01")  # one document needs ~0.011
+    llm.daily_cap_usd = llm.ledger.spent_today() + Decimal("0.005")  # one document needs ~0.0056
     with pytest.raises(BudgetError, match="1 documents"):
         run_eval(CORRECTIONS, session, store, engine_factory(), llm, git_sha="b")

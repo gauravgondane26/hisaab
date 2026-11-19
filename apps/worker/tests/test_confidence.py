@@ -102,8 +102,16 @@ def test_line_items_found_in_ocr_and_agreeing() -> None:
 def test_config_file_loads_and_rejects_bad_weights(tmp_path) -> None:
     config = ConfidenceConfig.load(REPO / "config" / "confidence.yaml")
     assert config.validator + config.ocr + config.model == 1
-    assert config.samples == {"cheap": 2, "strong": 1}
-    assert config.expected_fields == ("seller_name", "buyer_name", "buyer_gstin", "taxable_total")
+    assert config.samples == {"cheap": 1, "strong": 1}
+    assert config.expected_fields == (
+        "seller_name",
+        "buyer_name",
+        "buyer_gstin",
+        "taxable_total",
+        "cgst",
+        "sgst",
+        "igst",
+    )
 
     bad = tmp_path / "c.yaml"
     bad.write_text("weights: {validator: 0.5, ocr: 0.5, model: 0.2}\nsamples: {cheap: 1}\n")

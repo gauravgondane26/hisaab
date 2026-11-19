@@ -101,9 +101,19 @@ def test_missing_document_is_ignored(session, store, llm, engine_factory) -> Non
 
 
 def test_cheap_tier_writes_attempt_with_provenance_and_field_values(
-    session, store, uploaded, llm, engine_factory
+    session, store, uploaded, llm, engine_factory, tmp_path
 ) -> None:
-    process(uploaded.id, session, store, engine_factory(), llm)
+    # Two cheap samples (still supported by config, though the default is one since decision
+    # 012), so the second sample's provenance and the agreement signal are covered too.
+    real = Path("config/confidence.yaml").read_text(encoding="utf-8")
+    two = tmp_path / "confidence.yaml"
+    two.write_text(real.replace("cheap: 1", "cheap: 2"), encoding="utf-8")
+    settings = get_settings()
+    original, settings.confidence_path = settings.confidence_path, str(two)
+    try:
+        process(uploaded.id, session, store, engine_factory(), llm)
+    finally:
+        settings.confidence_path = original
 
     # The fake OCR holds only the invoice number, so most fields escalate and, still not found
     # in the OCR after the strong tier, end up needing review.
