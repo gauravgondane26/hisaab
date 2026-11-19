@@ -12,7 +12,7 @@ class EvalConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str
-    dataset: str  # folder under eval/datasets/
+    dataset: str  # folder under eval/datasets/, or `corrections` (the reviewed uploads)
     # "single": every document goes to one tier (`tier`). "cascade": the cheap tier first, then
     # flagged fields escalate to the strong tier, as in the worker (`threshold`, decision 007).
     mode: Literal["single", "cascade"]

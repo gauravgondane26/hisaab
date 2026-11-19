@@ -213,8 +213,8 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D18: Eval on demand
 
-- [ ] Trigger an eval run from an endpoint or CLI (queued job, not inline in the request)
-- [ ] Runner includes correction-origin cases; report seed vs correction cases separately
+- [x] Trigger an eval run from an endpoint or CLI (queued job, not inline in the request)
+- [x] Runner includes correction-origin cases; report seed vs correction cases separately
 
 ### W3D19: Calibration table
 

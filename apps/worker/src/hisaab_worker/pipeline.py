@@ -29,12 +29,12 @@ from hisaab_worker.prompts import (
 ALL_FIELDS: tuple[str, ...] = (*SCALAR_FIELDS, "line_items")
 
 
-def page_key(document_id: uuid.UUID, number: int) -> str:
-    return f"documents/{document_id}/pages/{number}.png"
+def page_key(document_id: uuid.UUID, number: int, prefix: str = "documents") -> str:
+    return f"{prefix}/{document_id}/pages/{number}.png"
 
 
-def ocr_key(document_id: uuid.UUID) -> str:
-    return f"documents/{document_id}/ocr.json"
+def ocr_key(document_id: uuid.UUID, prefix: str = "documents") -> str:
+    return f"{prefix}/{document_id}/ocr.json"
 
 
 def run_ocr(
@@ -43,15 +43,16 @@ def run_ocr(
     content_type: str,
     store: ObjectStore,
     engine: OCREngine,
+    prefix: str = "documents",
 ) -> OCRResult:
     """Render pages to PNG, store them, OCR each one, and store ocr.json last.
 
     Every object key is deterministic, so re-running after a crash overwrites instead of
-    duplicating.
+    duplicating. The eval passes another `prefix` so it never overwrites an upload's OCR.
     """
     pages = []
     for number, image in enumerate(render_pages(store.get(storage_key), content_type), start=1):
-        key = page_key(document_id, number)
+        key = page_key(document_id, number, prefix)
         store.put(key, to_png(image), "image/png")
         text, words = engine.read(image)
         pages.append(
@@ -65,7 +66,7 @@ def run_ocr(
             )
         )
     result = OCRResult(engine=engine.name, pages=pages)
-    store.put(ocr_key(document_id), result.model_dump_json().encode(), "application/json")
+    store.put(ocr_key(document_id, prefix), result.model_dump_json().encode(), "application/json")
     return result
 
 

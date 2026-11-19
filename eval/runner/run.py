@@ -2,13 +2,16 @@
 
 Writes only to eval_* tables (PLAN.md section 7): never extraction_attempts or final_fields.
 OCR output is cached in object storage per document, so repeated runs pay for OCR once.
+
+The dataset `corrections` is every uploaded document a human reviewed, scored against its
+correction-origin eval cases; folder datasets are scored against their seed cases.
 """
 
 import logging
 from dataclasses import dataclass
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from eval.runner.config import EvalConfig
@@ -29,17 +32,39 @@ log = logging.getLogger(__name__)
 
 # Checks derived from the line items are scored with the line items' confidence.
 LINE_ITEM_CHECKS = {"line_item_count": "line_items", "line_items_sum": "line_items"}
+CORRECTIONS = "corrections"  # the reviewed uploads, not a folder
+EVAL_OCR = "eval-ocr"  # fresh OCR of uploads goes here, never over the upload's own
+MICRO_USD = Decimal("0.000001")
 
 
-def load_or_run_ocr(doc: Document, store: ObjectStore, engine: OCREngine) -> OCRResult:
-    """Cached OCR is reused only if the same engine and settings produced it."""
-    try:
-        cached = OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
-        if cached.engine == engine.name:
-            return cached
-    except store.missing:
-        pass
-    return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
+def load_or_run_ocr(
+    doc: Document, store: ObjectStore, engine: OCREngine, owned: bool = True
+) -> OCRResult:
+    """Cached OCR is reused only if the same engine and settings produced it.
+
+    An upload's OCR (a document the eval doesn't own) is read but never overwritten: the review
+    UI and the worker use it, so OCR from different code is cached under `eval-ocr/` instead.
+    """
+    prefixes = ("documents",) if owned else ("documents", EVAL_OCR)
+    for prefix in prefixes:
+        try:
+            cached = OCRResult.model_validate_json(store.get(ocr_key(doc.id, prefix)))
+            if cached.engine == engine.name:
+                return cached
+        except store.missing:
+            pass
+    return run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine, prefixes[-1])
+
+
+def eval_documents(session: Session, store: ObjectStore, dataset: str) -> list[Document]:
+    if dataset != CORRECTIONS:
+        return seed_dataset(session, store, dataset)
+    reviewed = select(EvalCase.document_id).where(EvalCase.origin == "correction")
+    return list(
+        session.scalars(
+            select(Document).where(Document.id.in_(reviewed)).order_by(Document.created_at)
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -87,6 +112,40 @@ def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
     )
 
 
+class BudgetError(ValueError):
+    """The run could hit the daily spend cap part-way, recording nothing for what it spent."""
+
+
+def check_budget(session: Session, config: EvalConfig, documents: int, llm: LLMClient) -> None:
+    """Refuse a run whose worst case exceeds what's left of today's spend cap.
+
+    Worst case: documents × the dearest document in the latest run of this config (on this
+    dataset if it ran there, else on any), plus 25%. A config that never ran can't be estimated
+    and runs unchecked; the cap still stops it.
+    """
+    runs = session.scalars(
+        select(EvalRun).where(EvalRun.config_name == config.name).order_by(EvalRun.id.desc())
+    ).all()
+    ref = next((r for r in runs if r.config.get("dataset") == config.dataset), None)
+    ref = ref or (runs[0] if runs else None)
+    if ref is None:
+        log.warning("no earlier %s run to estimate its cost: running unchecked", config.name)
+        return
+    per_doc = session.scalars(
+        select(func.sum(EvalResult.cost_usd))
+        .where(EvalResult.run_id == ref.id)
+        .group_by(EvalResult.document_id)
+    ).all()
+    worst = (max(per_doc, default=Decimal(0)) * documents * Decimal("1.25")).quantize(MICRO_USD)
+    left = llm.daily_cap_usd - llm.ledger.spent_today()
+    if worst > left:
+        raise BudgetError(
+            f"worst case ${worst} ({documents} documents at run {ref.id}'s dearest, +25%) "
+            f"exceeds the ${left} left of today's ${llm.daily_cap_usd} cap: run it after "
+            "midnight UTC or raise MAX_DAILY_SPEND_USD"
+        )
+
+
 def run_eval(
     config: EvalConfig,
     session: Session,
@@ -94,15 +153,24 @@ def run_eval(
     engine: OCREngine,
     llm: LLMClient,
     git_sha: str,
+    trigger: str = "cli",
 ) -> EvalRun:
-    docs = seed_dataset(session, store, config.dataset)
+    """`trigger` ("cli" or "queued") is recorded in the run's config: a queued run's git_sha
+    is the one `make up` set, so only CLI runs on a committed tree are fit to cite."""
+    docs = eval_documents(session, store, config.dataset)
+    if not docs:  # a typo'd folder, or no reviews yet: refuse before spending anything
+        raise ValueError(f"dataset {config.dataset!r} has no documents")
+    check_budget(session, config, len(docs), llm)
+    origin = "correction" if config.dataset == CORRECTIONS else "seed"
     results: list[EvalResult] = []
     total = Decimal("0")
     by_tier: dict[str, Decimal] = {}
 
     for n, doc in enumerate(docs, start=1):
-        cases = session.scalars(select(EvalCase).where(EvalCase.document_id == doc.id)).all()
-        ocr = load_or_run_ocr(doc, store, engine)
+        cases = session.scalars(
+            select(EvalCase).where(EvalCase.document_id == doc.id, EvalCase.origin == origin)
+        ).all()
+        ocr = load_or_run_ocr(doc, store, engine, owned=origin == "seed")
         outcome = extract(config, ocr, llm)
         cost = outcome.cost_usd
         total += cost
@@ -133,7 +201,7 @@ def run_eval(
         config_name=config.name,
         # The OCR engine name includes a preprocessing fingerprint, so the run records exactly
         # which OCR code produced its inputs.
-        config={**config.model_dump(mode="json"), "ocr_engine": engine.name},
+        config={**config.model_dump(mode="json"), "ocr_engine": engine.name, "trigger": trigger},
         git_sha=git_sha,
         document_count=len(docs),
         total_cost_usd=total,

@@ -31,3 +31,18 @@ def enqueue_document(queue: Queue, document_id: uuid.UUID, tier: str = "cheap") 
     if existing is not None and existing.get_status() in PENDING:
         return existing
     return queue.enqueue(PROCESS_DOCUMENT, str(document_id), job_id=jid)
+
+
+# Eval runs go to their own queue, worked by the eval-worker service (the only one with eval/).
+EVAL_QUEUE = "eval"
+RUN_EVAL = "eval.runner.jobs.run_config"
+
+
+@lru_cache
+def get_eval_queue() -> Queue:
+    return Queue(EVAL_QUEUE, connection=Redis.from_url(get_settings().redis_url))
+
+
+def enqueue_eval(queue: Queue, config_name: str, dataset: str | None) -> Job:
+    # A run takes minutes (RQ's default timeout is 3); keep its outcome a week for polling.
+    return queue.enqueue(RUN_EVAL, config_name, dataset, job_timeout="1h", result_ttl=7 * 24 * 3600)

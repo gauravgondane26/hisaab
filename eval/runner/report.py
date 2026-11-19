@@ -21,10 +21,15 @@ def report(session: Session, run_id: int) -> str:
     s = summarize(run, rows)
     fields = {f.field_name: f.correct for f in s.fields}
 
+    # A queued run's git sha is the one `make up` set, not necessarily the code that ran.
+    queued = (
+        " · queued (git from `make up`; don't cite)" if s.config.get("trigger") == "queued" else ""
+    )
     lines = [
         f"**Run {s.id}** · config `{s.config_name}` · dataset `{s.dataset}` · "
         f"git `{s.git_sha[:12]}` · "
-        f"{s.created_at:%Y-%m-%d %H:%M} UTC · OCR `{s.config.get('ocr_engine', 'unrecorded')}`",
+        f"{s.created_at:%Y-%m-%d %H:%M} UTC · OCR `{s.config.get('ocr_engine', 'unrecorded')}`"
+        f"{queued}",
         "",
         "| Metric | Value |",
         "| --- | --- |",

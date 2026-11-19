@@ -98,7 +98,7 @@ services:
       objectstore-init: {condition: service_completed_successfully}
 
   # Eval runner (`make eval CONFIG=...`): the worker image plus the eval/ folder mounted in.
-  eval:
+  eval: &eval
     profiles: [tools]
     build:
       context: .
@@ -127,6 +127,14 @@ services:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
       objectstore-init: {condition: service_completed_successfully}
+
+  # Runs queued eval jobs (`POST /eval/runs`) from the `eval` queue with the eval service's
+  # image and mounts, so queued runs use the working tree's code too: the rq CLI imports none
+  # of our code, and each job imports it fresh in a forked process. GIT_SHA comes from `make up`.
+  eval-worker:
+    <<: *eval
+    profiles: []
+    command: ["rq", "worker", "eval", "--url", "redis://redis:6379/0"]
 
   # One-off tools: `docker compose run --rm generator ...` (not started by `make up`).
   generator:
