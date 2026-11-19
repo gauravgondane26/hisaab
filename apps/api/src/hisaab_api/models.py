@@ -159,6 +159,8 @@ class EvalResult(Base):
     expected: Mapped[str | None] = mapped_column(Text)
     correct: Mapped[bool]
     confidence: Mapped[Decimal | None] = mapped_column(Numeric(5, 4))  # for calibration
+    # {"validator": "1", "ocr": "0.93", "model": "0.5"}: re-score without new model calls
+    signals: Mapped[dict[str, str] | None] = mapped_column(JSONB)
     tier_used: Mapped[str] = mapped_column(String(10))  # the tier whose value was scored
     needs_review: Mapped[bool | None]  # cascade runs only: routed to a human
     cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))

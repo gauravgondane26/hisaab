@@ -67,6 +67,7 @@ class Routed:
     accepted_from: dict[str, str]  # field -> "cheap" or "strong"
     confidence: dict[str, Decimal]
     needs_review: dict[str, bool]
+    signals: dict[str, Signals]  # escalated fields only, as re-scored on the merged result
 
     @property
     def status(self) -> str:
@@ -93,13 +94,14 @@ def route(
         update={field: getattr(strong, field) for field in escalated} if strong else {}
     )
     passed = validator_status(run_all(merged, today=today))
-    rescored = score(
-        signals(escalated, merged, None, passed, match_bboxes(merged, ocr), ocr), config
+    sigs = signals(
+        escalated, merged, None, passed, match_bboxes(merged, ocr), ocr, config.expected_fields
     )
-    confidence = {**cheap_confidence, **rescored}
+    confidence = {**cheap_confidence, **score(sigs, config)}
     return Routed(
         extraction=merged,
         accepted_from={f: "strong" if f in escalated else "cheap" for f in ALL_FIELDS},
         confidence=confidence,
         needs_review={f: confidence[f] < threshold or not passed.get(f, True) for f in ALL_FIELDS},
+        signals=sigs,
     )

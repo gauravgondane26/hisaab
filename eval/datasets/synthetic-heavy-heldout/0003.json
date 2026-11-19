@@ -1,0 +1,64 @@
+{
+  "invoice_number": "D/507/25-26",
+  "invoice_date": "2025-05-19",
+  "seller_name": "Butala & Sons",
+  "seller_gstin": "27KQIHA8125Y9ZY",
+  "buyer_name": "Dyal Agencies",
+  "buyer_gstin": "24KYLAO9162N3Z6",
+  "taxable_total": "1087317.98",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "304449.03",
+  "grand_total": "1391767.00",
+  "line_items": [
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "18",
+      "rate": "16198.76",
+      "taxable_value": "291577.68"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "7",
+      "rate": "1513.71",
+      "taxable_value": "10595.97"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "8",
+      "rate": "4848.89",
+      "taxable_value": "38791.12"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "15",
+      "rate": "319.01",
+      "taxable_value": "4785.15"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "15",
+      "rate": "525.88",
+      "taxable_value": "7888.20"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "11",
+      "rate": "44365.86",
+      "taxable_value": "488024.46"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "20",
+      "rate": "12282.77",
+      "taxable_value": "245655.40"
+    }
+  ]
+}

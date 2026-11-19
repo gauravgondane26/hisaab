@@ -1,0 +1,64 @@
+{
+  "invoice_number": "GST-6974",
+  "invoice_date": "2026-01-03",
+  "seller_name": "Vohra Pvt Ltd",
+  "seller_gstin": "19NAQAC8025C6Z6",
+  "buyer_name": "Dutta Solutions LLP",
+  "buyer_gstin": "08NWGAU9672O8ZM",
+  "taxable_total": "1369590.95",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "246526.37",
+  "grand_total": "1616117.00",
+  "line_items": [
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "7",
+      "rate": "10252.62",
+      "taxable_value": "71768.34"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "5",
+      "rate": "16128.08",
+      "taxable_value": "80640.40"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "13",
+      "rate": "39565.86",
+      "taxable_value": "514356.18"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "6",
+      "rate": "416.51",
+      "taxable_value": "2499.06"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "15",
+      "rate": "2230.65",
+      "taxable_value": "33459.75"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "10",
+      "rate": "42454.81",
+      "taxable_value": "424548.10"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "24",
+      "rate": "10096.63",
+      "taxable_value": "242319.12"
+    }
+  ]
+}

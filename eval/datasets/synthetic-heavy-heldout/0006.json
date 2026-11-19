@@ -1,0 +1,50 @@
+{
+  "invoice_number": "INV/25-26/5415",
+  "invoice_date": "2025-06-03",
+  "seller_name": "Parsa Traders",
+  "seller_gstin": "19AJBTH1073E1ZE",
+  "buyer_name": "Memon Agencies",
+  "buyer_gstin": "29UCNPV1865L5ZZ",
+  "taxable_total": "339251.94",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "40710.23",
+  "grand_total": "379962.00",
+  "line_items": [
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "3",
+      "rate": "64857.52",
+      "taxable_value": "194572.56"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "1",
+      "rate": "11059.85",
+      "taxable_value": "11059.85"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "23",
+      "rate": "447.62",
+      "taxable_value": "10295.26"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "5",
+      "rate": "13749.62",
+      "taxable_value": "68748.10"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "19",
+      "rate": "2872.43",
+      "taxable_value": "54576.17"
+    }
+  ]
+}

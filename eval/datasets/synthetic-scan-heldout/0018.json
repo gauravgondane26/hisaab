@@ -1,0 +1,22 @@
+{
+  "invoice_number": "INV/25-26/3064",
+  "invoice_date": "2025-08-25",
+  "seller_name": "Varghese Industries",
+  "seller_gstin": "29NPUCJ9332L9Z5",
+  "buyer_name": "Rajagopalan Industries",
+  "buyer_gstin": "27GTWHO1256W3ZK",
+  "taxable_total": "3830.56",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "191.53",
+  "grand_total": "4022.00",
+  "line_items": [
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "16",
+      "rate": "239.41",
+      "taxable_value": "3830.56"
+    }
+  ]
+}

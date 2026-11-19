@@ -60,7 +60,7 @@ def summarize(run: EvalRun, rows: Sequence[EvalResult]) -> EvalRunDetail:
         cost_by_tier=run.cost_by_tier,
         routing=_routing(rows),
         fields=[_field_result(f, by_field[f], rows) for f in CHECKS if f in by_field],
-        calibration=_calibration(rows),
+        calibration=calibration(rows),
     )
 
 
@@ -85,7 +85,7 @@ def _field_result(field: str, correct: list[bool], rows: Sequence[EvalResult]) -
     )
 
 
-def _calibration(rows: Sequence[EvalResult]) -> list[CalibrationBucket]:
+def calibration(rows: Sequence[EvalResult]) -> list[CalibrationBucket]:
     """Accuracy per confidence bucket, over routed fields that carry a confidence."""
     hits: list[list[bool]] = [[] for _ in BUCKETS[:-1]]
     for r in rows:

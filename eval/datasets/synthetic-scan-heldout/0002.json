@@ -1,0 +1,22 @@
+{
+  "invoice_number": "GST-5210",
+  "invoice_date": "2026-03-13",
+  "seller_name": "Ray Industries",
+  "seller_gstin": "33YXYHI5879A8ZO",
+  "buyer_name": "Chatterjee Solutions LLP",
+  "buyer_gstin": "08XTAFO0678O3Z1",
+  "taxable_total": "86972.04",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "10436.64",
+  "grand_total": "97409.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "12",
+      "rate": "7247.67",
+      "taxable_value": "86972.04"
+    }
+  ]
+}

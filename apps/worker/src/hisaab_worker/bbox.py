@@ -31,7 +31,8 @@ def canon(field: str, text: str) -> str | None:
 
 
 def match_bboxes(ext: InvoiceExtraction, ocr: OCRResult) -> dict[str, dict[str, Any] | None]:
-    """For each scalar field, the union box of the first run of OCR words equal to its value.
+    """For each scalar field, the union box of the first run of OCR words equal to its value,
+    with those words' mean Tesseract confidence (`conf`, 0-100).
 
     Values are compared after the same normalization as the eval. Words already claimed by an
     earlier field are skipped, so equal CGST and SGST amounts land on their own rows.
@@ -61,5 +62,8 @@ def _find(field: str, target: str, ocr: OCRResult, used: set) -> dict[str, Any] 
                         "y0": min(w.bbox[1] for w in run),
                         "x1": max(w.bbox[2] for w in run),
                         "y1": max(w.bbox[3] for w in run),
+                        "conf": round(
+                            sum(max(w.conf, 0) for w in run) / len(run), 1
+                        ),  # -1: no score
                     }
     return None

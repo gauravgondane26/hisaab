@@ -134,10 +134,18 @@ def test_cheap_tier_writes_attempt_with_provenance_and_field_values(
     assert values["grand_total"].validator_passed is True
     assert all(fv.confidence is not None for fv in values.values())
     assert all(fv.validator_passed is not None for fv in values.values())
-    # The fake OCR holds only the invoice number; both samples agree and validators pass.
-    assert values["invoice_number"].confidence == Decimal("1.0000")
+    # The fake OCR holds only the invoice number (word confidence 95); both samples agree and
+    # validators pass: 0.5 + 0.3 * 0.95 + 0.2.
+    assert values["invoice_number"].confidence == Decimal("0.9850")
     assert values["seller_name"].confidence == Decimal("0.7000")  # not in the OCR text
-    assert values["invoice_number"].bbox == {"page": 1, "x0": 1, "y0": 2, "x1": 3, "y1": 4}
+    assert values["invoice_number"].bbox == {
+        "page": 1,
+        "x0": 1,
+        "y0": 2,
+        "x1": 3,
+        "y1": 4,
+        "conf": 95.0,
+    }
     assert len(json.loads(values["line_items"].value)) == len(truth["line_items"])
 
 

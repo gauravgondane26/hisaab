@@ -1,8 +1,10 @@
 """Per-field confidence (PLAN.md section 7): a weighted sum of three signals in [0, 1].
 
 - validator_signal: 1 if every validator touching the field passed (or none touches it), else 0.
-- ocr_agreement: 1 if the value is found in the OCR words (same matching as the bboxes), else 0.
-  Zero tax amounts count as found: invoices usually leave the unused tax regime unprinted.
+  A missing value in one of the config's `expected_fields` counts as failed (decision 012).
+- ocr_agreement: the mean Tesseract confidence (0-1) of the OCR words the value was found in
+  (same matching as the bboxes), 0 if not found (decision 012). Zero tax amounts count as found
+  with 1: invoices usually leave the unused tax regime unprinted.
 - model_signal: 1 if a second sample from the same tier gave the same value, 0 if not, and 0.5
   when only one sample was taken (decision 006).
 """
@@ -31,6 +33,7 @@ class ConfidenceConfig:
     ocr: Decimal
     model: Decimal
     samples: dict[str, int]
+    expected_fields: tuple[str, ...] = ()
 
     @classmethod
     def load(cls, path: str | Path) -> "ConfidenceConfig":
@@ -41,7 +44,8 @@ class ConfidenceConfig:
         samples = {tier: int(n) for tier, n in data["samples"].items()}
         if any(n not in (1, 2) for n in samples.values()):
             raise ValueError(f"samples per tier must be 1 or 2, got {samples}")
-        return cls(w["validator"], w["ocr"], w["model"], samples)
+        expected = tuple(data.get("expected_fields", ()))
+        return cls(w["validator"], w["ocr"], w["model"], samples, expected)
 
 
 @lru_cache
@@ -51,7 +55,7 @@ def load_config(path: str) -> ConfidenceConfig:
 
 @dataclass(frozen=True)
 class Signals:
-    """The three signals behind one field's confidence, each 0, 0.5 or 1."""
+    """The three signals behind one field's confidence, each in [0, 1]."""
 
     validator: Decimal
     ocr: Decimal
@@ -71,11 +75,13 @@ def signals(
     passed: dict[str, bool],
     bboxes: dict[str, dict[str, Any] | None],
     ocr: OCRResult,
+    expected_fields: tuple[str, ...] = (),
 ) -> dict[str, Signals]:
     """Signals for each requested field (scalars and `line_items`)."""
     out = {}
     for field in fields:
-        validator = Decimal(1) if passed.get(field, True) else Decimal(0)
+        missing = field in expected_fields and getattr(extraction, field) is None
+        validator = Decimal(1) if passed.get(field, True) and not missing else Decimal(0)
         if field == "line_items":
             ocr_signal = _items_in_ocr(extraction, ocr)
         else:
@@ -94,7 +100,8 @@ def _scalar_in_ocr(field: str, ext: InvoiceExtraction, bboxes: dict) -> Decimal:
     value = getattr(ext, field)
     if field in TAX_FIELDS and value == 0:
         return Decimal(1)
-    return Decimal(1) if bboxes.get(field) is not None else Decimal(0)
+    box = bboxes.get(field)
+    return Decimal(0) if box is None else (Decimal(str(box["conf"])) / 100).quantize(PLACES)
 
 
 def _items_in_ocr(ext: InvoiceExtraction, ocr: OCRResult) -> Decimal:

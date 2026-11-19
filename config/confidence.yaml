@@ -6,6 +6,12 @@ weights:
   ocr: 0.3
   model: 0.2
 
+# Fields every GST invoice carries. A missing value in one of these counts as a failed check
+# (validator_signal 0) although no validator covers it: otherwise a null passes everything and
+# scores as confident (decision 012). invoice_number, invoice_date, seller_gstin and grand_total
+# are already required by the validators.
+expected_fields: [seller_name, buyer_name, buyer_gstin, taxable_total]
+
 # How many times each tier is asked the same question. With 2, model_signal is whether the two
 # answers agree (the cheap model gives no logprobs; decision 006). With 1, model_signal is 0.5.
 samples:

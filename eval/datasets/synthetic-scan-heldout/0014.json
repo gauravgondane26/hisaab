@@ -1,0 +1,29 @@
+{
+  "invoice_number": "INV/25-26/7283",
+  "invoice_date": "2025-07-02",
+  "seller_name": "Bava Pvt Ltd",
+  "seller_gstin": "09OUZCX4946B7ZY",
+  "buyer_name": "Parmer Solutions LLP",
+  "buyer_gstin": "09RRAFL3536W8ZW",
+  "taxable_total": "781485.94",
+  "cgst": "70333.73",
+  "sgst": "70333.73",
+  "igst": "0.00",
+  "grand_total": "922153.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "12",
+      "rate": "9582.17",
+      "taxable_value": "114986.04"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "11",
+      "rate": "60590.90",
+      "taxable_value": "666499.90"
+    }
+  ]
+}

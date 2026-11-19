@@ -1,0 +1,57 @@
+{
+  "invoice_number": "INV/25-26/4375",
+  "invoice_date": "2025-09-07",
+  "seller_name": "Bhakta Agencies",
+  "seller_gstin": "32HGSFN4183K8Z3",
+  "buyer_name": "Cheema Solutions LLP",
+  "buyer_gstin": "09IKGHH3043U3ZS",
+  "taxable_total": "482372.63",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "135064.34",
+  "grand_total": "617437.00",
+  "line_items": [
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "8",
+      "rate": "22638.46",
+      "taxable_value": "181107.68"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "16",
+      "rate": "431.62",
+      "taxable_value": "6905.92"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "1",
+      "rate": "7048.74",
+      "taxable_value": "7048.74"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "1",
+      "rate": "14612.79",
+      "taxable_value": "14612.79"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "17",
+      "rate": "2410.72",
+      "taxable_value": "40982.24"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "19",
+      "rate": "12195.54",
+      "taxable_value": "231715.26"
+    }
+  ]
+}

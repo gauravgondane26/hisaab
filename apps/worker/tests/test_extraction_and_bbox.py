@@ -60,11 +60,11 @@ def test_unparseable_values_fail_only_their_field() -> None:
     assert ext.line_items == []
 
 
-def words(*specs: tuple[str, int]) -> list[OCRWord]:
+def words(*specs: tuple[str, int], conf: float = 90) -> list[OCRWord]:
     """Words laid out left to right on line y; each spec is (text, y)."""
     out, x = [], 0
     for text, y in specs:
-        out.append(OCRWord(text=text, conf=90, bbox=(x, y, x + 10 * len(text), y + 20)))
+        out.append(OCRWord(text=text, conf=conf, bbox=(x, y, x + 10 * len(text), y + 20)))
         x += 10 * len(text) + 5
     return out
 

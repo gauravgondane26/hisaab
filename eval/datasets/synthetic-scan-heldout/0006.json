@@ -1,0 +1,57 @@
+{
+  "invoice_number": "INV/25-26/3657",
+  "invoice_date": "2025-08-20",
+  "seller_name": "Sankar & Sons",
+  "seller_gstin": "09RJLCH3017B5ZT",
+  "buyer_name": "Prasad Agencies",
+  "buyer_gstin": "09NAQPC9538T4Z3",
+  "taxable_total": "487318.58",
+  "cgst": "68224.60",
+  "sgst": "68224.60",
+  "igst": "0.00",
+  "grand_total": "623768.00",
+  "line_items": [
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "16",
+      "rate": "8979.24",
+      "taxable_value": "143667.84"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "22",
+      "rate": "412.32",
+      "taxable_value": "9071.04"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "7",
+      "rate": "194.92",
+      "taxable_value": "1364.44"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "53190.44",
+      "taxable_value": "319142.64"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "4",
+      "rate": "2632.42",
+      "taxable_value": "10529.68"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "18",
+      "rate": "196.83",
+      "taxable_value": "3542.94"
+    }
+  ]
+}

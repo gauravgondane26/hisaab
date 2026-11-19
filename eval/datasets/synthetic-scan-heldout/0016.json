@@ -1,0 +1,57 @@
+{
+  "invoice_number": "GST-9149",
+  "invoice_date": "2025-11-29",
+  "seller_name": "Loyal Industries",
+  "seller_gstin": "27WKVFW5857P9ZC",
+  "buyer_name": "Rai Pvt Ltd",
+  "buyer_gstin": "27QBCAW9430B1Z2",
+  "taxable_total": "2584391.17",
+  "cgst": "232595.21",
+  "sgst": "232595.21",
+  "igst": "0.00",
+  "grand_total": "3049582.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "5",
+      "rate": "5511.85",
+      "taxable_value": "27559.25"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "7",
+      "rate": "1027.58",
+      "taxable_value": "7193.06"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "43410.46",
+      "taxable_value": "260462.76"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "25",
+      "rate": "79229.58",
+      "taxable_value": "1980739.50"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "11",
+      "rate": "28016.25",
+      "taxable_value": "308178.75"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "1",
+      "rate": "257.85",
+      "taxable_value": "257.85"
+    }
+  ]
+}

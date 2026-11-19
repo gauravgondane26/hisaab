@@ -1,0 +1,78 @@
+{
+  "invoice_number": "INV/25-26/4548",
+  "invoice_date": "2025-12-06",
+  "seller_name": "Kant Agencies",
+  "seller_gstin": "29GNZAK6011P6ZN",
+  "buyer_name": "Kaur Distributors",
+  "buyer_gstin": "29IXKTG9731W1ZR",
+  "taxable_total": "3729901.55",
+  "cgst": "223794.09",
+  "sgst": "223794.09",
+  "igst": "0.00",
+  "grand_total": "4177490.00",
+  "line_items": [
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "17",
+      "rate": "1461.84",
+      "taxable_value": "24851.28"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "17",
+      "rate": "9839.05",
+      "taxable_value": "167263.85"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "3",
+      "rate": "27003.11",
+      "taxable_value": "81009.33"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "19",
+      "rate": "594.06",
+      "taxable_value": "11287.14"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "12",
+      "rate": "13772.26",
+      "taxable_value": "165267.12"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "4",
+      "rate": "8988.52",
+      "taxable_value": "35954.08"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "22",
+      "rate": "76824.77",
+      "taxable_value": "1690144.94"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "21",
+      "rate": "73666.41",
+      "taxable_value": "1546994.61"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "12",
+      "rate": "594.10",
+      "taxable_value": "7129.20"
+    }
+  ]
+}
