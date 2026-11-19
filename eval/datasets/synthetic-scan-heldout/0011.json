@@ -1,0 +1,50 @@
+{
+  "invoice_number": "GST-3533",
+  "invoice_date": "2025-04-19",
+  "seller_name": "Ray & Sons",
+  "seller_gstin": "24XOEFI0129N1Z1",
+  "buyer_name": "Kaur Distributors",
+  "buyer_gstin": "24BPITF3883X5ZK",
+  "taxable_total": "2454984.37",
+  "cgst": "343697.81",
+  "sgst": "343697.81",
+  "igst": "0.00",
+  "grand_total": "3142380.00",
+  "line_items": [
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "21",
+      "rate": "7448.98",
+      "taxable_value": "156428.58"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "8",
+      "rate": "7861.43",
+      "taxable_value": "62891.44"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "24",
+      "rate": "286.81",
+      "taxable_value": "6883.44"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "25",
+      "rate": "56555.79",
+      "taxable_value": "1413894.75"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "17",
+      "rate": "47934.48",
+      "taxable_value": "814886.16"
+    }
+  ]
+}

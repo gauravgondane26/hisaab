@@ -224,9 +224,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D20: Calibration findings
 
-- [ ] If buckets are off (e.g. 0.9 is not ~90% correct), adjust weights toward validators in config and rerun
-- [ ] Gate 1 confidence fixes (decision 010): a null in a field every invoice carries fails its check; Tesseract word confidence as an OCR-quality signal; one cheap sample unless the second earns its cost. Measure on `synthetic-v1` plus fresh noisy held-out sets (new seeds), never on `synthetic-scan`/`synthetic-heavy`
-- [ ] Decision record with before/after calibration
+- [x] If buckets are off (e.g. 0.9 is not ~90% correct), adjust weights toward validators in config and rerun (checked offline: it makes bad scans worse; weights kept, decision 012)
+- [x] Gate 1 confidence fixes (decision 010): a null in a field every invoice carries fails its check; Tesseract word confidence as an OCR-quality signal; one cheap sample unless the second earns its cost. Measure on `synthetic-v1` plus fresh noisy held-out sets (new seeds), never on `synthetic-scan`/`synthetic-heavy`
+- [x] Decision record with before/after calibration
 
 ### W3D21: Generate TS types and week wrap-up
 

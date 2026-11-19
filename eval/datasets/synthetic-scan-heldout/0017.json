@@ -1,0 +1,85 @@
+{
+  "invoice_number": "E/5858/25-26",
+  "invoice_date": "2025-09-09",
+  "seller_name": "Shanker Distributors",
+  "seller_gstin": "07RBXPR3220R4Z8",
+  "buyer_name": "Mitra Pvt Ltd",
+  "buyer_gstin": "07WVQFR7401T2ZH",
+  "taxable_total": "865418.30",
+  "cgst": "21635.46",
+  "sgst": "21635.46",
+  "igst": "0.00",
+  "grand_total": "908689.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "25",
+      "rate": "3722.01",
+      "taxable_value": "93050.25"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "25",
+      "rate": "368.03",
+      "taxable_value": "9200.75"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "20",
+      "rate": "8989.42",
+      "taxable_value": "179788.40"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "1",
+      "rate": "16713.97",
+      "taxable_value": "16713.97"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "24",
+      "rate": "3406.70",
+      "taxable_value": "81760.80"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "20",
+      "rate": "8124.38",
+      "taxable_value": "162487.60"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "11",
+      "rate": "3188.17",
+      "taxable_value": "35069.87"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "6",
+      "rate": "45431.46",
+      "taxable_value": "272588.76"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "21",
+      "rate": "226.21",
+      "taxable_value": "4750.41"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "19",
+      "rate": "526.71",
+      "taxable_value": "10007.49"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "invoice_number": "INV/25-26/4808",
+  "invoice_date": "2025-11-13",
+  "seller_name": "Banik Agencies",
+  "seller_gstin": "24MAJFM7225H8ZR",
+  "buyer_name": "Babu Industries",
+  "buyer_gstin": "24UFZTG2504D1ZX",
+  "taxable_total": "1602455.71",
+  "cgst": "144221.01",
+  "sgst": "144221.01",
+  "igst": "0.00",
+  "grand_total": "1890898.00",
+  "line_items": [
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "24",
+      "rate": "45675.68",
+      "taxable_value": "1096216.32"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "11",
+      "rate": "44197.22",
+      "taxable_value": "486169.42"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "5",
+      "rate": "3151.89",
+      "taxable_value": "15759.45"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "17",
+      "rate": "253.56",
+      "taxable_value": "4310.52"
+    }
+  ]
+}

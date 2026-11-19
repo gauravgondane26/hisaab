@@ -1,0 +1,85 @@
+{
+  "invoice_number": "F/3495/25-26",
+  "invoice_date": "2025-11-27",
+  "seller_name": "Tank Distributors",
+  "seller_gstin": "27OQKPI7737I9ZR",
+  "buyer_name": "Jain Enterprises",
+  "buyer_gstin": "19CEOFF2444O9ZB",
+  "taxable_total": "1147452.93",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "321286.82",
+  "grand_total": "1468740.00",
+  "line_items": [
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "9",
+      "rate": "283.87",
+      "taxable_value": "2554.83"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "19",
+      "rate": "39851.78",
+      "taxable_value": "757183.82"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "3",
+      "rate": "335.53",
+      "taxable_value": "1006.59"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "1",
+      "rate": "23390.93",
+      "taxable_value": "23390.93"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "18",
+      "rate": "10323.20",
+      "taxable_value": "185817.60"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "19",
+      "rate": "416.60",
+      "taxable_value": "7915.40"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "16",
+      "rate": "3794.65",
+      "taxable_value": "60714.40"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "2",
+      "rate": "12185.91",
+      "taxable_value": "24371.82"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "6",
+      "rate": "13896.65",
+      "taxable_value": "83379.90"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "4",
+      "rate": "279.41",
+      "taxable_value": "1117.64"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "invoice_number": "GST-3196",
+  "invoice_date": "2026-02-18",
+  "seller_name": "Behl & Sons",
+  "seller_gstin": "19RPTPI9468Q8ZR",
+  "buyer_name": "Shah Distributors",
+  "buyer_gstin": "19EGXCZ3557P7ZA",
+  "taxable_total": "2044837.70",
+  "cgst": "122690.26",
+  "sgst": "122690.26",
+  "igst": "0.00",
+  "grand_total": "2290218.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "4",
+      "rate": "13213.27",
+      "taxable_value": "52853.08"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "20",
+      "rate": "2435.69",
+      "taxable_value": "48713.80"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "6",
+      "rate": "369.17",
+      "taxable_value": "2215.02"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "24",
+      "rate": "566.49",
+      "taxable_value": "13595.76"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "21",
+      "rate": "65235.73",
+      "taxable_value": "1369950.33"
+    },
+    {
+      "description": "Office chair, mesh back",
+      "hsn_sac": "9401",
+      "quantity": "12",
+      "rate": "9043.66",
+      "taxable_value": "108523.92"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "24",
+      "rate": "12136.32",
+      "taxable_value": "291271.68"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "19",
+      "rate": "3040.02",
+      "taxable_value": "57760.38"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "3",
+      "rate": "33317.91",
+      "taxable_value": "99953.73"
+    }
+  ]
+}

@@ -146,7 +146,15 @@ def run_extraction(
     fields = fields or ALL_FIELDS
     validation = run_all(extraction, today=today)
     bboxes = match_bboxes(extraction, ocr)
-    sigs = signals(fields, extraction, second, validator_status(validation), bboxes, ocr)
+    sigs = signals(
+        fields,
+        extraction,
+        second,
+        validator_status(validation),
+        bboxes,
+        ocr,
+        confidence.expected_fields,
+    )
     return ExtractionRun(
         llm=samples[0],
         extraction=extraction,

@@ -1,0 +1,43 @@
+{
+  "invoice_number": "GST-3190",
+  "invoice_date": "2025-04-29",
+  "seller_name": "Sem Pvt Ltd",
+  "seller_gstin": "27UWEHD1230T4Z8",
+  "buyer_name": "Korpal Enterprises",
+  "buyer_gstin": "27ANKAU5000X3ZU",
+  "taxable_total": "140007.97",
+  "cgst": "12600.72",
+  "sgst": "12600.72",
+  "igst": "0.00",
+  "grand_total": "165209.00",
+  "line_items": [
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "1",
+      "rate": "1617.67",
+      "taxable_value": "1617.67"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "8",
+      "rate": "11272.22",
+      "taxable_value": "90177.76"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "21",
+      "rate": "387.96",
+      "taxable_value": "8147.16"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "2",
+      "rate": "20032.69",
+      "taxable_value": "40065.38"
+    }
+  ]
+}

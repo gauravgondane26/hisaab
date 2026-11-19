@@ -1,0 +1,50 @@
+{
+  "invoice_number": "F/6714/25-26",
+  "invoice_date": "2025-11-16",
+  "seller_name": "Sarma Traders",
+  "seller_gstin": "08SPVAW9867L6ZH",
+  "buyer_name": "Rout Solutions LLP",
+  "buyer_gstin": "08VEBFI8551R9ZN",
+  "taxable_total": "1050369.42",
+  "cgst": "26259.24",
+  "sgst": "26259.24",
+  "igst": "0.00",
+  "grand_total": "1102888.00",
+  "line_items": [
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "8",
+      "rate": "244.43",
+      "taxable_value": "1955.44"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "14",
+      "rate": "13312.95",
+      "taxable_value": "186381.30"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "12",
+      "rate": "3302.43",
+      "taxable_value": "39629.16"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "24",
+      "rate": "34119.14",
+      "taxable_value": "818859.36"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "16",
+      "rate": "221.51",
+      "taxable_value": "3544.16"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "invoice_number": "H/7132/25-26",
+  "invoice_date": "2025-07-18",
+  "seller_name": "Morar Enterprises",
+  "seller_gstin": "19NGAPD5051A7ZL",
+  "buyer_name": "Dua Pvt Ltd",
+  "buyer_gstin": "19NKRTJ3766Y9ZS",
+  "taxable_total": "1470592.95",
+  "cgst": "88235.58",
+  "sgst": "88235.58",
+  "igst": "0.00",
+  "grand_total": "1647064.00",
+  "line_items": [
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "17",
+      "rate": "61107.33",
+      "taxable_value": "1038824.61"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "25",
+      "rate": "307.26",
+      "taxable_value": "7681.50"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "20",
+      "rate": "15514.91",
+      "taxable_value": "310298.20"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "8",
+      "rate": "5121.29",
+      "taxable_value": "40970.32"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "19",
+      "rate": "290.36",
+      "taxable_value": "5516.84"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "1",
+      "rate": "322.37",
+      "taxable_value": "322.37"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "12",
+      "rate": "278.77",
+      "taxable_value": "3345.24"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "23",
+      "rate": "2766.69",
+      "taxable_value": "63633.87"
+    }
+  ]
+}

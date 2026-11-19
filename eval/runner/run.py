@@ -23,7 +23,7 @@ from hisaab_api.storage import ObjectStore
 from hisaab_schemas import InvoiceExtraction
 from hisaab_schemas.ocr import OCRResult
 from hisaab_worker.cascade import escalation_notes, route
-from hisaab_worker.confidence import load_config
+from hisaab_worker.confidence import Signals, load_config
 from hisaab_worker.llm import LLMClient
 from hisaab_worker.ocr import OCREngine
 from hisaab_worker.pipeline import ALL_FIELDS, ocr_key, run_extraction, run_ocr
@@ -76,6 +76,7 @@ class Outcome:
     tier: dict[str, str]
     needs_review: dict[str, bool] | None  # None in single mode: no routing happens
     cost_by_tier: dict[str, Decimal]
+    signals: dict[str, Signals]
 
     @property
     def cost_usd(self) -> Decimal:
@@ -87,7 +88,8 @@ def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
     if config.mode == "single":
         run = run_extraction(config.tier, ocr, llm, gstin_repair=config.gstin_repair)
         tier = dict.fromkeys(ALL_FIELDS, config.tier)
-        return Outcome(run.extraction, run.confidence, tier, None, {config.tier: run.cost_usd})
+        cost = {config.tier: run.cost_usd}
+        return Outcome(run.extraction, run.confidence, tier, None, cost, run.signals)
 
     # Cascade: the same pure steps as jobs.cascade, without the database.
     cheap = run_extraction("cheap", ocr, llm, gstin_repair=config.gstin_repair)
@@ -108,7 +110,20 @@ def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
     )
     cost = {"cheap": cheap.cost_usd, "strong": strong.cost_usd if strong else Decimal(0)}
     return Outcome(
-        routed.extraction, routed.confidence, routed.accepted_from, routed.needs_review, cost
+        routed.extraction,
+        routed.confidence,
+        routed.accepted_from,
+        routed.needs_review,
+        cost,
+        {**cheap.signals, **routed.signals},
+    )
+
+
+def _signals_json(s: Signals | None) -> dict[str, str] | None:
+    return (
+        None
+        if s is None
+        else {"validator": str(s.validator), "ocr": str(s.ocr), "model": str(s.model)}
     )
 
 
@@ -188,6 +203,7 @@ def run_eval(
                     expected=case.expected_value,
                     correct=is_correct(case.field_name, predicted, case.expected_value),
                     confidence=outcome.confidence.get(field),
+                    signals=_signals_json(outcome.signals.get(field)),
                     tier_used=outcome.tier[field],
                     needs_review=None
                     if outcome.needs_review is None

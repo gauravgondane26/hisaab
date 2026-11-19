@@ -1,0 +1,71 @@
+{
+  "invoice_number": "GST-7963",
+  "invoice_date": "2025-04-18",
+  "seller_name": "Ramachandran & Sons",
+  "seller_gstin": "09SFLCD9823Q1ZW",
+  "buyer_name": "Mander Pvt Ltd",
+  "buyer_gstin": "09FOVHT2231K8ZF",
+  "taxable_total": "1749714.36",
+  "cgst": "104982.86",
+  "sgst": "104982.86",
+  "igst": "0.00",
+  "grand_total": "1959680.00",
+  "line_items": [
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "4",
+      "rate": "299.02",
+      "taxable_value": "1196.08"
+    },
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "3",
+      "rate": "270.24",
+      "taxable_value": "810.72"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "25",
+      "rate": "52866.42",
+      "taxable_value": "1321660.50"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "14",
+      "rate": "11659.06",
+      "taxable_value": "163226.84"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "11",
+      "rate": "543.69",
+      "taxable_value": "5980.59"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "12",
+      "rate": "20502.08",
+      "taxable_value": "246024.96"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "1",
+      "rate": "6400.70",
+      "taxable_value": "6400.70"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "11",
+      "rate": "401.27",
+      "taxable_value": "4413.97"
+    }
+  ]
+}

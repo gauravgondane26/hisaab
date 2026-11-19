@@ -1,0 +1,71 @@
+{
+  "invoice_number": "INV/25-26/3314",
+  "invoice_date": "2026-01-28",
+  "seller_name": "Rajagopal Distributors",
+  "seller_gstin": "29RKIPT7320G1ZD",
+  "buyer_name": "Andra Industries",
+  "buyer_gstin": "33JNCPH2509R5ZK",
+  "taxable_total": "656064.15",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "32803.21",
+  "grand_total": "688867.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "16",
+      "rate": "318.96",
+      "taxable_value": "5103.36"
+    },
+    {
+      "description": "Spiral notebooks (pack of 10)",
+      "hsn_sac": "4820",
+      "quantity": "25",
+      "rate": "410.28",
+      "taxable_value": "10257.00"
+    },
+    {
+      "description": "Packaged drinking water (case of 24)",
+      "hsn_sac": "2201",
+      "quantity": "12",
+      "rate": "297.98",
+      "taxable_value": "3575.76"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "3",
+      "rate": "7469.62",
+      "taxable_value": "22408.86"
+    },
+    {
+      "description": "Wireless keyboard and mouse set",
+      "hsn_sac": "8471",
+      "quantity": "24",
+      "rate": "1323.83",
+      "taxable_value": "31771.92"
+    },
+    {
+      "description": "Basmati rice, 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "13",
+      "rate": "3186.62",
+      "taxable_value": "41426.06"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "9",
+      "rate": "59095.50",
+      "taxable_value": "531859.50"
+    },
+    {
+      "description": "Ballpoint pens (box of 50)",
+      "hsn_sac": "9608",
+      "quantity": "19",
+      "rate": "508.51",
+      "taxable_value": "9661.69"
+    }
+  ]
+}

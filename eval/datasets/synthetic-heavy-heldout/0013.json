@@ -1,0 +1,43 @@
+{
+  "invoice_number": "B/3696/25-26",
+  "invoice_date": "2025-11-03",
+  "seller_name": "Goswami Solutions LLP",
+  "seller_gstin": "29ECPFQ4987H8ZW",
+  "buyer_name": "Mane & Sons",
+  "buyer_gstin": "24CJYAJ5093Q6ZT",
+  "taxable_total": "1089890.67",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "54494.53",
+  "grand_total": "1144385.00",
+  "line_items": [
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "5",
+      "rate": "2427.82",
+      "taxable_value": "12139.10"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "14",
+      "rate": "16897.28",
+      "taxable_value": "236561.92"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "25",
+      "rate": "23380.53",
+      "taxable_value": "584513.25"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "20",
+      "rate": "12833.82",
+      "taxable_value": "256676.40"
+    }
+  ]
+}

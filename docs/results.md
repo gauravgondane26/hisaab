@@ -63,6 +63,8 @@ Actual accuracy of the cheap tier's fields, bucketed by the confidence it gave t
 - **The scale is lumpy, not continuous.** The score is a weighted sum of three near-binary signals, so only a handful of values occur and some buckets stay empty. Each bucket is really one combination of signals.
 - **Shifting weight toward validators (PLAN.md section 10's default remedy) would make this worse,** because the validator signal is what lifts these wrong values to 0.7. The fixes are decision 010's: a null in a field every invoice carries fails its check, and Tesseract's word confidence becomes an OCR-quality signal. They come in W3D20, measured on fresh noisy held-out sets rather than tuned on these.
 
+**After the fixes (W3D20, [decision 012](decisions/012-calibration-fixes.md)).** Missing expected fields now fail their check, the OCR signal is Tesseract's word confidence, and the cheap tier asks once. On the fresh `synthetic-heavy-heldout`, the 0.7–0.8 bucket went from **0/63** correct to 1/10. Fields at 0.8 or above are 89% correct (66/74) on bad scans, 98.4% (193/196) on ordinary scans and 100% (219/219) on clean invoices, while only 19/166 bad-scan fields below 0.8 are correct. With one sample the trust line sits at 0.8 rather than 0.9, and cheap-tier cost halves. Full before/after table in decision 012.
+
 ## Bigger dataset: scanned and badly scanned invoices (W2D13)
 
 Two new measurement sets (never tuned on), 20 invoices each across all four layouts, made by degrading rendered invoices the way scanning does: lower resolution, skew, blur, JPEG compression and a rubber stamp, all seeded (`eval/generator/noise.py`, `make seed-data`). Ground truth is the clean invoice's.

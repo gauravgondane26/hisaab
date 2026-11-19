@@ -1,0 +1,50 @@
+{
+  "invoice_number": "GST-10717",
+  "invoice_date": "2026-02-23",
+  "seller_name": "Bajaj Solutions LLP",
+  "seller_gstin": "27NNOCI9819Y7ZO",
+  "buyer_name": "Das Pvt Ltd",
+  "buyer_gstin": "27QALTB6271E9ZY",
+  "taxable_total": "858017.23",
+  "cgst": "21450.43",
+  "sgst": "21450.43",
+  "igst": "0.00",
+  "grand_total": "900918.00",
+  "line_items": [
+    {
+      "description": "Cotton t-shirts (bulk)",
+      "hsn_sac": "6109",
+      "quantity": "14",
+      "rate": "307.42",
+      "taxable_value": "4303.88"
+    },
+    {
+      "description": "Steel filing cabinet",
+      "hsn_sac": "9403",
+      "quantity": "2",
+      "rate": "13309.99",
+      "taxable_value": "26619.98"
+    },
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "17",
+      "rate": "13066.05",
+      "taxable_value": "222122.85"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "4",
+      "rate": "74740.91",
+      "taxable_value": "298963.64"
+    },
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "4",
+      "rate": "76501.72",
+      "taxable_value": "306006.88"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "invoice_number": "C/5656/25-26",
+  "invoice_date": "2025-04-20",
+  "seller_name": "Tailor Distributors",
+  "seller_gstin": "29JYVPY3936F7Z1",
+  "buyer_name": "Doctor Distributors",
+  "buyer_gstin": "24FNYCQ5230P2ZQ",
+  "taxable_total": "180203.24",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "50456.91",
+  "grand_total": "230660.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "16",
+      "rate": "8383.31",
+      "taxable_value": "134132.96"
+    },
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "4",
+      "rate": "11517.57",
+      "taxable_value": "46070.28"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "invoice_number": "GST-1830",
+  "invoice_date": "2025-10-09",
+  "seller_name": "Lata Solutions LLP",
+  "seller_gstin": "09RHETI9443G9Z9",
+  "buyer_name": "Kaul Enterprises",
+  "buyer_gstin": "36CQECO8722W4ZD",
+  "taxable_total": "2437520.78",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "121876.04",
+  "grand_total": "2559397.00",
+  "line_items": [
+    {
+      "description": "Goods transport charges",
+      "hsn_sac": "9965",
+      "quantity": "12",
+      "rate": "3348.44",
+      "taxable_value": "40181.28"
+    },
+    {
+      "description": "Printer toner cartridge",
+      "hsn_sac": "8443",
+      "quantity": "8",
+      "rate": "5798.12",
+      "taxable_value": "46384.96"
+    },
+    {
+      "description": "Software maintenance services",
+      "hsn_sac": "9983",
+      "quantity": "25",
+      "rate": "18937.68",
+      "taxable_value": "473442.00"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "15",
+      "rate": "41260.72",
+      "taxable_value": "618910.80"
+    },
+    {
+      "description": "Consulting services",
+      "hsn_sac": "9982",
+      "quantity": "22",
+      "rate": "56935.09",
+      "taxable_value": "1252571.98"
+    },
+    {
+      "description": "A4 copier paper (ream of 500)",
+      "hsn_sac": "4802",
+      "quantity": "16",
+      "rate": "376.86",
+      "taxable_value": "6029.76"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "invoice_number": "INV/25-26/4151",
+  "invoice_date": "2025-07-30",
+  "seller_name": "Parekh Traders",
+  "seller_gstin": "19CMCAO2209S2ZB",
+  "buyer_name": "Madan Enterprises",
+  "buyer_gstin": "33CDITT6104N6ZU",
+  "taxable_total": "166057.80",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "19926.94",
+  "grand_total": "185985.00",
+  "line_items": [
+    {
+      "description": "LED monitor 24 inch",
+      "hsn_sac": "8528",
+      "quantity": "15",
+      "rate": "11070.52",
+      "taxable_value": "166057.80"
+    }
+  ]
+}

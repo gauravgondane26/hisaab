@@ -1,0 +1,29 @@
+{
+  "invoice_number": "INV/25-26/9329",
+  "invoice_date": "2025-10-03",
+  "seller_name": "Ganesan Solutions LLP",
+  "seller_gstin": "36XNVPD9727Q1Z9",
+  "buyer_name": "Khurana Pvt Ltd",
+  "buyer_gstin": "36ROQHL1239K9ZC",
+  "taxable_total": "515823.13",
+  "cgst": "72215.24",
+  "sgst": "72215.24",
+  "igst": "0.00",
+  "grand_total": "660254.00",
+  "line_items": [
+    {
+      "description": "Annual IT support contract",
+      "hsn_sac": "9987",
+      "quantity": "3",
+      "rate": "68608.47",
+      "taxable_value": "205825.41"
+    },
+    {
+      "description": "Laptop computer",
+      "hsn_sac": "8471",
+      "quantity": "4",
+      "rate": "77499.43",
+      "taxable_value": "309997.72"
+    }
+  ]
+}
