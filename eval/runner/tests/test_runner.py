@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from eval.runner import jobs
 from eval.runner.config import EvalConfig
 from eval.runner.report import report
-from eval.runner.run import run_eval
+from eval.runner.run import BudgetError, run_eval
 from eval.runner.scoring import is_correct, predicted_value
 from eval.runner.seed import expected_values, seed_dataset
 from hisaab_api.models import (
@@ -114,6 +114,7 @@ def test_eval_run_writes_only_eval_tables(session, store, llm, engine_factory) -
     assert (run.config_name, run.git_sha, run.document_count) == ("cheap-only", "abc123", 20)
     assert run.config["tier"] == "cheap"
     assert run.config["ocr_engine"] == "fake"  # which OCR produced the inputs
+    assert run.config["trigger"] == "cli"
     results = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
     assert len(results) == 20 * CHECKS_PER_DOC
     # Each fake call costs 1500*$1 + 600*$5 per million = $0.0045; the cheap tier samples twice.
@@ -289,5 +290,39 @@ def test_queued_job_runs_a_config_file(
         "abc123-dirty",
         1,
     )
+    assert run.config["trigger"] == "queued"
+    assert "· queued (git from `make up`; don't cite)" in report(session, run.id)
     with pytest.raises(FileNotFoundError):
         jobs.run_config("no-such-config")
+
+
+# --- budget check: a run that could hit the spend cap part-way is refused up front ---
+
+
+def test_a_run_that_could_hit_the_spend_cap_is_refused(
+    session, store, llm, fake_provider, engine_factory
+) -> None:
+    first = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="a")
+    assert first.total_cost_usd == Decimal("0.18")  # $0.009 per document
+    calls = fake_provider.calls
+
+    # Worst case for a rerun: 20 documents × ~$0.009 + 25% ≈ $0.225. Leave $0.20 of the cap.
+    llm.daily_cap_usd = Decimal("0.38")
+    with pytest.raises(BudgetError, match=r"exceeds the \$0\.200000 left"):
+        run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="b")
+    assert fake_provider.calls == calls  # refused before any model call
+    assert count(session, EvalRun) == 1
+
+    llm.daily_cap_usd = Decimal("0.41")  # $0.23 left: fits
+    run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="c")
+    assert count(session, EvalRun) == 2
+
+
+def test_budget_estimate_falls_back_to_the_config_on_another_dataset(
+    session, store, llm, engine_factory
+) -> None:
+    run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="a")  # synthetic-v1
+    _reviewed_upload(session, store, ocr_engine="fake")
+    llm.daily_cap_usd = llm.ledger.spent_today() + Decimal("0.01")  # one document needs ~0.011
+    with pytest.raises(BudgetError, match="1 documents"):
+        run_eval(CORRECTIONS, session, store, engine_factory(), llm, git_sha="b")

@@ -11,7 +11,7 @@ import logging
 from dataclasses import dataclass
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from eval.runner.config import EvalConfig
@@ -34,6 +34,7 @@ log = logging.getLogger(__name__)
 LINE_ITEM_CHECKS = {"line_item_count": "line_items", "line_items_sum": "line_items"}
 CORRECTIONS = "corrections"  # the reviewed uploads, not a folder
 EVAL_OCR = "eval-ocr"  # fresh OCR of uploads goes here, never over the upload's own
+MICRO_USD = Decimal("0.000001")
 
 
 def load_or_run_ocr(
@@ -111,6 +112,40 @@ def extract(config: EvalConfig, ocr: OCRResult, llm: LLMClient) -> Outcome:
     )
 
 
+class BudgetError(ValueError):
+    """The run could hit the daily spend cap part-way, recording nothing for what it spent."""
+
+
+def check_budget(session: Session, config: EvalConfig, documents: int, llm: LLMClient) -> None:
+    """Refuse a run whose worst case exceeds what's left of today's spend cap.
+
+    Worst case: documents × the dearest document in the latest run of this config (on this
+    dataset if it ran there, else on any), plus 25%. A config that never ran can't be estimated
+    and runs unchecked; the cap still stops it.
+    """
+    runs = session.scalars(
+        select(EvalRun).where(EvalRun.config_name == config.name).order_by(EvalRun.id.desc())
+    ).all()
+    ref = next((r for r in runs if r.config.get("dataset") == config.dataset), None)
+    ref = ref or (runs[0] if runs else None)
+    if ref is None:
+        log.warning("no earlier %s run to estimate its cost: running unchecked", config.name)
+        return
+    per_doc = session.scalars(
+        select(func.sum(EvalResult.cost_usd))
+        .where(EvalResult.run_id == ref.id)
+        .group_by(EvalResult.document_id)
+    ).all()
+    worst = (max(per_doc, default=Decimal(0)) * documents * Decimal("1.25")).quantize(MICRO_USD)
+    left = llm.daily_cap_usd - llm.ledger.spent_today()
+    if worst > left:
+        raise BudgetError(
+            f"worst case ${worst} ({documents} documents at run {ref.id}'s dearest, +25%) "
+            f"exceeds the ${left} left of today's ${llm.daily_cap_usd} cap: run it after "
+            "midnight UTC or raise MAX_DAILY_SPEND_USD"
+        )
+
+
 def run_eval(
     config: EvalConfig,
     session: Session,
@@ -118,10 +153,14 @@ def run_eval(
     engine: OCREngine,
     llm: LLMClient,
     git_sha: str,
+    trigger: str = "cli",
 ) -> EvalRun:
+    """`trigger` ("cli" or "queued") is recorded in the run's config: a queued run's git_sha
+    is the one `make up` set, so only CLI runs on a committed tree are fit to cite."""
     docs = eval_documents(session, store, config.dataset)
     if not docs:  # a typo'd folder, or no reviews yet: refuse before spending anything
         raise ValueError(f"dataset {config.dataset!r} has no documents")
+    check_budget(session, config, len(docs), llm)
     origin = "correction" if config.dataset == CORRECTIONS else "seed"
     results: list[EvalResult] = []
     total = Decimal("0")
@@ -162,7 +201,7 @@ def run_eval(
         config_name=config.name,
         # The OCR engine name includes a preprocessing fingerprint, so the run records exactly
         # which OCR code produced its inputs.
-        config={**config.model_dump(mode="json"), "ocr_engine": engine.name},
+        config={**config.model_dump(mode="json"), "ocr_engine": engine.name, "trigger": trigger},
         git_sha=git_sha,
         document_count=len(docs),
         total_cost_usd=total,

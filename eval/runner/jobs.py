@@ -24,6 +24,7 @@ def run_config(config_name: str, dataset: str | None = None) -> int:
             get_store(),
             get_ocr_engine(),
             get_llm_client(),
-            git_sha=os.environ.get("GIT_SHA", "unknown"),
+            git_sha=os.environ.get("GIT_SHA", "unknown"),  # set by the last `make up`
+            trigger="queued",
         )
         return run.id
