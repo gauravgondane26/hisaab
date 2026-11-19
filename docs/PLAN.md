@@ -236,7 +236,7 @@ Mark each box when done. "Done when" is the acceptance test.
 - [x] **W2D10** Cascade router v1 (section 7). Done when: one document can finish with fields from two tiers.
 - [x] **W2D11** Threshold in config and the four cascade configs. Done when: four cascade runs exist.
 - [ ] **W2D12** Cost accounting from `prices.yaml`. Done when: totals match the provider usage dashboard within a few percent.
-- [ ] **W2D13** Grow the dataset to about 60 documents, including public samples and noisier synthetic ones. Rerun all configs. Done when: all configs have results on the larger set.
+- [x] **W2D13** Grow the dataset to about 60 documents, including public samples and noisier synthetic ones. Rerun all configs. Done when: all configs have results on the larger set.
 - [x] **W2D14** First cost versus accuracy plot and a draft of `docs/results.md` with a one-paragraph verdict. **Gate 1, see section 13.**
 
 ### Weeks 3 to 8
