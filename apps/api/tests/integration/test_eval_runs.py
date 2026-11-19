@@ -51,6 +51,7 @@ def _run(session, name: str, docs: list, wrong: set, cascade: dict | None = None
                     predicted="x",
                     expected="x",
                     correct=(doc, check) not in wrong,
+                    confidence=Decimal("0.75") if (doc, check) in wrong else Decimal("1.0"),
                     tier_used=tier,
                     needs_review=review if cascade is not None else None,
                     cost_usd=Decimal("0.0001"),
@@ -118,6 +119,42 @@ def test_cascade_run_detail_has_routing_rates(client, runs) -> None:
         "review_documents": {"hits": 1, "total": 2},
         "wrong_unflagged": 1,  # b's grand_total; a's seller_name went to review
     }
+
+
+def test_cascade_run_detail_has_per_field_routing(client, runs) -> None:
+    _, cascade, *_ = runs
+    fields = {f["field_name"]: f for f in client.get(f"/eval/runs/{cascade}").json()["fields"]}
+    assert fields["seller_name"] | {"correct": None} == {
+        "field_name": "seller_name",
+        "correct": None,
+        "escalated": 1,
+        "needs_review": 1,
+        "wrong_unflagged": 0,
+    }
+    assert fields["grand_total"]["wrong_unflagged"] == 1
+    assert fields["line_items_sum"]["escalated"] is None  # not a routed field
+
+
+def test_calibration_buckets_routed_fields_by_confidence(client, runs) -> None:
+    single, cascade, *_ = runs
+    buckets = client.get(f"/eval/runs/{cascade}").json()["calibration"]
+    assert [(b["low"], b["high"]) for b in buckets] == [
+        ("0", "0.5"),
+        ("0.5", "0.6"),
+        ("0.6", "0.7"),
+        ("0.7", "0.8"),
+        ("0.8", "0.9"),
+        ("0.9", "1.0"),
+    ]
+    by_low = {b["low"]: b["correct"] for b in buckets}
+    assert by_low["0.7"] == {"hits": 0, "total": 2}  # the two wrong fields, at 0.75
+    assert by_low["0.9"] == {"hits": 22, "total": 22}  # confidence 1.0 joins the top bucket
+    # line_items_sum isn't a routed field, so b's wrong sum is not counted
+    single_by_low = {
+        b["low"]: b["correct"] for b in client.get(f"/eval/runs/{single}").json()["calibration"]
+    }
+    assert single_by_low["0.7"] == {"hits": 0, "total": 1}
+    assert single_by_low["0.9"] == {"hits": 23, "total": 23}
 
 
 def test_unknown_run_is_404(client) -> None:

@@ -53,15 +53,31 @@ def report(session: Session, run_id: int) -> str:
             f"| Documents needing review | {_pct(r.review_documents)} |",
             f"| Wrong and not flagged for review | {r.wrong_unflagged} |",
         ]
+    routed = {f.field_name: f for f in s.fields if f.escalated is not None}
+    extra = " Escalated | Review | Wrong, unflagged |" if routed else ""
     lines += [
         "",
-        "| Field | Correct | Accuracy |",
-        "| --- | --- | --- |",
+        f"| Field | Correct | Accuracy |{extra}",
+        "| --- | --- | --- |" + (" --- | --- | --- |" if routed else ""),
     ]
     for field in SCALAR_FIELDS:
         ratio = fields.get(field, Ratio(hits=0, total=0))
         acc = f"{100 * ratio.hits / ratio.total:.1f}%" if ratio.total else "n/a"
-        lines.append(f"| `{field}` | {ratio.hits}/{ratio.total} | {acc} |")
+        row = f"| `{field}` | {ratio.hits}/{ratio.total} | {acc} |"
+        if f := routed.get(field):
+            row += f" {f.escalated} | {f.needs_review} | {f.wrong_unflagged} |"
+        lines.append(row)
+    if any(b.correct.total for b in s.calibration):
+        lines += [
+            "",
+            "Calibration (routed fields; line items count once):",
+            "",
+            "| Confidence | Fields | Accuracy |",
+            "| --- | --- | --- |",
+        ]
+        for b in s.calibration:
+            top = "]" if b.high == 1 else ")"
+            lines.append(f"| [{b.low}, {b.high}{top} | {b.correct.total} | {_pct(b.correct)} |")
     return "\n".join(lines)
 
 

@@ -44,6 +44,25 @@ Latest run of each config on each dataset (`make plot` redraws it from `eval_run
 
 **Decision (2026-11-18, project owner): option C, a middle path** ([decision 010](decisions/010-gate1-middle-path.md)). The build order stays. The known confidence flaws (confident nulls, circular OCR agreement, a second cheap sample that never changed routing) are fixed as part of W3D19–W3D20 calibration and measured on `synthetic-v1` plus fresh noisy held-out sets. Gate 1 is re-run at the end of Week 3 and this verdict updated with whatever it shows.
 
+## Calibration: does confidence mean what it says? (W3D19)
+
+Actual accuracy of the cheap tier's fields, bucketed by the confidence it gave them (the confidence the cascade routes on). Routed fields only: 11 scalars plus line items once, so 240 per run. Reprint any run's table with `python -m eval.runner report --run-id N` or `GET /eval/runs/{id}`.
+
+| Confidence | `synthetic-v1` (run 13) | `synthetic-scan` (run 18) | `synthetic-heavy` (run 19) |
+| --- | --- | --- | --- |
+| below 0.5 | 0/1 | 0/6 (0%) | 0/24 (0%) |
+| 0.5–0.6 | 1/3 | 11/13 (85%) | 12/37 (32%) |
+| 0.6–0.7 | none | none | none |
+| 0.7–0.8 | 4/4 | 2/2 | **9/57 (16%)** |
+| 0.8–0.9 | none | none | 2/8 (25%) |
+| 0.9–1.0 | 232/232 (100%) | 218/219 (99.5%) | 104/114 (91%) |
+
+**Findings.**
+- **High confidence holds up:** 0.9–1.0 is 100% and 99.5% correct on clean and ordinary scans, and still 91% on bad scans.
+- **The middle of the scale lies on bad scans.** Fields scored 0.7–0.8 are right only 16% of the time (57 fields), worse than the 0.5–0.6 bucket (32%), so confidence isn't even monotonic. 0.7 is exactly "every validator passed and both samples agree, but the value isn't in the OCR text" (0.5 + 0.2). That is the confident-null trap from Gate 1: a missing value passes every validator that applies to it.
+- **The scale is lumpy, not continuous.** The score is a weighted sum of three near-binary signals, so only a handful of values occur and some buckets stay empty. Each bucket is really one combination of signals.
+- **Shifting weight toward validators (PLAN.md section 10's default remedy) would make this worse,** because the validator signal is what lifts these wrong values to 0.7. The fixes are decision 010's: a null in a field every invoice carries fails its check, and Tesseract's word confidence becomes an OCR-quality signal. They come in W3D20, measured on fresh noisy held-out sets rather than tuned on these.
+
 ## Bigger dataset: scanned and badly scanned invoices (W2D13)
 
 Two new measurement sets (never tuned on), 20 invoices each across all four layouts, made by degrading rendered invoices the way scanning does: lower resolution, skew, blur, JPEG compression and a rubber stamp, all seeded (`eval/generator/noise.py`, `make seed-data`). Ground truth is the clean invoice's.

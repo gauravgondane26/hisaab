@@ -177,11 +177,15 @@ def test_cascade_run_routes_fields_and_writes_only_eval_tables(
     assert "| Documents needing review | 20/20 (100.0%) |" in md
     assert "Wrong and not flagged for review" in md
     assert "| Cost by tier | cheap $0.180000, strong $1.800000 |" in md
+    assert "| Field | Correct | Accuracy | Escalated | Review | Wrong, unflagged |" in md
+    assert "| Confidence | Fields | Accuracy |" in md
 
 
 def test_single_mode_report_has_no_routing_rows(session, store, llm, engine_factory) -> None:
     run = run_eval(CONFIG, session, store, engine_factory(), llm, git_sha="abc123")
-    assert "Escalation rate" not in report(session, run.id)
+    md = report(session, run.id)
+    assert "Escalation rate" not in md and "Escalated" not in md
+    assert "| Confidence | Fields | Accuracy |" in md  # calibration needs no routing
 
 
 # --- the `corrections` dataset: uploads a human reviewed ---
