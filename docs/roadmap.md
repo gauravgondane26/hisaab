@@ -218,9 +218,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D19: Calibration table
 
-- [ ] Bucket field confidences (0.5–0.6 … 0.9–1.0) and compute actual accuracy per bucket
-- [ ] Store or compute per run; expose via the run detail endpoint
-- [ ] Add the table to `docs/results.md`
+- [x] Bucket field confidences (0.5–0.6 … 0.9–1.0) and compute actual accuracy per bucket
+- [x] Store or compute per run; expose via the run detail endpoint
+- [x] Add the table to `docs/results.md`
 
 ### W3D20: Calibration findings
 
@@ -434,3 +434,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 - [ ] Resume bullet filled in with real X, Y, N from the eval
 
 **Week 8 done when:** the live link works and the README matches PLAN.md section 14.
+
+---
+
+## Backlog (not scheduled)
+
+- **Vendor memory, then retrieval.** Recurring vendors are the only part of an invoice past documents can inform (name, GSTIN, invoice-number pattern), so: (1) a vendor profile keyed on the checksum-valid seller GSTIN, built from reviewed values (corrections and acceptances), used to fill or check vendor fields; (2) only if the GSTIN is unreadable, similarity search over OCR text with pgvector in the existing Postgres. Guards: any value from memory must still appear in the current OCR text or go to review (a copied GSTIN passes every validator); in evals, retrieve only from documents uploaded earlier, never the scored one. Needs a dataset with recurring vendors and a time split, and is measured as its own eval config (seller-field errors on repeat vendors vs extra cost). Candidate for the W7 stretch slot or after W8.
