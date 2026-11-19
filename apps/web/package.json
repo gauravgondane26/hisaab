@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "types": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts",
+    "types:check": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts --check"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -26,6 +28,7 @@
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
     "jsdom": "^25.0.1",
+    "openapi-typescript": "7.4.4",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.30.1",
     "vite": "^6.3.5",

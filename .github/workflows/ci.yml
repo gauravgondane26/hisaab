@@ -62,6 +62,7 @@ jobs:
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm types:check  # schema.d.ts matches the committed openapi.json
       - run: pnpm test
       - run: pnpm build
 
