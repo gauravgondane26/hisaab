@@ -230,9 +230,9 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 
 ### W3D21: Generate TS types and week wrap-up
 
-- [ ] Generate TS types from Pydantic schemas into `apps/web` (script + CI check that they are current)
-- [ ] End-to-end test: correction via API → eval case → appears in next eval run
-- [ ] 🚦 Re-run Gate 1 with the fixed confidence (cheap-only, strong-only, cascade at the knee, every dataset) and update the verdict in `docs/results.md` (decision 010)
+- [x] Generate TS types from Pydantic schemas into `apps/web` (script + CI check that they are current)
+- [x] End-to-end test: correction via API → eval case → appears in next eval run
+- [x] 🚦 Re-run Gate 1 with the fixed confidence (cheap-only, strong-only, cascade at the knee, every dataset) and update the verdict in `docs/results.md` (decision 010)
 
 **Week 3 done when:** a correction made through the API shows up as an eval case and appears in the next eval run.
 

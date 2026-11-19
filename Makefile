@@ -1,4 +1,4 @@
-.PHONY: up down test lint migrate seed-data eval usage plot kind-up
+.PHONY: up down test lint migrate seed-data eval usage plot types kind-up
 
 # GIT_SHA is what queued eval runs record (eval-worker): run `make up` again after committing.
 up:
@@ -42,6 +42,11 @@ usage:
 # Cost per document vs accuracy, latest run per config and dataset (W2D14).
 plot:
 	docker compose run --rm -T eval python -m eval.plot > docs/cost-vs-accuracy.svg
+
+# TS types for apps/web from the API's OpenAPI document (Pydantic schemas are the source).
+types:
+	uv run python -m hisaab_api.openapi > apps/web/src/api/openapi.json
+	cd apps/web && pnpm types
 
 # Stub until W5.
 kind-up:
