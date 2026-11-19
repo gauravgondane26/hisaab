@@ -70,6 +70,19 @@ class Ratio(BaseModel):
 class FieldResult(BaseModel):
     field_name: str  # a scalar field, or a line-item check: line_item_count, line_items_sum
     correct: Ratio
+    # Cascade runs only, for routed fields (line items count once, via line_item_count):
+    escalated: int | None = None  # sent to the strong tier
+    needs_review: int | None = None  # routed to a human
+    wrong_unflagged: int | None = None  # wrong and not routed to a human
+
+
+class CalibrationBucket(BaseModel):
+    """Routed fields whose confidence fell in [low, high) (the top bucket includes 1.0),
+    and how many of them were correct. Well calibrated: accuracy close to the confidence."""
+
+    low: Decimal
+    high: Decimal
+    correct: Ratio
 
 
 class Routing(BaseModel):
@@ -101,6 +114,7 @@ class EvalRunDetail(EvalRunSummary):
     cost_by_tier: dict[str, Decimal] | None
     routing: Routing | None
     fields: list[FieldResult]
+    calibration: list[CalibrationBucket]
 
 
 class EvalRunIn(BaseModel):

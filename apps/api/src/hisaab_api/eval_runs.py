@@ -1,5 +1,6 @@
 """Eval runs over HTTP (PLAN.md section 9), and the run summary the markdown report renders."""
 
+from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Sequence
 from decimal import Decimal
@@ -16,6 +17,7 @@ from hisaab_api.models import EvalResult, EvalRun
 from hisaab_api.queue import enqueue_eval, get_eval_queue
 from hisaab_schemas import SCALAR_FIELDS
 from hisaab_schemas.api import (
+    CalibrationBucket,
     EvalJobOut,
     EvalRunDetail,
     EvalRunIn,
@@ -30,6 +32,8 @@ router = APIRouter(prefix="/eval", tags=["eval"])
 CHECKS = (*SCALAR_FIELDS, "line_item_count", "line_items_sum")  # every scored check, in order
 ROUTED_CHECKS = (*SCALAR_FIELDS, "line_item_count")  # one per routed field
 MICRO_USD = Decimal("0.000001")
+# Calibration buckets (PLAN.md section 10): below 0.5, then tenths up to 1.0.
+BUCKETS = tuple(Decimal(x) for x in ("0", "0.5", "0.6", "0.7", "0.8", "0.9", "1.0"))
 
 
 def summarize(run: EvalRun, rows: Sequence[EvalResult]) -> EvalRunDetail:
@@ -55,14 +59,44 @@ def summarize(run: EvalRun, rows: Sequence[EvalResult]) -> EvalRunDetail:
         config=run.config,
         cost_by_tier=run.cost_by_tier,
         routing=_routing(rows),
-        fields=[
-            FieldResult(field_name=f, correct=_ratio(by_field[f])) for f in CHECKS if f in by_field
-        ],
+        fields=[_field_result(f, by_field[f], rows) for f in CHECKS if f in by_field],
+        calibration=_calibration(rows),
     )
 
 
 def _ratio(hits: list[bool]) -> Ratio:
     return Ratio(hits=sum(hits), total=len(hits))
+
+
+def _field_result(field: str, correct: list[bool], rows: Sequence[EvalResult]) -> FieldResult:
+    routed = [
+        r
+        for r in rows
+        if r.field_name == field and field in ROUTED_CHECKS and r.needs_review is not None
+    ]
+    if not routed:
+        return FieldResult(field_name=field, correct=_ratio(correct))
+    return FieldResult(
+        field_name=field,
+        correct=_ratio(correct),
+        escalated=sum(r.tier_used == "strong" for r in routed),
+        needs_review=sum(r.needs_review for r in routed),
+        wrong_unflagged=sum(not r.correct and not r.needs_review for r in routed),
+    )
+
+
+def _calibration(rows: Sequence[EvalResult]) -> list[CalibrationBucket]:
+    """Accuracy per confidence bucket, over routed fields that carry a confidence."""
+    hits: list[list[bool]] = [[] for _ in BUCKETS[:-1]]
+    for r in rows:
+        if r.field_name in ROUTED_CHECKS and r.confidence is not None:
+            # bisect gives the bucket whose low edge is <= confidence; 1.0 joins the top one
+            i = min(bisect_right(BUCKETS, r.confidence) - 1, len(hits) - 1)
+            hits[i].append(r.correct)
+    return [
+        CalibrationBucket(low=low, high=high, correct=_ratio(h))
+        for low, high, h in zip(BUCKETS, BUCKETS[1:], hits, strict=False)
+    ]
 
 
 def _routing(rows: Sequence[EvalResult]) -> Routing | None:
