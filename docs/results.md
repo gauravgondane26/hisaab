@@ -44,6 +44,32 @@ Latest run of each config on each dataset (`make plot` redraws it from `eval_run
 
 **Decision (2026-11-18, project owner): option C, a middle path** ([decision 010](decisions/010-gate1-middle-path.md)). The build order stays. The known confidence flaws (confident nulls, circular OCR agreement, a second cheap sample that never changed routing) are fixed as part of W3D19–W3D20 calibration and measured on `synthetic-v1` plus fresh noisy held-out sets. Gate 1 is re-run at the end of Week 3 and this verdict updated with whatever it shows.
 
+## Gate 1 re-run with the calibration fixes (W3D21)
+
+Same question, after decision 012 (missing values fail their check, the OCR signal is Tesseract's word confidence, the cheap tier asks once). Scalar field accuracy, cost per document, and wrong values that nothing flagged for review. All runs at `cc6e8ba`, except strong-only (runs 12, 22, 23), which the confidence changes don't touch.
+
+| Dataset | cheap-only | cascade-0.7 | strong-only |
+| --- | --- | --- | --- |
+| `synthetic-v1` | 99.1%, $0.00058 (run 30) | **100%**, $0.00311, 0 unflagged, review 4.2% of fields (run 35) | 99.1%, $0.00710 (run 12) |
+| `synthetic-scan` | 99.1%, $0.00066 (run 31) | 99.1%, $0.00408, 1 unflagged, review 9.2% (run 36) | 99.1%, $0.00721 (run 22) |
+| `synthetic-heavy` | 57.7%, $0.00101 (run 32) | 57.3%, $0.00957, 17 unflagged, review 50.8% (run 38) | 53.2%, $0.00826 (run 23) |
+| `synthetic-scan-heldout` | 93.6%, $0.00074 (run 33) | 95.5%, $0.00666, 2 unflagged, review 15.4% (run 37) | not run yet |
+| `synthetic-heavy-heldout` | 40.5%, $0.00099 (run 34) | not run yet (refused by the budget check) | not run yet |
+
+The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong values passing unflagged are the same at 0.7 and 0.8 on clean and ordinary scans, while 0.8 doubles the escalations on clean invoices. 0.9 now escalates nearly every field, because one cheap sample tops out near 0.9.
+
+**What changed since the first Gate 1.**
+- **The cheap tier halved in cost at the same accuracy** (one sample): $0.00058 per clean invoice, 1/12 of strong-only.
+- **Confidence now catches errors.** On bad scans, wrong values nothing flagged fell from 73 (run 21, old confidence) to 17 (run 38). From the stored signals, sending everything under 0.7 straight to review with no strong tier would leave 0 / 1 / 12 / 2 unflagged on v1 / scan / heavy / scan-heldout.
+- **The cascade still doesn't add much accuracy over cheap-only:** +0.9 points on clean invoices and +1.9 on held-out scans, for 5–9× the cheap cost. On bad scans it costs more than strong-only and adds nothing, because the OCR text is the limit.
+
+**Draft verdict.** Against strong-only, the cascade still matches or beats accuracy at 43–57% of the cost on clean and ordinary scans. Against cheap-only it doesn't save money: cheap-only is the saving, at 1/12 of strong-only and equal accuracy. The measured value of the system is the gate. Deterministic validators plus a now-calibrated confidence decide what a human must see: 4% of fields on clean invoices, 9–15% on scans, with 0–2 errors slipping through. The strong tier is an optional middle step that fixes checksum-detectable errors. By PLAN.md section 13 the cascade-saves-cost thesis is still **not clearly passed**. The honest headline is "a cheap model with validator-gated review matches a strong model at 1/12 of the cost, and routes 98–100% of its errors to a human". The decision is the project owner's.
+
+**Decision (2026-11-19, project owner): option A.** Adopt that headline and continue to Week 4 (the review UI) as planned ([decision 013](decisions/013-gate1-rerun-headline.md)).
+
+**Still to run** (budget; today's cap was reached at $0.72 + the refused run):
+`make eval CONFIG=eval/configs/cascade-0.7.yaml DATASET=synthetic-heavy-heldout` (~$0.2), and `make eval CONFIG=eval/configs/strong-only.yaml DATASET=synthetic-scan-heldout` / `DATASET=synthetic-heavy-heldout` (~$0.15 each).
+
 ## Calibration: does confidence mean what it says? (W3D19)
 
 Actual accuracy of the cheap tier's fields, bucketed by the confidence it gave them (the confidence the cascade routes on). Routed fields only: 11 scalars plus line items once, so 240 per run. Reprint any run's table with `python -m eval.runner report --run-id N` or `GET /eval/runs/{id}`.
