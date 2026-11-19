@@ -177,7 +177,7 @@ W2D8 showed cheap and strong tiers miss exactly the same fields, because the mis
 - [x] Generator noise: skew, blur, stamps, low resolution (seeded)
 - [x] Find permissively licensed public sample invoices (~20); hand-label them in a separate folder. If none found, label heavier-noise synthetic docs and record that.
 - [x] Dataset of ~60 documents; report synthetic and public accuracy separately
-- [ ] Rerun all six configs
+- [x] Rerun all six configs (superseded after decision 012: cheap-only, cascade-0.7 and strong-only on every set, cascade-0.8 on both noisy sets; cascade-0.9 escalates nearly every field with one cheap sample, and the old 0.6 runs are listed in W2D13 above)
 
 **Done when:** all configs have results on the larger set.
 
@@ -439,4 +439,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ## Backlog (not scheduled)
 
+- **Better OCR for bad scans (decide at the end of W4, with real invoices).** Runs 41–43 show bad scans are an OCR problem, not a model problem: Tesseract gets only 32–62% of true values into its text on `synthetic-heavy`, and no config passes 41% on `synthetic-heavy-heldout`. Two options, in this order:
+  1. **Scan preprocessing** before Tesseract (deskew, denoise and stamp removal, sharpening, upscaling low-resolution pages), in the existing `preprocess.py`. Zero cost per document, and free to measure with `eval.ocr_recall` (no model calls). Tune on a new noisy *tuning* set (new seed) and measure on the held-out sets only. Stays within "Tesseract first".
+  2. **Image crops of flagged fields for the strong tier.** Escalation sends a crop of where each flagged value is printed, alongside the notes: the new evidence the first Gate 1 said escalation needs, which could make the cascade earn its cost. Image tokens are spent on escalated fields only. It reverses the earlier "better OCR, not images" choice and revisits PLAN.md section 15's OCR default, so it needs a decision record and an eval config of its own.
+
+  The user will bring some real invoices at the end of W4 (gitignored `eval/datasets/private/`, never committed). Synthetic noise shows the bottleneck, but real scans and phone photos fail differently, so decide between these options on that data.
 - **Vendor memory, then retrieval.** Recurring vendors are the only part of an invoice past documents can inform (name, GSTIN, invoice-number pattern), so: (1) a vendor profile keyed on the checksum-valid seller GSTIN, built from reviewed values (corrections and acceptances), used to fill or check vendor fields; (2) only if the GSTIN is unreadable, similarity search over OCR text with pgvector in the existing Postgres. Guards: any value from memory must still appear in the current OCR text or go to review (a copied GSTIN passes every validator); in evals, retrieve only from documents uploaded earlier, never the scored one. Needs a dataset with recurring vendors and a time split, and is measured as its own eval config (seller-field errors on repeat vendors vs extra cost). Candidate for the W7 stretch slot or after W8.

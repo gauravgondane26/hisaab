@@ -53,8 +53,10 @@ Same question, after decision 012 (missing values fail their check, the OCR sign
 | `synthetic-v1` | 99.1%, $0.00058 (run 30) | **100%**, $0.00311, 0 unflagged, review 4.2% of fields (run 35) | 99.1%, $0.00710 (run 12) |
 | `synthetic-scan` | 99.1%, $0.00066 (run 31) | 99.1%, $0.00408, 1 unflagged, review 9.2% (run 36) | 99.1%, $0.00721 (run 22) |
 | `synthetic-heavy` | 57.7%, $0.00101 (run 32) | 57.3%, $0.00957, 17 unflagged, review 50.8% (run 38) | 53.2%, $0.00826 (run 23) |
-| `synthetic-scan-heldout` | 93.6%, $0.00074 (run 33) | 95.5%, $0.00666, 2 unflagged, review 15.4% (run 37) | not run yet |
-| `synthetic-heavy-heldout` | 40.5%, $0.00099 (run 34) | not run yet (refused by the budget check) | not run yet |
+| `synthetic-scan-heldout` | 93.6%, $0.00074 (run 33) | 95.5%, $0.00666, 2 unflagged, review 15.4% (run 37) | 93.6%, $0.00749 (run 40) |
+| `synthetic-heavy-heldout` | 40.5%, $0.00099 (run 34) | 36.8%, $0.01013, 19 unflagged, review 63.8% (run 41) | 40.0%, $0.00762 (run 42) |
+
+cascade-0.8 for comparison: `synthetic-scan` 99.1%, $0.00581, 0 unflagged, 13.8% escalated (run 39); `synthetic-heavy` 56.4%, $0.01124, 11 unflagged, review 57.5% (run 43). On ordinary scans it closes the last unflagged error for 1.4× the cost of 0.7; on bad scans it flags 6 more errors and costs more than strong-only.
 
 The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong values passing unflagged are the same at 0.7 and 0.8 on clean and ordinary scans, while 0.8 doubles the escalations on clean invoices. 0.9 now escalates nearly every field, because one cheap sample tops out near 0.9.
 
@@ -67,8 +69,7 @@ The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong val
 
 **Decision (2026-11-19, project owner): option A.** Adopt that headline and continue to Week 4 (the review UI) as planned ([decision 013](decisions/013-gate1-rerun-headline.md)).
 
-**Still to run** (budget; today's cap was reached at $0.72 + the refused run):
-`make eval CONFIG=eval/configs/cascade-0.7.yaml DATASET=synthetic-heavy-heldout` (~$0.2), and `make eval CONFIG=eval/configs/strong-only.yaml DATASET=synthetic-scan-heldout` / `DATASET=synthetic-heavy-heldout` (~$0.15 each).
+The held-out runs finished the table without changing the picture. Strong-only matches cheap-only on held-out scans (93.6%) at 10× the cost. On held-out bad scans no config passes 41%: the OCR text is the limit, and the cascade (run 41) costs the most there.
 
 ## Calibration: does confidence mean what it says? (W3D19)
 

@@ -14,4 +14,4 @@ Read against PLAN.md section 13, "the cascade saves meaningful cost at near-equa
 
 **Why.** The measured value is the gate: validators plus a calibrated confidence decide what a human must see. That is 4% of fields on clean invoices and 9–15% on scans, with 0–2 errors slipping through. The review UI is where that value becomes visible. The cost and OCR experiments listed in decision 010 (per-tier reasoning effort, cropped OCR context, scan preprocessing) stay optional side work.
 
-**Open.** Three runs were deferred for budget: cascade-0.7 on `synthetic-heavy-heldout`, and strong-only on both held-out sets. They complete the table and don't change the decision unless they contradict it.
+**Completed afterwards** (runs 39–43): strong-only matches cheap-only on held-out scans at 10× the cost. On held-out bad scans no config passes 41%, and the cascade costs the most. cascade-0.8 closes the last unflagged error on ordinary scans for 1.4× the cost of 0.7. Nothing contradicts the decision.
