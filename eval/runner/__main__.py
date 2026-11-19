@@ -5,16 +5,13 @@ Runs where Tesseract is installed: `make eval CONFIG=...` uses the `eval` compos
 
 import argparse
 import logging
-import os
 
 from sqlalchemy.orm import Session
 
 from eval.runner.config import EvalConfig
+from eval.runner.jobs import run_with_real_clients
 from eval.runner.report import report
-from eval.runner.run import run_eval
 from hisaab_api.db import get_engine
-from hisaab_api.storage import get_store
-from hisaab_worker.jobs import get_llm_client, get_ocr_engine
 
 
 def main() -> None:
@@ -34,14 +31,8 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per API call is noise
     with Session(get_engine()) as session:
         if args.command == "run":
-            run = run_eval(
-                EvalConfig.load(args.config, args.dataset),
-                session,
-                get_store(),
-                get_ocr_engine(),
-                get_llm_client(),
-                git_sha=os.environ.get("GIT_SHA", "unknown"),
-            )
+            config = EvalConfig.load(args.config, args.dataset)
+            run = run_with_real_clients(config, session, trigger="cli")
             print(report(session, run.id))
         else:
             print(report(session, args.run_id))
