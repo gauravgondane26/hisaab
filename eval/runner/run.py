@@ -191,7 +191,7 @@ def run_eval(
         total += cost
         for tier, amount in outcome.cost_by_tier.items():
             by_tier[tier] = by_tier.get(tier, Decimal(0)) + amount
-        share = (cost / len(cases)).quantize(Decimal("0.000001"))
+        share = (cost / len(cases)).quantize(MICRO_USD)
         for case in cases:
             predicted = predicted_value(outcome.extraction, case.field_name)
             field = LINE_ITEM_CHECKS.get(case.field_name, case.field_name)

@@ -15,8 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_engine
+from hisaab_api.eval_runs import summarize
 from hisaab_api.models import EvalResult, EvalRun
-from hisaab_schemas import SCALAR_FIELDS
 
 DATASETS = ("synthetic-v1", "synthetic-scan", "synthetic-heavy")
 CONFIGS = (
@@ -64,17 +64,14 @@ def latest_points(session: Session) -> dict[str, list[dict]]:
             latest[key] = run  # ordered by id, so the last one wins
     points: dict[str, list[dict]] = defaultdict(list)
     for (config, dataset), run in latest.items():
-        rows = session.scalars(
-            select(EvalResult.correct).where(
-                EvalResult.run_id == run.id, EvalResult.field_name.in_(SCALAR_FIELDS)
-            )
-        ).all()
+        rows = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
+        s = summarize(run, rows)  # the same numbers as the report and GET /eval/runs/{id}
         points[dataset].append(
             {
                 "config": config,
                 "run": run.id,
-                "cost": float(run.total_cost_usd / run.document_count),
-                "accuracy": 100 * sum(rows) / len(rows),
+                "cost": float(s.cost_per_document_usd),
+                "accuracy": 100 * s.scalar_accuracy.hits / s.scalar_accuracy.total,
             }
         )
     return points

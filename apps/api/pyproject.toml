@@ -6,6 +6,7 @@ dependencies = [
     "hisaab-schemas",
     "hisaab-validators",
     "fastapi>=0.115",
+    "pydantic>=2.8",
     "uvicorn[standard]>=0.30",
     "pydantic-settings>=2.4",
     "psycopg[binary]>=3.2",

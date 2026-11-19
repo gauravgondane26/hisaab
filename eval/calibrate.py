@@ -17,21 +17,20 @@ from sqlalchemy.orm import Session
 from hisaab_api.db import get_engine
 from hisaab_api.eval_runs import calibration
 from hisaab_api.models import EvalResult
-
-PLACES = Decimal("0.0001")
+from hisaab_worker.confidence import ConfidenceConfig, Signals
 
 
 def rescore(rows, weights: tuple[Decimal, Decimal, Decimal], one_sample: bool) -> list:
-    v, o, m = weights
+    config = ConfidenceConfig(*weights, samples={})  # the pipeline's own formula and rounding
     out = []
     for r in rows:
         if r.signals is None:
             continue
         model = Decimal("0.5") if one_sample else Decimal(r.signals["model"])
-        confidence = v * Decimal(r.signals["validator"]) + o * Decimal(r.signals["ocr"]) + m * model
+        sigs = Signals(Decimal(r.signals["validator"]), Decimal(r.signals["ocr"]), model)
         out.append(
             SimpleNamespace(
-                field_name=r.field_name, correct=r.correct, confidence=confidence.quantize(PLACES)
+                field_name=r.field_name, correct=r.correct, confidence=sigs.total(config)
             )
         )
     return out
