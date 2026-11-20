@@ -446,8 +446,11 @@ export interface components {
         };
         /** FinalFieldOut */
         FinalFieldOut: {
-            /** Field Name */
-            field_name: string;
+            /**
+             * Field Name
+             * @enum {string}
+             */
+            field_name: "invoice_number" | "invoice_date" | "seller_name" | "seller_gstin" | "buyer_name" | "buyer_gstin" | "taxable_total" | "cgst" | "sgst" | "igst" | "grand_total" | "line_items";
             /** Value */
             value: string | null;
             /** Accepted From Tier */

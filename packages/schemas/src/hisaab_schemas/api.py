@@ -47,7 +47,7 @@ class BBox(BaseModel):
 
 
 class FinalFieldOut(BaseModel):
-    field_name: str
+    field_name: FieldName
     value: str | None
     accepted_from_tier: str
     needs_review: bool

@@ -266,8 +266,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D26: Edit and accept
 
-- [ ] Inline edit and accept actions calling the corrections endpoint
-- [ ] Optimistic update with rollback on error; keyboard shortcuts for next field / accept
+- [x] Inline edit and accept actions calling the corrections endpoint
+- [x] Optimistic update with rollback on error; keyboard shortcuts for next field / accept
 
 ### W4D27: Review flow
 

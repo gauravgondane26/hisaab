@@ -124,7 +124,7 @@ describe('field panel', () => {
   test('lists fields in reading order with value, confidence and source tier', async () => {
     const panel = await open()
     const rows = panel.getAllByRole('row').slice(1)
-    expect(rows.map((r) => within(r).getByRole('button').textContent)).toEqual([
+    expect(rows.map((r) => within(r).getAllByRole('button')[0].textContent)).toEqual([
       'Invoice number',
       'IGST',
       'Grand total',
