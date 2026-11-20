@@ -186,27 +186,35 @@ def _pages(store: ObjectStore, document_id: uuid.UUID) -> list[PageOut]:
 BOX_TIERS = {"cheap": ("cheap",), "strong": ("strong",), "human": ("strong", "cheap")}
 
 
-def _boxes(session: Session, document_id: uuid.UUID) -> dict[tuple[str, str], BBox]:
+def _readings(session: Session, document_id: uuid.UUID) -> dict[tuple[str, str], FieldValue]:
+    """Every model reading of the document, keyed by (field, tier)."""
     rows = session.execute(
-        select(FieldValue.field_name, ExtractionAttempt.tier, FieldValue.bbox)
+        select(FieldValue, ExtractionAttempt.tier)
         .join(ExtractionAttempt, ExtractionAttempt.id == FieldValue.attempt_id)
         .where(ExtractionAttempt.document_id == document_id)
     )
-    # A missing box is stored as JSON null, not SQL NULL, so it is skipped here.
-    return {(field, tier): BBox.model_validate(bbox) for field, tier, bbox in rows if bbox}
+    return {(value.field_name, tier): value for value, tier in rows}
 
 
 def document_detail(session: Session, store: ObjectStore, doc: Document) -> DocumentDetail:
     fields = session.scalars(
         select(FinalField).where(FinalField.document_id == doc.id).order_by(FinalField.field_name)
     )
-    boxes = _boxes(session, doc.id)
+    readings = _readings(session, doc.id)
     final_fields = []
     for f in fields:
-        tiers = BOX_TIERS[f.accepted_from_tier]
-        bbox = next((boxes[(f.field_name, t)] for t in tiers if (f.field_name, t) in boxes), None)
+        # Confidence belongs to the reading that produced the value; a human value has none.
+        produced = readings.get((f.field_name, f.accepted_from_tier))
+        # A missing box is stored as JSON null, not SQL NULL, so test the value itself.
+        boxes = (readings.get((f.field_name, t)) for t in BOX_TIERS[f.accepted_from_tier])
+        bbox = next((r.bbox for r in boxes if r is not None and r.bbox), None)
         final_fields.append(
-            FinalFieldOut.model_validate(f, from_attributes=True).model_copy(update={"bbox": bbox})
+            FinalFieldOut.model_validate(f, from_attributes=True).model_copy(
+                update={
+                    "confidence": produced.confidence if produced else None,
+                    "bbox": BBox.model_validate(bbox) if bbox else None,
+                }
+            )
         )
     return DocumentDetail(
         **_summary(doc).model_dump(), pages=_pages(store, doc.id), final_fields=final_fields

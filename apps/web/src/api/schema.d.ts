@@ -454,6 +454,8 @@ export interface components {
             accepted_from_tier: string;
             /** Needs Review */
             needs_review: boolean;
+            /** Confidence */
+            confidence?: string | null;
             bbox?: components["schemas"]["BBox"] | null;
         };
         /** HTTPValidationError */
