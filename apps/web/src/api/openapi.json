@@ -137,6 +137,58 @@
         }
       }
     },
+    "/documents/{document_id}/pages/{number}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Page Image",
+        "description": "A rendered page as PNG, streamed from object storage (the browser can't reach it).",
+        "operationId": "get_page_image_documents__document_id__pages__number__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "404": {
+            "description": "No such page"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/documents/{document_id}/corrections": {
       "post": {
         "tags": [
@@ -492,6 +544,40 @@
         "title": "AcceptIn",
         "description": "Fields a reviewer confirms as they stand."
       },
+      "BBox": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "x0": {
+            "type": "integer",
+            "title": "X0"
+          },
+          "y0": {
+            "type": "integer",
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "integer",
+            "title": "X1"
+          },
+          "y1": {
+            "type": "integer",
+            "title": "Y1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "BBox",
+        "description": "Where a field was read, in the pixels of page `page` (see `PageOut.width`/`height`)."
+      },
       "Body_upload_document_documents_post": {
         "properties": {
           "file": {
@@ -670,6 +756,13 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageOut"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
           "final_fields": {
             "items": {
               "$ref": "#/components/schemas/FinalFieldOut"
@@ -686,6 +779,7 @@
           "doc_type",
           "status",
           "created_at",
+          "pages",
           "final_fields"
         ],
         "title": "DocumentDetail"
@@ -1077,6 +1171,16 @@
           "needs_review": {
             "type": "boolean",
             "title": "Needs Review"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1100,6 +1204,35 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "PageOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "width",
+          "height",
+          "image_url"
+        ],
+        "title": "PageOut",
+        "description": "A rendered page; `image_url` is relative to the API root."
       },
       "Ratio": {
         "properties": {

@@ -2,8 +2,10 @@ import createClient from 'openapi-fetch'
 import type { paths } from './schema'
 
 // Same-origin: Vite's dev server (and nginx later) proxies /api to the FastAPI app.
+export const API_BASE = `${window.location.origin}/api`
+
 export const api = createClient<paths>({
-  baseUrl: `${window.location.origin}/api`,
+  baseUrl: API_BASE,
   // Look fetch up per call so tests can stub it after import.
   fetch: (request) => globalThis.fetch(request),
 })

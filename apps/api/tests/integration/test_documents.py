@@ -1,3 +1,4 @@
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -89,7 +90,7 @@ def test_list_hides_eval_dataset_documents(client, session) -> None:
 
 def _reviewed_document(session, status: str, fields: dict, age_minutes: int = 0) -> str:
     """A processed document. fields: name -> (accepted_from_tier, needs_review,
-    {tier: confidence} for the attempts that read it)."""
+    {tier: confidence or (confidence, bbox)} for the attempts that read it)."""
     doc = Document(
         storage_key=f"documents/{uuid.uuid4()}/original.pdf",
         filename=f"{status}.pdf",
@@ -101,7 +102,8 @@ def _reviewed_document(session, status: str, fields: dict, age_minutes: int = 0)
     session.flush()
     attempts: dict[str, ExtractionAttempt] = {}
     for name, (tier, review, confidences) in fields.items():
-        for read_by, confidence in confidences.items():
+        for read_by, reading in confidences.items():
+            confidence, bbox = reading if isinstance(reading, tuple) else (reading, None)
             if read_by not in attempts:
                 attempts[read_by] = ExtractionAttempt(
                     document_id=doc.id,
@@ -120,6 +122,7 @@ def _reviewed_document(session, status: str, fields: dict, age_minutes: int = 0)
                     field_name=name,
                     value="v",
                     confidence=Decimal(confidence),
+                    bbox=bbox,
                 )
             )
         session.add(
@@ -185,3 +188,71 @@ def test_list_puts_review_first_then_processing_then_lowest_confidence(client, s
 
 def test_get_unknown_document_is_404(client) -> None:
     assert client.get(f"/documents/{uuid.uuid4()}").status_code == 404
+
+
+def _box(page: int, x0: int) -> dict:
+    # As the worker stores it (hisaab_worker.bbox): page pixels plus the words' OCR confidence.
+    return {"page": page, "x0": x0, "y0": 20, "x1": x0 + 100, "y1": 60, "conf": 91.5}
+
+
+def test_detail_has_pages_and_each_field_box(client, session, store) -> None:
+    doc_id = _reviewed_document(
+        session,
+        "needs_review",
+        {
+            "invoice_number": ("cheap", False, {"cheap": ("0.9", _box(1, 10))}),
+            # Escalated: the box is where the strong tier read the accepted value.
+            "grand_total": (
+                "strong",
+                True,
+                {"cheap": ("0.2", _box(1, 20)), "strong": ("0.5", _box(2, 30))},
+            ),
+            # Set by a human: point at where the model read the field, strong before cheap.
+            "buyer_name": (
+                "human",
+                False,
+                {"cheap": ("0.1", _box(1, 40)), "strong": ("0.6", _box(1, 50))},
+            ),
+            "seller_name": ("human", False, {"cheap": ("0.1", _box(1, 60))}),
+            "igst": ("cheap", False, {"cheap": "0.9"}),  # value not found in the OCR text
+        },
+    )
+    ocr = {
+        "engine": "tesseract",
+        "pages": [
+            {"number": n, "width": 2480, "height": 3508, "image_key": "k", "text": "", "words": []}
+            for n in (1, 2)
+        ],
+    }
+    store.put(f"documents/{doc_id}/ocr.json", json.dumps(ocr).encode(), "application/json")
+
+    detail = client.get(f"/documents/{doc_id}").json()
+
+    assert detail["pages"] == [
+        {"number": n, "width": 2480, "height": 3508, "image_url": f"/documents/{doc_id}/pages/{n}"}
+        for n in (1, 2)
+    ]
+    boxes = {f["field_name"]: f["bbox"] for f in detail["final_fields"]}
+    assert boxes["invoice_number"] == {"page": 1, "x0": 10, "y0": 20, "x1": 110, "y1": 60}
+    assert boxes["grand_total"]["page"] == 2
+    assert boxes["buyer_name"]["x0"] == 50
+    assert boxes["seller_name"]["x0"] == 60
+    assert boxes["igst"] is None
+
+
+def test_detail_before_ocr_has_no_pages(client) -> None:
+    doc_id = upload(client, SAMPLE_PDF.read_bytes()).json()["id"]
+    assert client.get(f"/documents/{doc_id}").json()["pages"] == []
+
+
+def test_page_image_is_streamed_from_storage(client, session, store) -> None:
+    doc_id = _reviewed_document(session, "done", {})
+    png = b"\x89PNG\r\n\x1a\n" + b"\x01" * 32
+    store.put(f"documents/{doc_id}/pages/1.png", png, "image/png")
+
+    resp = client.get(f"/documents/{doc_id}/pages/1")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "image/png"
+    assert resp.content == png
+    assert client.get(f"/documents/{doc_id}/pages/2").status_code == 404
+    assert client.get(f"/documents/{uuid.uuid4()}/pages/1").status_code == 404

@@ -36,14 +36,37 @@ class DocumentListItem(DocumentSummary):
     min_confidence: Decimal | None
 
 
+class BBox(BaseModel):
+    """Where a field was read, in the pixels of page `page` (see `PageOut.width`/`height`)."""
+
+    page: int
+    x0: int
+    y0: int
+    x1: int
+    y1: int
+
+
 class FinalFieldOut(BaseModel):
     field_name: str
     value: str | None
     accepted_from_tier: str
     needs_review: bool
+    # From the tier that produced the value; for a human value, where the model read the field
+    # (strong tier first). Null when the value wasn't found in the OCR text.
+    bbox: BBox | None = None
+
+
+class PageOut(BaseModel):
+    """A rendered page; `image_url` is relative to the API root."""
+
+    number: int
+    width: int
+    height: int
+    image_url: str
 
 
 class DocumentDetail(DocumentSummary):
+    pages: list[PageOut]  # empty until OCR has run
     final_fields: list[FinalFieldOut]
 
 

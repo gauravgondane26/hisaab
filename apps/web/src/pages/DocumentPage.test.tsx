@@ -1,0 +1,111 @@
+import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import type { components } from '../api/schema'
+import { renderRoute, stubApi } from '../test/render'
+
+type Detail = components['schemas']['DocumentDetail']
+
+const id = '6f1c2d3e-0000-4000-8000-000000000002'
+const page = (number: number) => ({
+  number,
+  width: 2000,
+  height: 4000,
+  image_url: `/documents/${id}/pages/${number}`,
+})
+
+function detail(overrides: Partial<Detail>): Detail {
+  return {
+    id,
+    filename: 'invoice-002.pdf',
+    content_type: 'application/pdf',
+    doc_type: 'gst_invoice',
+    status: 'needs_review',
+    created_at: '2026-11-20T09:00:00Z',
+    pages: [page(1), page(2)],
+    final_fields: [
+      {
+        field_name: 'grand_total',
+        value: '1180.00',
+        accepted_from_tier: 'strong',
+        needs_review: true,
+        bbox: { page: 2, x0: 200, y0: 1000, x1: 600, y1: 1200 },
+      },
+      {
+        field_name: 'invoice_number',
+        value: 'INV-7',
+        accepted_from_tier: 'cheap',
+        needs_review: false,
+        bbox: { page: 1, x0: 100, y0: 400, x1: 500, y1: 480 },
+      },
+      {
+        field_name: 'igst',
+        value: '0.00',
+        accepted_from_tier: 'cheap',
+        needs_review: false,
+        bbox: null,
+      },
+    ],
+    ...overrides,
+  }
+}
+
+function boxOf(field: string): HTMLElement {
+  return document.querySelector(`[data-field="${field}"]`) as HTMLElement
+}
+
+describe('document viewer', () => {
+  test('shows every page image from the API', async () => {
+    stubApi({ [`/documents/${id}`]: { body: detail({}) } })
+    renderRoute(`/documents/${id}`)
+
+    const images = await screen.findAllByRole('img', { name: /Page/ })
+    expect(images.map((img) => img.getAttribute('src'))).toEqual([
+      `${window.location.origin}/api/documents/${id}/pages/1`,
+      `${window.location.origin}/api/documents/${id}/pages/2`,
+    ])
+    expect(images[0]).toHaveAttribute('width', '2000')
+  })
+
+  test('draws each box on its page, scaled to the page size', async () => {
+    stubApi({ [`/documents/${id}`]: { body: detail({}) } })
+    renderRoute(`/documents/${id}`)
+    await screen.findAllByRole('img', { name: /Page/ })
+
+    const total = boxOf('grand_total')
+    expect(total.parentElement).toContainElement(screen.getByRole('img', { name: 'Page 2' }))
+    expect(total.style).toMatchObject({ left: '10%', top: '25%', width: '20%', height: '5%' })
+    expect(total).toHaveClass('bbox-review')
+    expect(boxOf('invoice_number')).not.toHaveClass('bbox-review')
+    expect(boxOf('igst')).toBeNull() // not found in the OCR text
+  })
+
+  test('zoom changes the page width and stops at the limits', async () => {
+    stubApi({ [`/documents/${id}`]: { body: detail({ pages: [page(1)] }) } })
+    renderRoute(`/documents/${id}`)
+    const pageBox = (await screen.findByRole('img', { name: 'Page 1' })).parentElement!
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    const fit = screen.getByRole('button', { name: 'Fit width' })
+
+    expect(pageBox.style.width).toBe('100%')
+    expect(fit).toBeDisabled()
+    fireEvent.click(zoomIn)
+    expect(pageBox.style.width).toBe('150%')
+    expect(screen.getByText('150%')).toBeInTheDocument()
+    fireEvent.click(zoomIn)
+    fireEvent.click(zoomIn)
+    expect(zoomIn).toBeDisabled()
+    fireEvent.click(fit)
+    expect(pageBox.style.width).toBe('100%')
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+    expect(pageBox.style.width).toBe('50%')
+  })
+
+  test('says pages are coming while the document is processing', async () => {
+    const processing = detail({ status: 'uploaded', pages: [], final_fields: [] })
+    stubApi({ [`/documents/${id}`]: { body: processing } })
+    renderRoute(`/documents/${id}`)
+    expect(await screen.findByText('Rendering pages…')).toBeInTheDocument()
+  })
+})
