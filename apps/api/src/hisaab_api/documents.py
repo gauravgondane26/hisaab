@@ -15,6 +15,9 @@ from hisaab_schemas.api import DocumentCreated, DocumentDetail, DocumentSummary,
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
+# Storage-key prefix of eval dataset documents (eval/runner/seed.py writes datasets/<name>/...).
+DATASET_PREFIX = "datasets/"
+
 # Magic bytes -> (content type, extension). The client's declared type is not trusted.
 SIGNATURES = [
     (b"%PDF-", "application/pdf", "pdf"),
@@ -74,7 +77,14 @@ def list_documents(
     session: Annotated[Session, Depends(get_session)],
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[DocumentSummary]:
-    docs = session.scalars(select(Document).order_by(Document.created_at.desc()).limit(limit))
+    # Uploads only: eval datasets are seeded as documents under DATASET_PREFIX and never
+    # get final fields, so they don't belong in a reviewer's queue.
+    docs = session.scalars(
+        select(Document)
+        .where(Document.storage_key.not_like(f"{DATASET_PREFIX}%"))
+        .order_by(Document.created_at.desc())
+        .limit(limit)
+    )
     return [_summary(d) for d in docs]
 
 

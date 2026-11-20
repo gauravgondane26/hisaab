@@ -23,3 +23,6 @@ coverage/
 eval/datasets/private/
 /CLAUDE HANDOFFS/
 /CLAUDE CLEANUP/
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/
