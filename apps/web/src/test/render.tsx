@@ -1,0 +1,32 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { vi } from 'vitest'
+import { routes } from '../routes'
+
+type Responses = Record<string, { status?: number; body: unknown }>
+
+/** Stub fetch with canned JSON keyed by API path ("/documents"); unknown paths get 404. */
+export function stubApi(responses: Responses) {
+  const fetch = vi.fn(async (request: Request) => {
+    const path = new URL(request.url).pathname.replace(/^\/api/, '')
+    const match = responses[path]
+    return new Response(JSON.stringify(match?.body ?? { detail: 'Not Found' }), {
+      status: match ? (match.status ?? 200) : 404,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  })
+  vi.stubGlobal('fetch', fetch)
+  return fetch
+}
+
+/** Render the real route tree at `path` with a fresh, non-retrying query client. */
+export function renderRoute(path: string) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}

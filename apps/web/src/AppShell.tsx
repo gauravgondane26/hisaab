@@ -1,0 +1,24 @@
+import { NavLink, Outlet } from 'react-router'
+
+export default function AppShell() {
+  return (
+    <div className="shell">
+      <header className="nav-bar">
+        <NavLink to="/" className="wordmark">
+          Hisaab
+        </NavLink>
+        <nav aria-label="Main">
+          <NavLink to="/" end className="nav-link">
+            Queue
+          </NavLink>
+          <NavLink to="/eval" className="nav-link">
+            Eval runs
+          </NavLink>
+        </nav>
+      </header>
+      <main className="page">
+        <Outlet />
+      </main>
+    </div>
+  )
+}

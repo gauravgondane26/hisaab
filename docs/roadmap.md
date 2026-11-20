@@ -244,9 +244,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D22: Frontend foundation
 
-- [ ] TanStack Query setup, typed API client using generated types
-- [ ] App shell and routing (queue, document viewer, eval runs)
-- [ ] Design tokens from `DESIGN.md`
+- [x] TanStack Query setup, typed API client using generated types
+- [x] App shell and routing (queue, document viewer, eval runs)
+- [x] Design tokens from `DESIGN.md`
 
 ### W4D23: Upload and queue page
 
