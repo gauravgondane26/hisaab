@@ -19,6 +19,15 @@ export class ApiError extends Error {
   }
 }
 
+/** FastAPI's `detail` string when there is one, else a generic message. */
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    const detail = (error.detail as { detail?: unknown } | null)?.detail
+    return typeof detail === 'string' ? detail : `request failed (HTTP ${error.status})`
+  }
+  return 'network error'
+}
+
 /** Return the response body, or throw ApiError so TanStack Query sees a failure. */
 export async function unwrap<T>(
   request: Promise<{ data?: T; error?: unknown; response: Response }>,

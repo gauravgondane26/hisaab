@@ -209,3 +209,74 @@ a:hover {
 .table-wrap {
   overflow-x: auto;
 }
+
+/* Buttons (button-secondary-sm; link-style for inline actions) */
+.button-secondary {
+  height: 32px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-pill);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button-secondary:hover {
+  background: var(--color-canvas-soft-2);
+}
+
+.button-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button-link:hover {
+  color: var(--color-link-deep);
+  text-decoration: underline;
+}
+
+/* Upload */
+.upload {
+  margin-bottom: var(--space-lg);
+}
+
+.upload-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px dashed var(--color-hairline-strong);
+  border-radius: var(--rounded-md);
+  background: var(--color-canvas);
+  color: var(--color-body);
+  text-align: center;
+}
+
+.upload-zone p {
+  margin: 0;
+}
+
+.upload-zone.dragging {
+  border-color: var(--color-link);
+  background: var(--color-link-bg-soft);
+}
+
+.upload-status {
+  min-height: 20px;
+  margin: var(--space-xs) 0 0;
+}
+
+.upload-errors {
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-error-deep);
+}

@@ -3,45 +3,68 @@ import { Link } from 'react-router'
 import { documentsQuery } from '../api/queries'
 import QueryState from '../components/QueryState'
 import StatusBadge from '../components/StatusBadge'
-import { formatDateTime } from '../format'
+import UploadZone from '../components/UploadZone'
+import { statusTotals, type DocumentListItem } from '../documents'
+import { formatConfidence, formatDateTime } from '../format'
 
 export default function QueuePage() {
   const query = useQuery(documentsQuery())
   return (
     <>
       <h1>Documents</h1>
+      <UploadZone />
       <QueryState query={query} label="documents">
         {(documents) =>
           documents.length === 0 ? (
-            <p className="muted">No documents yet.</p>
+            <p className="muted">No documents yet. Upload an invoice to start.</p>
           ) : (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th scope="col">File</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Uploaded</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {documents.map((doc) => (
-                    <tr key={doc.id}>
-                      <td>
-                        <Link to={`/documents/${doc.id}`}>{doc.filename}</Link>
-                      </td>
-                      <td>
-                        <StatusBadge status={doc.status} />
-                      </td>
-                      <td className="date">{formatDateTime(doc.created_at)}</td>
+            <>
+              <Totals documents={documents} />
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">File</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" className="num">To review</th>
+                      <th scope="col" className="num">Lowest confidence</th>
+                      <th scope="col">Uploaded</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {documents.map((doc) => (
+                      <tr key={doc.id}>
+                        <td>
+                          <Link to={`/documents/${doc.id}`}>{doc.filename}</Link>
+                        </td>
+                        <td>
+                          <StatusBadge status={doc.status} />
+                        </td>
+                        <td className="num">
+                          {doc.field_count === 0 ? '—' : `${doc.review_count} of ${doc.field_count}`}
+                        </td>
+                        <td className="num">{formatConfidence(doc.min_confidence)}</td>
+                        <td className="date">{formatDateTime(doc.created_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )
         }
       </QueryState>
     </>
   )
+}
+
+function Totals({ documents }: { documents: DocumentListItem[] }) {
+  const totals = statusTotals(documents)
+  const parts = [
+    `${totals.review} need review`,
+    `${totals.processing} processing`,
+    `${totals.done} done`,
+    ...(totals.failed > 0 ? [`${totals.failed} failed`] : []),
+  ]
+  return <p className="muted">{parts.join(' · ')}</p>
 }

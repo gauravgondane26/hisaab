@@ -250,9 +250,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D23: Upload and queue page
 
-- [ ] Drag-and-drop upload calling `POST /documents`
-- [ ] Document list with status and counts, polling while jobs run
-- [ ] Sort so `needs_review` and lowest-confidence documents come first
+- [x] Drag-and-drop upload calling `POST /documents`
+- [x] Document list with status and counts, polling while jobs run
+- [x] Sort so `needs_review` and lowest-confidence documents come first
 
 ### W4D24: Document viewer
 
