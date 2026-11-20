@@ -11,7 +11,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Documents */
+        /**
+         * List Documents
+         * @description Uploads in review order: needs review, then processing, failed, done; within each,
+         *     lowest confidence first, then newest. Sorted here so `limit` never hides review work.
+         */
         get: operations["list_documents_documents_get"];
         put?: never;
         /** Upload Document */
@@ -271,8 +275,13 @@ export interface components {
             /** Final Fields */
             final_fields: components["schemas"]["FinalFieldOut"][];
         };
-        /** DocumentSummary */
-        DocumentSummary: {
+        /**
+         * DocumentListItem
+         * @description A queue row. `min_confidence` is the lowest confidence among the final fields, each
+         *     taken from the tier that produced it; values set by a human have none. Null until the
+         *     document has final fields.
+         */
+        DocumentListItem: {
             /**
              * Id
              * Format: uuid
@@ -291,6 +300,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Field Count */
+            field_count: number;
+            /** Review Count */
+            review_count: number;
+            /** Min Confidence */
+            min_confidence: string | null;
         };
         /** EvalJobOut */
         EvalJobOut: {
@@ -469,7 +484,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentSummary"][];
+                    "application/json": components["schemas"]["DocumentListItem"][];
                 };
             };
             /** @description Validation Error */

@@ -50,6 +50,7 @@
           "documents"
         ],
         "summary": "List Documents",
+        "description": "Uploads in review order: needs review, then processing, failed, done; within each,\nlowest confidence first, then newest. Sorted here so `limit` never hides review work.",
         "operationId": "list_documents_documents_get",
         "parameters": [
           {
@@ -73,7 +74,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DocumentSummary"
+                    "$ref": "#/components/schemas/DocumentListItem"
                   },
                   "title": "Response List Documents Documents Get"
                 }
@@ -689,7 +690,7 @@
         ],
         "title": "DocumentDetail"
       },
-      "DocumentSummary": {
+      "DocumentListItem": {
         "properties": {
           "id": {
             "type": "string",
@@ -716,6 +717,25 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "field_count": {
+            "type": "integer",
+            "title": "Field Count"
+          },
+          "review_count": {
+            "type": "integer",
+            "title": "Review Count"
+          },
+          "min_confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Confidence"
           }
         },
         "type": "object",
@@ -725,9 +745,13 @@
           "content_type",
           "doc_type",
           "status",
-          "created_at"
+          "created_at",
+          "field_count",
+          "review_count",
+          "min_confidence"
         ],
-        "title": "DocumentSummary"
+        "title": "DocumentListItem",
+        "description": "A queue row. `min_confidence` is the lowest confidence among the final fields, each\ntaken from the tier that produced it; values set by a human have none. Null until the\ndocument has final fields."
       },
       "EvalJobOut": {
         "properties": {

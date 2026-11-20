@@ -6,11 +6,15 @@ import { routes } from '../routes'
 
 type Responses = Record<string, { status?: number; body: unknown }>
 
-/** Stub fetch with canned JSON keyed by API path ("/documents"); unknown paths get 404. */
+/**
+ * Stub fetch with canned JSON keyed by "METHOD /path", or a bare path for GET ("/documents").
+ * Responses are read per call, so a test can change them between requests. Unknown: 404.
+ */
 export function stubApi(responses: Responses) {
   const fetch = vi.fn(async (request: Request) => {
     const path = new URL(request.url).pathname.replace(/^\/api/, '')
-    const match = responses[path]
+    const match =
+      responses[`${request.method} ${path}`] ?? (request.method === 'GET' ? responses[path] : undefined)
     return new Response(JSON.stringify(match?.body ?? { detail: 'Not Found' }), {
       status: match ? (match.status ?? 200) : 404,
       headers: { 'Content-Type': 'application/json' },

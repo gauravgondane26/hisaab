@@ -26,6 +26,16 @@ class DocumentSummary(BaseModel):
     created_at: datetime
 
 
+class DocumentListItem(DocumentSummary):
+    """A queue row. `min_confidence` is the lowest confidence among the final fields, each
+    taken from the tier that produced it; values set by a human have none. Null until the
+    document has final fields."""
+
+    field_count: int
+    review_count: int
+    min_confidence: Decimal | None
+
+
 class FinalFieldOut(BaseModel):
     field_name: str
     value: str | None

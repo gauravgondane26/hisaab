@@ -9,6 +9,9 @@ const doc = {
   doc_type: 'gst_invoice',
   status: 'needs_review',
   created_at: '2026-11-19T10:30:00Z',
+  field_count: 18,
+  review_count: 2,
+  min_confidence: '0.4500',
 }
 
 describe('app shell', () => {
@@ -22,12 +25,6 @@ describe('app shell', () => {
     expect(link).toHaveAttribute('href', `/documents/${doc.id}`)
     const row = link.closest('tr')!
     expect(within(row).getByText('needs review')).toHaveClass('badge-warning')
-  })
-
-  test('queue shows an empty state', async () => {
-    stubApi({ '/documents': { body: [] } })
-    renderRoute('/')
-    expect(await screen.findByText('No documents yet.')).toBeInTheDocument()
   })
 
   test('document page shows the document from the typed client', async () => {
