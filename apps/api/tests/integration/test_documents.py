@@ -239,6 +239,16 @@ def test_detail_has_pages_and_each_field_box(client, session, store) -> None:
     assert boxes["seller_name"]["x0"] == 60
     assert boxes["igst"] is None
 
+    # Confidence comes from the same reading as the box; a human value has none.
+    confidence = {f["field_name"]: f["confidence"] for f in detail["final_fields"]}
+    assert confidence == {
+        "invoice_number": "0.9000",
+        "grand_total": "0.5000",
+        "buyer_name": None,
+        "seller_name": None,
+        "igst": "0.9000",
+    }
+
 
 def test_detail_before_ocr_has_no_pages(client) -> None:
     doc_id = upload(client, SAMPLE_PDF.read_bytes()).json()["id"]

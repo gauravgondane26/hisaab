@@ -51,6 +51,8 @@ class FinalFieldOut(BaseModel):
     value: str | None
     accepted_from_tier: str
     needs_review: bool
+    # The producing tier's confidence (decision 012's formula); a human value has none.
+    confidence: Decimal | None = None
     # From the tier that produced the value; for a human value, where the model read the field
     # (strong tier first). Null when the value wasn't found in the OCR text.
     bbox: BBox | None = None

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { components } from '../api/schema'
 import { renderRoute, stubApi } from '../test/render'
@@ -28,6 +28,7 @@ function detail(overrides: Partial<Detail>): Detail {
         value: '1180.00',
         accepted_from_tier: 'strong',
         needs_review: true,
+        confidence: '0.4500',
         bbox: { page: 2, x0: 200, y0: 1000, x1: 600, y1: 1200 },
       },
       {
@@ -35,12 +36,13 @@ function detail(overrides: Partial<Detail>): Detail {
         value: 'INV-7',
         accepted_from_tier: 'cheap',
         needs_review: false,
+        confidence: '0.9100',
         bbox: { page: 1, x0: 100, y0: 400, x1: 500, y1: 480 },
       },
       {
         field_name: 'igst',
         value: '0.00',
-        accepted_from_tier: 'cheap',
+        accepted_from_tier: 'human',
         needs_review: false,
         bbox: null,
       },
@@ -50,7 +52,7 @@ function detail(overrides: Partial<Detail>): Detail {
 }
 
 function boxOf(field: string): HTMLElement {
-  return document.querySelector(`[data-field="${field}"]`) as HTMLElement
+  return document.querySelector(`.bbox[data-field="${field}"]`) as HTMLElement
 }
 
 describe('document viewer', () => {
@@ -107,5 +109,67 @@ describe('document viewer', () => {
     stubApi({ [`/documents/${id}`]: { body: processing } })
     renderRoute(`/documents/${id}`)
     expect(await screen.findByText('Rendering pages…')).toBeInTheDocument()
+  })
+})
+
+describe('field panel', () => {
+  async function open() {
+    stubApi({ [`/documents/${id}`]: { body: detail({}) } })
+    renderRoute(`/documents/${id}`)
+    return within(await screen.findByRole('region', { name: 'Fields' }))
+  }
+  const row = (panel: ReturnType<typeof within>, label: string) =>
+    panel.getByRole('button', { name: label }).closest('tr')!
+
+  test('lists fields in reading order with value, confidence and source tier', async () => {
+    const panel = await open()
+    const rows = panel.getAllByRole('row').slice(1)
+    expect(rows.map((r) => within(r).getByRole('button').textContent)).toEqual([
+      'Invoice number',
+      'IGST',
+      'Grand total',
+    ])
+    expect(within(rows[2]).getByText('₹1,180.00')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('0.45')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('strong')).toHaveClass('badge-tier-strong')
+    expect(within(rows[2]).getByText('review')).toBeInTheDocument()
+    expect(rows[2]).toHaveClass('row-review')
+    expect(within(rows[1]).getByText('human')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('—')).toBeInTheDocument() // a human value has no confidence
+    expect(panel.getByText('1 of 3 fields need review.')).toBeInTheDocument()
+  })
+
+  test('hovering a field highlights its box, and hovering a box highlights its field', async () => {
+    const panel = await open()
+    const totalRow = row(panel, 'Grand total')
+
+    fireEvent.mouseEnter(totalRow)
+    expect(boxOf('grand_total')).toHaveClass('bbox-active')
+    fireEvent.mouseLeave(totalRow)
+    expect(boxOf('grand_total')).not.toHaveClass('bbox-active')
+
+    fireEvent.mouseEnter(boxOf('invoice_number'))
+    expect(row(panel, 'Invoice number')).toHaveClass('row-active')
+    fireEvent.mouseLeave(boxOf('invoice_number'))
+    expect(row(panel, 'Invoice number')).not.toHaveClass('row-active')
+  })
+
+  test('selecting a field keeps its box highlighted; selecting again clears it', async () => {
+    const panel = await open()
+    const button = panel.getByRole('button', { name: 'Grand total' })
+
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(boxOf('grand_total')).toHaveClass('bbox-active')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(boxOf('grand_total')).not.toHaveClass('bbox-active')
+  })
+
+  test('clicking a box selects its field', async () => {
+    const panel = await open()
+    fireEvent.click(boxOf('invoice_number'))
+    expect(panel.getByRole('button', { name: 'Invoice number' })).toHaveAttribute('aria-pressed', 'true')
+    expect(row(panel, 'Invoice number')).toHaveClass('row-active')
   })
 })

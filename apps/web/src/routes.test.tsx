@@ -31,7 +31,7 @@ describe('app shell', () => {
     stubApi({ [`/documents/${doc.id}`]: { body: { ...doc, pages: [], final_fields: [] } } })
     renderRoute(`/documents/${doc.id}`)
     expect(await screen.findByRole('heading', { name: 'invoice-001.pdf' })).toBeInTheDocument()
-    expect(screen.getByText('0 fields')).toBeInTheDocument()
+    expect(screen.getByText('No fields extracted.')).toBeInTheDocument()
   })
 
   test('an API error shows the status, not a blank page', async () => {

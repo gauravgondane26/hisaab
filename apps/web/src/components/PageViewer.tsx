@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { API_BASE } from '../api/client'
 import type { components } from '../api/schema'
+import { fieldLabel } from '../fields'
+import type { FieldFocus } from './fieldFocus'
 
 type Page = components['schemas']['PageOut']
 type Field = components['schemas']['FinalFieldOut']
@@ -10,7 +12,9 @@ const ZOOM_LEVELS = [0.5, 0.75, 1, 1.5, 2, 3]
 const FIT = ZOOM_LEVELS.indexOf(1)
 
 /** Rendered pages, stacked, with each field's box drawn where it was read. */
-export default function PageViewer({ pages, fields }: { pages: Page[]; fields: Field[] }) {
+type Props = { pages: Page[]; fields: Field[]; focus: FieldFocus }
+
+export default function PageViewer({ pages, fields, focus }: Props) {
   const [level, setLevel] = useState(FIT)
   const zoom = ZOOM_LEVELS[level]
 
@@ -58,7 +62,7 @@ export default function PageViewer({ pages, fields }: { pages: Page[]; fields: F
             />
             {fields.map((field) =>
               field.bbox?.page === page.number ? (
-                <Box key={field.field_name} field={field} box={field.bbox} page={page} />
+                <Box key={field.field_name} field={field} box={field.bbox} page={page} focus={focus} />
               ) : null,
             )}
           </div>
@@ -70,13 +74,22 @@ export default function PageViewer({ pages, fields }: { pages: Page[]; fields: F
 
 type BBox = components['schemas']['BBox']
 
-function Box({ field, box, page }: { field: Field; box: BBox; page: Page }) {
+type BoxProps = { field: Field; box: BBox; page: Page; focus: FieldFocus }
+
+// Mouse shortcut only: the field panel is the keyboard path to the same fields.
+function Box({ field, box, page, focus }: BoxProps) {
+  const name = field.field_name
   const pct = (value: number, of: number) => `${(value / of) * 100}%`
+  const classes = ['bbox', field.needs_review ? 'bbox-review' : '', focus.active === name ? 'bbox-active' : '']
   return (
     <div
-      className={field.needs_review ? 'bbox bbox-review' : 'bbox'}
-      data-field={field.field_name}
-      title={field.field_name.replace(/_/g, ' ')}
+      className={classes.join(' ').trim()}
+      data-field={name}
+      title={fieldLabel(name)}
+      aria-hidden="true"
+      onMouseEnter={() => focus.hover(name)}
+      onMouseLeave={() => focus.hover(null)}
+      onClick={() => focus.selectFromPage(name)}
       style={{
         left: pct(box.x0, page.width),
         top: pct(box.y0, page.height),

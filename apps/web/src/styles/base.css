@@ -288,8 +288,18 @@ a:hover {
 }
 
 /* Document viewer */
-.viewer {
-  max-width: 960px;
+/* Viewer beside the field panel on wide screens, stacked below */
+.document-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .document-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 540px);
+  }
 }
 
 .viewer-toolbar {
@@ -340,10 +350,90 @@ a:hover {
   border: 2px solid var(--color-link);
   border-radius: 2px;
   background: rgb(0 112 243 / 0.08);
-  pointer-events: none;
+  cursor: pointer;
 }
 
 .bbox-review {
   border-color: var(--color-warning);
   background: rgb(245 166 35 / 0.18);
+}
+
+.bbox-active {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* Field panel */
+.fields-table th[scope='row'] {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-ink);
+  background: none;
+  white-space: nowrap;
+}
+
+.field-name {
+  margin-right: var(--space-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.field-name[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.field-value {
+  overflow-wrap: anywhere;
+}
+
+.fields-table th,
+.fields-table td {
+  padding: var(--space-xs) var(--space-sm);
+}
+
+/* Identifiers and amounts stay on one line; names wrap at spaces. */
+.fields-table td.mono {
+  overflow-wrap: normal;
+}
+
+.fields-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.row-review {
+  box-shadow: inset 3px 0 0 var(--color-warning);
+}
+
+.row-active {
+  background: var(--color-canvas-soft-2);
+}
+
+.badge-tier-cheap {
+  color: var(--color-body);
+  background: var(--color-canvas-soft-2);
+}
+
+.badge-tier-strong {
+  color: var(--color-violet-deep);
+  background: var(--color-violet-soft);
+}
+
+.badge-tier-human {
+  color: var(--color-link-deep);
+  background: var(--color-link-bg-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fields-table tbody tr {
+    transition: none;
+  }
 }

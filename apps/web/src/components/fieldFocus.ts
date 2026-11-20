@@ -1,0 +1,37 @@
+import { useState } from 'react'
+
+/** Which field the reviewer is pointing at (hover) or has picked (select), shared by the
+ * page viewer and the field panel so each can highlight and reveal the other's element. */
+export type FieldFocus = {
+  active: string | null // hovered, else selected
+  selected: string | null
+  hover: (field: string | null) => void
+  selectFromPanel: (field: string) => void
+  selectFromPage: (field: string) => void
+}
+
+function reveal(selector: string) {
+  document
+    .querySelector(selector)
+    // jsdom has no scrollIntoView
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+}
+
+export function useFieldFocus(): FieldFocus {
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
+
+  function select(field: string, revealIn: string) {
+    const next = selected === field ? null : field
+    setSelected(next)
+    if (next) reveal(`${revealIn} [data-field="${next}"]`)
+  }
+
+  return {
+    active: hovered ?? selected,
+    selected,
+    hover: setHovered,
+    selectFromPanel: (field) => select(field, '.viewer'),
+    selectFromPage: (field) => select(field, '.field-panel'),
+  }
+}

@@ -261,8 +261,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D25: Field panel
 
-- [ ] List of final fields with value, confidence and source tier
-- [ ] Hover/select a field highlights its box on the page (and vice versa)
+- [x] List of final fields with value, confidence and source tier
+- [x] Hover/select a field highlights its box on the page (and vice versa)
 
 ### W4D26: Edit and accept
 
