@@ -6,8 +6,9 @@ export type FieldFocus = {
   active: string | null // hovered, else selected
   selected: string | null
   hover: (field: string | null) => void
-  selectFromPanel: (field: string) => void
-  selectFromPage: (field: string) => void
+  selectFromPanel: (field: string) => void // toggles
+  selectFromPage: (field: string) => void // toggles
+  select: (field: string) => void // keyboard: always selects, reveals both sides
 }
 
 function reveal(selector: string) {
@@ -33,5 +34,10 @@ export function useFieldFocus(): FieldFocus {
     hover: setHovered,
     selectFromPanel: (field) => select(field, '.viewer'),
     selectFromPage: (field) => select(field, '.field-panel'),
+    select: (field) => {
+      setSelected(field)
+      reveal(`.field-panel [data-field="${field}"]`)
+      reveal(`.viewer [data-field="${field}"]`)
+    },
   }
 }

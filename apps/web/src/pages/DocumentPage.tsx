@@ -44,7 +44,7 @@ function Review({ doc }: { doc: Detail }) {
         </p>
       )}
       {doc.final_fields.length > 0 ? (
-        <FieldPanel fields={doc.final_fields} focus={focus} />
+        <FieldPanel documentId={doc.id} fields={doc.final_fields} focus={focus} />
       ) : (
         <p className="muted">{isProcessing(doc) ? 'Extracting fields…' : 'No fields extracted.'}</p>
       )}

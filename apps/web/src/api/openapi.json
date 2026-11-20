@@ -1151,6 +1151,20 @@
         "properties": {
           "field_name": {
             "type": "string",
+            "enum": [
+              "invoice_number",
+              "invoice_date",
+              "seller_name",
+              "seller_gstin",
+              "buyer_name",
+              "buyer_gstin",
+              "taxable_total",
+              "cgst",
+              "sgst",
+              "igst",
+              "grand_total",
+              "line_items"
+            ],
             "title": "Field Name"
           },
           "value": {

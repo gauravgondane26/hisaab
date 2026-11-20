@@ -39,6 +39,8 @@ export function isMono(name: string): boolean {
 
 /** Indian digit grouping on the Decimal string itself, so no float rounding: 558444.83 -> 5,58,444.83 */
 export function formatAmount(value: string): string {
+  // Only the canonical form; a value the reviewer just typed shows as typed until saved.
+  if (!/^-?\d+(\.\d+)?$/.test(value)) return value
   const [whole, fraction] = value.split('.')
   const sign = whole.startsWith('-') ? '-' : ''
   const digits = sign ? whole.slice(1) : whole
