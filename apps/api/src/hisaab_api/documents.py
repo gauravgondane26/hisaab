@@ -3,15 +3,21 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from rq import Queue
-from sqlalchemy import select
+from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
-from hisaab_api.models import Document, FinalField
+from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
 from hisaab_api.queue import enqueue_document, get_queue
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
-from hisaab_schemas.api import DocumentCreated, DocumentDetail, DocumentSummary, FinalFieldOut
+from hisaab_schemas.api import (
+    DocumentCreated,
+    DocumentDetail,
+    DocumentListItem,
+    DocumentSummary,
+    FinalFieldOut,
+)
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -72,20 +78,78 @@ def _summary(doc: Document) -> DocumentSummary:
     return DocumentSummary.model_validate(doc, from_attributes=True)
 
 
-@router.get("", response_model=list[DocumentSummary])
+# Queue order: work for a reviewer, then jobs still running, then failures, then done.
+STATUS_RANK = case(
+    {"needs_review": 0, "uploaded": 1, "ocr_done": 1, "extracted": 1, "failed": 2},
+    value=Document.status,
+    else_=3,
+)
+
+
+def _field_counts():
+    """Per document: final fields, how many need review, and the lowest confidence, read
+    from the field_values row of the attempt whose tier produced each final value."""
+    return (
+        select(
+            FinalField.document_id,
+            func.count().label("field_count"),
+            func.count().filter(FinalField.needs_review).label("review_count"),
+            func.min(FieldValue.confidence).label("min_confidence"),
+        )
+        .outerjoin(
+            ExtractionAttempt,
+            and_(
+                ExtractionAttempt.document_id == FinalField.document_id,
+                ExtractionAttempt.tier == FinalField.accepted_from_tier,
+            ),
+        )
+        .outerjoin(
+            FieldValue,
+            and_(
+                FieldValue.attempt_id == ExtractionAttempt.id,
+                FieldValue.field_name == FinalField.field_name,
+            ),
+        )
+        .group_by(FinalField.document_id)
+        .subquery()
+    )
+
+
+@router.get("", response_model=list[DocumentListItem])
 def list_documents(
     session: Annotated[Session, Depends(get_session)],
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
-) -> list[DocumentSummary]:
-    # Uploads only: eval datasets are seeded as documents under DATASET_PREFIX and never
-    # get final fields, so they don't belong in a reviewer's queue.
-    docs = session.scalars(
-        select(Document)
+) -> list[DocumentListItem]:
+    """Uploads in review order: needs review, then processing, failed, done; within each,
+    lowest confidence first, then newest. Sorted here so `limit` never hides review work."""
+    counts = _field_counts()
+    rows = session.execute(
+        select(
+            Document,
+            func.coalesce(counts.c.field_count, 0),
+            func.coalesce(counts.c.review_count, 0),
+            counts.c.min_confidence,
+        )
+        .outerjoin(counts, counts.c.document_id == Document.id)
+        # Eval datasets are seeded as documents under DATASET_PREFIX and never get final
+        # fields, so they don't belong in a reviewer's queue.
         .where(Document.storage_key.not_like(f"{DATASET_PREFIX}%"))
-        .order_by(Document.created_at.desc())
+        .order_by(
+            STATUS_RANK,
+            counts.c.min_confidence.asc().nulls_last(),
+            Document.created_at.desc(),
+        )
         .limit(limit)
     )
-    return [_summary(d) for d in docs]
+    return [
+        DocumentListItem(
+            **_summary(doc).model_dump(),
+            field_count=field_count,
+            review_count=review_count,
+            min_confidence=min_confidence,
+        )
+        for doc, field_count, review_count, min_confidence in rows
+    ]
 
 
 @router.get("/{document_id}", response_model=DocumentDetail)
