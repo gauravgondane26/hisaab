@@ -67,5 +67,23 @@ def test_list_newest_first_and_get_detail(client) -> None:
     assert detail["final_fields"] == []
 
 
+def test_list_hides_eval_dataset_documents(client, session) -> None:
+    # The eval runner seeds datasets as documents under datasets/<name>/ (eval/runner/seed.py).
+    seeded = Document(
+        storage_key="datasets/synthetic-v1/0001.pdf",
+        filename="0001.pdf",
+        content_type="application/pdf",
+        status="done",
+    )
+    session.add(seeded)
+    session.commit()
+    uploaded = upload(client, SAMPLE_PDF.read_bytes()).json()["id"]
+
+    listed = {d["id"] for d in client.get("/documents").json()}
+    assert uploaded in listed
+    assert str(seeded.id) not in listed
+    assert client.get(f"/documents/{seeded.id}").status_code == 200
+
+
 def test_get_unknown_document_is_404(client) -> None:
     assert client.get(f"/documents/{uuid.uuid4()}").status_code == 404
