@@ -39,7 +39,9 @@ export default function QueuePage() {
                     {documents.map((doc) => (
                       <tr key={doc.id}>
                         <td>
-                          <Link to={`/documents/${doc.id}`}>{doc.filename}</Link>
+                          <Link to={`/documents/${doc.id}`} translate="no">
+                            {doc.filename}
+                          </Link>
                         </td>
                         <td>
                           <StatusBadge status={doc.status} />

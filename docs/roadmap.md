@@ -276,8 +276,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D28: UI tests and review
 
-- [ ] Vitest component tests for the field panel and edit flow
-- [ ] Run Vercel `web-design-guidelines` review; fix findings
+- [x] Vitest component tests for the field panel and edit flow
+- [x] Run Vercel `web-design-guidelines` review; fix findings
 - [ ] Browser check: fix a field, then confirm it appears in the next eval run
 
 **Week 4 done when:** a reviewer can fix a field in the browser and the correction is saved and used by the eval.

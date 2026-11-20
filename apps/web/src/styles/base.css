@@ -6,6 +6,16 @@
 
 html {
   color-scheme: light;
+  /* Keep focused and scrolled-to elements clear of the sticky nav bar. */
+  scroll-padding-top: calc(var(--nav-height) + var(--space-sm));
+}
+
+button,
+a,
+input,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(0 0 0 / 0.06);
 }
 
 body {
@@ -33,6 +43,7 @@ h1 {
   line-height: 32px;
   letter-spacing: -0.96px;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 p {
@@ -347,6 +358,7 @@ a:hover {
 
 .bbox {
   position: absolute;
+  padding: 0;
   border: 2px solid var(--color-link);
   border-radius: 2px;
   background: rgb(0 112 243 / 0.08);
@@ -386,6 +398,7 @@ a:hover {
   cursor: pointer;
 }
 
+.field-name:hover,
 .field-name[aria-pressed='true'] {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -591,4 +604,31 @@ a.button-primary:hover {
 
 .state-error p {
   margin: 0;
+}
+
+/* Skip link: hidden until focused */
+.skip-link {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  z-index: 10;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-sm);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+
+main:focus {
+  outline: none; /* focus target of the skip link only, never a control */
+}
+
+.doc-header > div {
+  min-width: 0;
 }

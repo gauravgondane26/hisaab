@@ -29,8 +29,12 @@ export default function EvalRunsPage() {
                   {runs.map((run) => (
                     <tr key={run.id}>
                       <td className="num">{run.id}</td>
-                      <td className="mono">{run.config_name}</td>
-                      <td className="mono">{run.dataset}</td>
+                      <td className="mono" translate="no">
+                        {run.config_name}
+                      </td>
+                      <td className="mono" translate="no">
+                        {run.dataset}
+                      </td>
                       <td className="num">{formatRatio(run.scalar_accuracy)}</td>
                       <td className="num">{run.cost_per_document_usd}</td>
                       <td className="date">{formatDateTime(run.created_at)}</td>
