@@ -34,10 +34,11 @@ describe('app shell', () => {
     expect(screen.getByText('No fields extracted.')).toBeInTheDocument()
   })
 
-  test('an API error shows the status, not a blank page', async () => {
+  test('an unknown document shows not found, with a way back', async () => {
     stubApi({})
     renderRoute(`/documents/${doc.id}`)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load the document (HTTP 404).')
+    expect(await screen.findByRole('heading', { name: 'Document not found' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to the queue' })).toHaveAttribute('href', '/')
   })
 
   test('eval runs page lists runs with accuracy and cost', async () => {

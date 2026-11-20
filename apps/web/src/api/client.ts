@@ -21,6 +21,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Retry a failed query once for network or server errors; a 4xx won't change on retry. */
+export function retryQuery(failures: number, error: unknown): boolean {
+  return failures < 1 && !(error instanceof ApiError && error.status < 500)
+}
+
 /** FastAPI's `detail` string when there is one, else a generic message. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {

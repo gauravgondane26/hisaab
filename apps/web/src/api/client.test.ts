@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { stubApi } from '../test/render'
-import { api, ApiError, unwrap } from './client'
+import { api, ApiError, retryQuery, unwrap } from './client'
 
 describe('api client', () => {
   test('calls the API under /api on the same origin', async () => {
@@ -14,5 +14,13 @@ describe('api client', () => {
     const error = await unwrap(api.GET('/documents')).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ status: 422, detail: { detail: 'bad' } })
+  })
+
+  test('retries once for network and server errors, never for 4xx', () => {
+    expect(retryQuery(0, new TypeError('Failed to fetch'))).toBe(true)
+    expect(retryQuery(0, new ApiError(503, null))).toBe(true)
+    expect(retryQuery(1, new ApiError(503, null))).toBe(false)
+    expect(retryQuery(0, new ApiError(404, null))).toBe(false)
+    expect(retryQuery(0, new ApiError(422, null))).toBe(false)
   })
 })

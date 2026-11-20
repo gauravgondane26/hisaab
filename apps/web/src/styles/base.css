@@ -527,3 +527,68 @@ kbd {
   font-family: var(--font-mono);
   font-size: 11px;
 }
+
+/* Review flow */
+a.button-primary {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-on-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.button-primary:hover {
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+
+.doc-header,
+.queue-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.doc-header {
+  margin-bottom: var(--space-md);
+}
+
+.doc-header h1 {
+  margin-bottom: var(--space-xs);
+}
+
+.queue-summary {
+  margin-bottom: var(--space-md);
+}
+
+.queue-summary p {
+  margin: 0;
+}
+
+.state-banner {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-sm);
+}
+
+.state-banner-done {
+  color: var(--color-positive);
+  background: var(--color-positive-soft);
+}
+
+.state-banner-error {
+  color: var(--color-error-deep);
+  background: var(--color-error-soft);
+}
+
+.state-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.state-error p {
+  margin: 0;
+}
