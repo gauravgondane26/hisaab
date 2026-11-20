@@ -43,6 +43,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/{document_id}/pages/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page Image
+         * @description A rendered page as PNG, streamed from object storage (the browser can't reach it).
+         */
+        get: operations["get_page_image_documents__document_id__pages__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/{document_id}/corrections": {
         parameters: {
             query?: never;
@@ -190,6 +210,22 @@ export interface components {
             /** Field Names */
             field_names: ("invoice_number" | "invoice_date" | "seller_name" | "seller_gstin" | "buyer_name" | "buyer_gstin" | "taxable_total" | "cgst" | "sgst" | "igst" | "grand_total" | "line_items")[];
         };
+        /**
+         * BBox
+         * @description Where a field was read, in the pixels of page `page` (see `PageOut.width`/`height`).
+         */
+        BBox: {
+            /** Page */
+            page: number;
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
         /** Body_upload_document_documents_post */
         Body_upload_document_documents_post: {
             /** File */
@@ -272,6 +308,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Pages */
+            pages: components["schemas"]["PageOut"][];
             /** Final Fields */
             final_fields: components["schemas"]["FinalFieldOut"][];
         };
@@ -416,11 +454,26 @@ export interface components {
             accepted_from_tier: string;
             /** Needs Review */
             needs_review: boolean;
+            bbox?: components["schemas"]["BBox"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * PageOut
+         * @description A rendered page; `image_url` is relative to the API root.
+         */
+        PageOut: {
+            /** Number */
+            number: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Image Url */
+            image_url: string;
         };
         /**
          * Ratio
@@ -550,6 +603,45 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DocumentDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_image_documents__document_id__pages__number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description No such page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

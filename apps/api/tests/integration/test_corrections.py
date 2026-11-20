@@ -178,6 +178,7 @@ def test_accept_confirms_fields_as_they_stand(client, session, doc_id) -> None:
         "value": "100.00",
         "accepted_from_tier": "strong",  # the tier that produced the value
         "needs_review": False,
+        "bbox": None,  # this document has no attempts
     }
     assert _corrections(session, doc_id) == []  # nothing was edited
     assert _eval_cases(session, doc_id) == {

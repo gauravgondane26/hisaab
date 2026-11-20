@@ -256,8 +256,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D24: Document viewer
 
-- [ ] Page image display (server-rendered PNGs) with zoom
-- [ ] Bounding-box overlay scaled to the image
+- [x] Page image display (server-rendered PNGs) with zoom
+- [x] Bounding-box overlay scaled to the image
 
 ### W4D25: Field panel
 

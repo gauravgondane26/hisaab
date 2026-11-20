@@ -28,7 +28,7 @@ describe('app shell', () => {
   })
 
   test('document page shows the document from the typed client', async () => {
-    stubApi({ [`/documents/${doc.id}`]: { body: { ...doc, final_fields: [] } } })
+    stubApi({ [`/documents/${doc.id}`]: { body: { ...doc, pages: [], final_fields: [] } } })
     renderRoute(`/documents/${doc.id}`)
     expect(await screen.findByRole('heading', { name: 'invoice-001.pdf' })).toBeInTheDocument()
     expect(screen.getByText('0 fields')).toBeInTheDocument()

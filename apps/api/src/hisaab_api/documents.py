@@ -1,7 +1,8 @@
+import json
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile, status
 from rq import Queue
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session
@@ -12,11 +13,13 @@ from hisaab_api.queue import enqueue_document, get_queue
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
 from hisaab_schemas.api import (
+    BBox,
     DocumentCreated,
     DocumentDetail,
     DocumentListItem,
     DocumentSummary,
     FinalFieldOut,
+    PageOut,
 )
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -152,17 +155,96 @@ def list_documents(
     ]
 
 
-@router.get("/{document_id}", response_model=DocumentDetail)
-def get_document(
-    document_id: uuid.UUID, session: Annotated[Session, Depends(get_session)]
-) -> DocumentDetail:
-    doc = session.get(Document, document_id)
-    if doc is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "document not found")
+# Object keys the worker writes (hisaab_worker.pipeline.ocr_key / page_key).
+def _ocr_key(document_id: uuid.UUID) -> str:
+    return f"documents/{document_id}/ocr.json"
+
+
+def _page_key(document_id: uuid.UUID, number: int) -> str:
+    return f"documents/{document_id}/pages/{number}.png"
+
+
+def _pages(store: ObjectStore, document_id: uuid.UUID) -> list[PageOut]:
+    """Page sizes from the stored OCR result; none before OCR has run."""
+    try:
+        ocr = json.loads(store.get(_ocr_key(document_id)))
+    except store.missing:
+        return []
+    return [
+        PageOut(
+            number=p["number"],
+            width=p["width"],
+            height=p["height"],
+            image_url=f"/documents/{document_id}/pages/{p['number']}",
+        )
+        for p in ocr["pages"]
+    ]
+
+
+# Where to point a field's box: the tier that produced the value, or for a human value, where
+# the model read the field (the strong tier saw it last).
+BOX_TIERS = {"cheap": ("cheap",), "strong": ("strong",), "human": ("strong", "cheap")}
+
+
+def _boxes(session: Session, document_id: uuid.UUID) -> dict[tuple[str, str], BBox]:
+    rows = session.execute(
+        select(FieldValue.field_name, ExtractionAttempt.tier, FieldValue.bbox)
+        .join(ExtractionAttempt, ExtractionAttempt.id == FieldValue.attempt_id)
+        .where(ExtractionAttempt.document_id == document_id)
+    )
+    # A missing box is stored as JSON null, not SQL NULL, so it is skipped here.
+    return {(field, tier): BBox.model_validate(bbox) for field, tier, bbox in rows if bbox}
+
+
+def document_detail(session: Session, store: ObjectStore, doc: Document) -> DocumentDetail:
     fields = session.scalars(
         select(FinalField).where(FinalField.document_id == doc.id).order_by(FinalField.field_name)
     )
+    boxes = _boxes(session, doc.id)
+    final_fields = []
+    for f in fields:
+        tiers = BOX_TIERS[f.accepted_from_tier]
+        bbox = next((boxes[(f.field_name, t)] for t in tiers if (f.field_name, t) in boxes), None)
+        final_fields.append(
+            FinalFieldOut.model_validate(f, from_attributes=True).model_copy(update={"bbox": bbox})
+        )
     return DocumentDetail(
-        **_summary(doc).model_dump(),
-        final_fields=[FinalFieldOut.model_validate(f, from_attributes=True) for f in fields],
+        **_summary(doc).model_dump(), pages=_pages(store, doc.id), final_fields=final_fields
     )
+
+
+def _document_or_404(session: Session, document_id: uuid.UUID) -> Document:
+    doc = session.get(Document, document_id)
+    if doc is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "document not found")
+    return doc
+
+
+@router.get("/{document_id}", response_model=DocumentDetail)
+def get_document(
+    document_id: uuid.UUID,
+    session: Annotated[Session, Depends(get_session)],
+    store: Annotated[ObjectStore, Depends(get_store)],
+) -> DocumentDetail:
+    return document_detail(session, store, _document_or_404(session, document_id))
+
+
+@router.get(
+    "/{document_id}/pages/{number}",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}}, 404: {"description": "No such page"}},
+)
+def get_page_image(
+    document_id: uuid.UUID,
+    number: int,
+    session: Annotated[Session, Depends(get_session)],
+    store: Annotated[ObjectStore, Depends(get_store)],
+) -> Response:
+    """A rendered page as PNG, streamed from object storage (the browser can't reach it)."""
+    _document_or_404(session, document_id)
+    try:
+        png = store.get(_page_key(document_id, number))
+    except store.missing:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "page not found") from None
+    # Pages are re-rendered deterministically, so a short private cache is safe.
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})

@@ -32,6 +32,8 @@ export const documentQuery = (documentId: string) =>
     queryKey: ['documents', documentId],
     queryFn: () =>
       unwrap(api.GET('/documents/{document_id}', { params: { path: { document_id: documentId } } })),
+    refetchInterval: (query) =>
+      query.state.data && isProcessing(query.state.data) ? PROCESSING_POLL_MS : false,
   })
 
 export const evalRunsQuery = () =>

@@ -12,8 +12,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
-from hisaab_api.documents import get_document
+from hisaab_api.documents import document_detail
 from hisaab_api.models import Correction, Document, EvalCase, FinalField
+from hisaab_api.storage import ObjectStore, get_store
 from hisaab_schemas import LineItem
 from hisaab_schemas.api import AcceptIn, CorrectionIn, CorrectionOut, DocumentDetail
 from hisaab_schemas.invoice import AMOUNT_FIELDS
@@ -108,6 +109,7 @@ def accept_fields(
     document_id: uuid.UUID,
     body: AcceptIn,
     session: Annotated[Session, Depends(get_session)],
+    store: Annotated[ObjectStore, Depends(get_store)],
 ) -> DocumentDetail:
     """Confirm fields as they stand: each leaves review and becomes an eval case, keeping the
     tier that produced it. Nothing was edited, so no correction is written. All or nothing."""
@@ -125,7 +127,7 @@ def accept_fields(
         _record_eval_cases(session, final)
     _finish_review(session, doc)
     session.commit()
-    return get_document(doc.id, session)
+    return document_detail(session, store, doc)
 
 
 def _finish_review(session: Session, doc: Document) -> None:
