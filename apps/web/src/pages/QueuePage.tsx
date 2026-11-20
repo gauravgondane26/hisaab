@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { documentsQuery } from '../api/queries'
 import QueryState from '../components/QueryState'
 import StatusBadge from '../components/StatusBadge'
+import NextToReview from '../components/NextToReview'
 import UploadZone from '../components/UploadZone'
 import { statusTotals, type DocumentListItem } from '../documents'
 import { formatConfidence, formatDateTime } from '../format'
@@ -19,7 +20,10 @@ export default function QueuePage() {
             <p className="muted">No documents yet. Upload an invoice to start.</p>
           ) : (
             <>
-              <Totals documents={documents} />
+              <div className="queue-summary">
+                <Totals documents={documents} />
+                <NextToReview label="Start reviewing" />
+              </div>
               <div className="table-wrap">
                 <table className="table">
                   <thead>

@@ -271,8 +271,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W4D27: Review flow
 
-- [ ] "Next document needing review" navigation
-- [ ] Empty, loading and error states
+- [x] "Next document needing review" navigation
+- [x] Empty, loading and error states
 
 ### W4D28: UI tests and review
 
