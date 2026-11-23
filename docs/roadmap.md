@@ -288,8 +288,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D29: Dockerfiles
 
-- [ ] Production Dockerfiles for `web` (static build behind nginx), `api`, `worker` in `deploy/docker/`
-- [ ] Small images, non-root users, compose switched to use them
+- [x] Production Dockerfiles for `web` (static build behind nginx), `api`, `worker` in `deploy/docker/`
+- [x] Small images, non-root users, compose switched to use them
 
 ### W5D30: Kustomize base
 
