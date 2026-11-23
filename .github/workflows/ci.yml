@@ -88,7 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for k in base overlays/local; do
+          for k in base overlays/local overlays/cloud; do
             kubectl kustomize --load-restrictor LoadRestrictionsNone "deploy/k8s/$k" |
               docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.33.0 \
                 -schema-location default \

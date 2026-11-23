@@ -320,8 +320,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D35: Cloud overlay and gate
 
-- [ ] `overlays/cloud` for k3s (S3-compatible bucket, ingress)
-- [ ] 🚦 Run the demo on kind and report results to the user. Do not start W6 until it passes.
+- [x] `overlays/cloud` for k3s (S3-compatible bucket, ingress)
+- [x] 🚦 Run the demo on kind and report results to the user. Do not start W6 until it passes.
 
 **Week 5 done when:** the scripted demo passes on kind.
 
