@@ -19,7 +19,7 @@ export default function RunPicker({ runs, hidden, onToggle }: Props) {
         </p>
       </div>
       <div className="table-wrap">
-        <table className="table">
+        <table className="table" aria-labelledby="runs-title">
           <thead>
             <tr>
               <th scope="col">

@@ -339,7 +339,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D38: Per-field accuracy view
 
-- [ ] Per-field accuracy by config (table + chart); synthetic vs public split
+- [x] Per-field accuracy by config (table + chart); synthetic vs public split
 
 ### W6D39: Cost versus accuracy chart
 

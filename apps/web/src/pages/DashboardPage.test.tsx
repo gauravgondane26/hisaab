@@ -34,12 +34,21 @@ const routing = {
   wrong_unflagged: 0,
 }
 
+const cascadeFields = [
+  { field_name: 'invoice_number', correct: { hits: 20, total: 20 }, escalated: 1, needs_review: 0, wrong_unflagged: 0 },
+  { field_name: 'buyer_name', correct: { hits: 19, total: 20 }, escalated: 2, needs_review: 1, wrong_unflagged: 0 },
+]
+const cheapFields = [
+  { field_name: 'invoice_number', correct: { hits: 20, total: 20 } },
+  { field_name: 'buyer_name', correct: { hits: 9, total: 20 } },
+]
+
 const v1 = {
   datasets: ['synthetic-scan', 'synthetic-v1'],
   dataset: 'synthetic-v1',
   runs: [
-    run(45, 'cascade-0.6', { routing }),
-    run(30, 'cheap-only', { cost_per_document_usd: '0.000576' }),
+    run(45, 'cascade-0.6', { routing, fields: cascadeFields }),
+    run(30, 'cheap-only', { cost_per_document_usd: '0.000576', fields: cheapFields }),
   ],
 }
 
@@ -54,7 +63,7 @@ describe('dashboard', () => {
     stubApi({ '/eval/dashboard': { body: v1 } })
     renderRoute('/dashboard')
 
-    const table = await screen.findByRole('table')
+    const table = await screen.findByRole('table', { name: 'Runs' })
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
       'cascade-0.6',
@@ -103,6 +112,45 @@ describe('dashboard', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'cascade-0.6' }))
     expect(await screen.findByText('Comparing 1 of 2')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'cascade-0.6' })).not.toBeChecked()
+  })
+
+  test('per-field accuracy shades each included config by accuracy', async () => {
+    stubApi({ '/eval/dashboard': { body: v1 } })
+    renderRoute('/dashboard?hide=cheap-only')
+
+    const heatmap = await screen.findByRole('table', { name: /Per-field accuracy of each included config/ })
+    const headers = within(heatmap).getAllByRole('columnheader').map((h) => h.textContent)
+    expect(headers).toEqual(['Field', 'cascade-0.6']) // cheap-only is hidden
+    const buyer = within(heatmap).getByRole('row', { name: /Buyer name/ })
+    const cell = within(buyer).getByText('95.0%')
+    expect(cell).toHaveClass('heat-1') // the 95–99% bin
+    expect(cell).toHaveAttribute(
+      'title',
+      'Buyer name, cascade-0.6: 19 of 20 correct; escalated 2, sent to review 1, wrong and not flagged 0',
+    )
+    expect(within(heatmap).getByText('100%')).toHaveClass('heat-0')
+    expect(screen.getByRole('list', { name: 'Accuracy shading' })).toBeInTheDocument()
+  })
+
+  test('the dataset split puts one config side by side on every dataset', async () => {
+    const scanRuns = [run(31, 'cheap-only', { dataset: 'synthetic-scan', fields: cheapFields })]
+    stubApi({
+      '/eval/dashboard': { body: v1 },
+      '/eval/dashboard?dataset=synthetic-v1': { body: v1 },
+      '/eval/dashboard?dataset=synthetic-scan': { body: { ...scan, runs: scanRuns } },
+    })
+    renderRoute('/dashboard')
+
+    const split = await screen.findByRole('table', { name: 'Per-field accuracy of cheap-only on each dataset' })
+    expect(within(split).getByRole('columnheader', { name: 'Synthetic' })).toHaveAttribute('colspan', '2')
+    expect(within(split).getAllByText('45.0%')).toHaveLength(2) // buyer name on both sets
+    expect(screen.getByText(/No public or real invoices have an eval run yet/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Config' }), { target: { value: 'cascade-0.6' } })
+    const cascade = await screen.findByRole('table', { name: 'Per-field accuracy of cascade-0.6 on each dataset' })
+    const row = within(cascade).getByRole('row', { name: /Buyer name/ })
+    expect(within(row).getByText('95.0%')).toBeInTheDocument() // synthetic-v1
+    expect(within(row).getByText('—')).toBeInTheDocument() // no cascade-0.6 run on synthetic-scan
   })
 
   test('an unknown dataset and an empty history each get a plain message', async () => {
