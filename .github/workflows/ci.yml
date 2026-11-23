@@ -76,3 +76,8 @@ jobs:
       - run: docker run --rm hisaab-api python -c "import hisaab_api.main"
       - run: docker build -f deploy/docker/worker.Dockerfile -t hisaab-worker .
       - run: docker run --rm hisaab-worker python -c "import hisaab_worker.jobs, hisaab_worker.__main__"
+      - run: test "$(docker run --rm hisaab-worker id -u)" = 10001 && test "$(docker run --rm hisaab-api id -u)" = 10001
+      - run: docker build -f deploy/docker/worker.Dockerfile --target dev -t hisaab-eval .  # eval services
+      - run: docker build -f deploy/docker/web.Dockerfile -t hisaab-web .
+      # The entrypoint renders the nginx template first; `api` must resolve for nginx -t.
+      - run: docker run --rm --add-host api:127.0.0.1 hisaab-web nginx -t

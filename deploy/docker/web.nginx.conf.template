@@ -1,0 +1,26 @@
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+
+    # The API's own limit is 10 MB (MAX_UPLOAD_BYTES); let it answer with its 413 and reason.
+    client_max_body_size 20m;
+
+    # Same-origin API: /api/documents -> ${API_UPSTREAM}/documents (prefix stripped).
+    location /api/ {
+        proxy_pass ${API_UPSTREAM}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Hashed build assets never change.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Client-side routes (/documents/7, /eval) all load the app shell; never cache it.
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}
