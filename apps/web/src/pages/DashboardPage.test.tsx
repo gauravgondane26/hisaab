@@ -183,6 +183,25 @@ describe('dashboard', () => {
     expect(screen.queryByText(/^threshold/)).toBeNull() // single tier: no escalation threshold
   })
 
+  test('escalation and review rates per config, with what slips through', async () => {
+    const lineSum = { field_name: 'line_items_sum', correct: { hits: 10, total: 20 } } // scored, not routed
+    stubApi({
+      '/eval/dashboard': {
+        body: { ...v1, runs: [v1.runs[0], { ...v1.runs[1], fields: [...cheapFields, lineSum] }] },
+      },
+    })
+    renderRoute('/dashboard')
+
+    const table = await screen.findByRole('table', { name: 'Escalation and review rates per config' })
+    const cascade = within(table).getByRole('row', { name: /cascade-0.6/ })
+    expect(cascade).toHaveTextContent('1.7% (4/240)') // fields escalated
+    expect(cascade).toHaveTextContent('15.0% (3/20)') // documents escalated
+    expect(cascade).toHaveTextContent('5.0% (1/20)') // documents to review
+    const cheap = within(table).getByRole('row', { name: /cheap-only/ })
+    expect(within(cheap).getAllByText('—')).toHaveLength(4) // single tier: nothing routed
+    expect(within(cheap).getByText('11')).toBeInTheDocument() // 11 wrong buyer names, none flagged
+  })
+
   test('the dataset split puts one config side by side on every dataset', async () => {
     const scanRuns = [run(31, 'cheap-only', { dataset: 'synthetic-scan', fields: cheapFields })]
     stubApi({

@@ -6,6 +6,7 @@ import CalibrationChart from '../components/CalibrationChart'
 import CostAccuracyChart from '../components/CostAccuracyChart'
 import DatasetSplit from '../components/DatasetSplit'
 import QueryState from '../components/QueryState'
+import RoutingRates from '../components/RoutingRates'
 import RunPicker from '../components/RunPicker'
 import { DATASET_PARAM, hiddenConfigs, toggleConfig } from '../dashboard'
 
@@ -62,6 +63,16 @@ export default function DashboardPage() {
                   <h2 id="cost-title">Cost and accuracy</h2>
                 </div>
                 <CostAccuracyChart runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
+              </section>
+              <section aria-labelledby="rates-title">
+                <div className="section-head">
+                  <h2 id="rates-title">Escalation and review</h2>
+                </div>
+                <p className="muted">
+                  What each config spends on the strong tier and on a reviewer’s time, and how many
+                  wrong values still get through unflagged.
+                </p>
+                <RoutingRates runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
               </section>
               <section aria-labelledby="fields-title">
                 <div className="section-head">
