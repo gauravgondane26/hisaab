@@ -26,13 +26,21 @@ def _doc(session) -> uuid.UUID:
     return doc.id
 
 
-def _run(session, name: str, docs: list, wrong: set, cascade: dict | None = None) -> int:
+def _run(
+    session,
+    name: str,
+    docs: list,
+    wrong: set,
+    cascade: dict | None = None,
+    dataset: str = "synthetic-v1",
+    trigger: str = "cli",
+) -> int:
     """A run with a result for every check of every document. `wrong` holds (doc, check)
     pairs; `cascade` maps (doc, check) to (tier_used, needs_review), default (cheap, False)."""
     mode = {"mode": "cascade", "threshold": "0.8"} if cascade is not None else {"tier": "cheap"}
     run = EvalRun(
         config_name=name,
-        config={"name": name, "dataset": "synthetic-v1", **mode},
+        config={"name": name, "dataset": dataset, "trigger": trigger, **mode},
         git_sha="abc123def4567890",
         document_count=len(docs),
         total_cost_usd=Decimal("0.003"),
@@ -155,6 +163,40 @@ def test_calibration_buckets_routed_fields_by_confidence(client, runs) -> None:
     }
     assert single_by_low["0.7"] == {"hits": 0, "total": 1}
     assert single_by_low["0.9"] == {"hits": 23, "total": 23}
+
+
+def test_dashboard_has_the_latest_cited_run_of_each_config_on_a_dataset(client, session) -> None:
+    docs = [_doc(session), _doc(session)]
+    _run(session, "cheap-only", docs, {(docs[0], "invoice_number")})  # superseded below
+    cheap = _run(session, "cheap-only", docs, set())
+    cascade = _run(session, "cascade-0.8", docs, set(), cascade={})
+    _run(session, "cheap-only", docs, set(), dataset="synthetic-scan")
+    _run(session, "cheap-only", docs, set(), trigger="queued")  # queued runs aren't cited
+
+    body = client.get("/eval/dashboard", params={"dataset": "synthetic-v1"}).json()
+
+    assert body["datasets"] == ["synthetic-scan", "synthetic-v1"]
+    assert body["dataset"] == "synthetic-v1"
+    assert [r["id"] for r in body["runs"]] == [cascade, cheap]  # by config name
+    detail = client.get(f"/eval/runs/{cheap}").json()
+    assert body["runs"][1] == detail  # the same summary as the run endpoint
+    assert body["runs"][0]["routing"] is not None
+    assert body["runs"][0]["calibration"]
+
+
+def test_dashboard_defaults_to_the_dataset_with_the_most_configs(client, session) -> None:
+    docs = [_doc(session)]
+    _run(session, "cheap-only", docs, set(), dataset="synthetic-scan")
+    _run(session, "strong-only", docs, set(), dataset="synthetic-scan")
+    _run(session, "cheap-only", docs, set())  # newest, but only one config on synthetic-v1
+
+    assert client.get("/eval/dashboard").json()["dataset"] == "synthetic-scan"
+
+
+def test_dashboard_without_runs_is_empty_and_unknown_dataset_is_404(client, session) -> None:
+    assert client.get("/eval/dashboard").json() == {"datasets": [], "dataset": None, "runs": []}
+    resp = client.get("/eval/dashboard", params={"dataset": "nope"})
+    assert resp.status_code == 404
 
 
 def test_unknown_run_is_404(client) -> None:

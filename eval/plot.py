@@ -15,8 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_engine
-from hisaab_api.eval_runs import summarize
-from hisaab_api.models import EvalResult, EvalRun
+from hisaab_api.eval_runs import latest_runs, summarize
+from hisaab_api.models import EvalResult
 
 DATASETS = ("synthetic-v1", "synthetic-scan", "synthetic-heavy")
 CONFIGS = (
@@ -56,14 +56,10 @@ STYLE = """
 
 def latest_points(session: Session) -> dict[str, list[dict]]:
     """{dataset: [{config, cost, accuracy, run}]} from the latest run of each pair."""
-    runs = session.scalars(select(EvalRun).order_by(EvalRun.id)).all()
-    latest: dict[tuple[str, str], EvalRun] = {}
-    for run in runs:
-        key = (run.config_name, run.config.get("dataset"))
-        if key[0] in CONFIGS and key[1] in DATASETS:
-            latest[key] = run  # ordered by id, so the last one wins
     points: dict[str, list[dict]] = defaultdict(list)
-    for (config, dataset), run in latest.items():
+    for (config, dataset), run in latest_runs(session).items():  # same runs as the dashboard
+        if config not in CONFIGS or dataset not in DATASETS:
+            continue
         rows = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
         s = summarize(run, rows)  # the same numbers as the report and GET /eval/runs/{id}
         points[dataset].append(

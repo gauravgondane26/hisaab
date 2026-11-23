@@ -147,6 +147,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/eval/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description Configs compared on one dataset: by default the one with the most configs run.
+         */
+        get: operations["dashboard_eval_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/eval/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -277,6 +297,19 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * Dashboard
+         * @description GET /eval/dashboard: the latest cited run of each config on one dataset, side by side
+         *     (per-field accuracy, cost per document, routing rates and calibration are on each run).
+         */
+        Dashboard: {
+            /** Datasets */
+            datasets: string[];
+            /** Dataset */
+            dataset: string | null;
+            /** Runs */
+            runs: components["schemas"]["EvalRunDetail"][];
         };
         /** DocumentCreated */
         DocumentCreated: {
@@ -811,6 +844,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvalRunDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_eval_dashboard_get: {
+        parameters: {
+            query?: {
+                dataset?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
             /** @description Validation Error */
