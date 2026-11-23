@@ -132,6 +132,27 @@ describe('dashboard', () => {
     expect(screen.getByRole('list', { name: 'Accuracy shading' })).toBeInTheDocument()
   })
 
+  test('the cost and accuracy chart plots the included runs and rings the knee', async () => {
+    stubApi({ '/eval/dashboard': { body: v1 } })
+    const { container } = renderRoute('/dashboard')
+
+    const chart = await screen.findByRole('group', { name: 'Cost per document against field accuracy' })
+    // Both fixtures score 100%, so the cheaper one (cheap-only) is the knee until it is hidden.
+    const cheap = within(chart).getByLabelText(/^cheap-only: 100.0% \(220\/220\) field accuracy at \$0.000576/)
+    expect(cheap.getAttribute('aria-label')).toMatch(/the knee$/)
+    expect(within(chart).getByLabelText(/^cascade-0.6: .*5.0% \(1\/20\) documents to review$/)).toBeInTheDocument()
+    expect(container.querySelectorAll('.chart-knee')).toHaveLength(1)
+
+    fireEvent.focus(cheap)
+    expect(container.querySelector('.chart-tooltip')).toHaveTextContent('$0.000576 per document')
+    fireEvent.blur(cheap)
+    expect(container.querySelector('.chart-tooltip')).toBeNull()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'cheap-only' }))
+    await waitFor(() => expect(within(chart).queryByLabelText(/^cheap-only:/)).toBeNull())
+    expect(within(chart).getByLabelText(/^cascade-0.6: .*the knee$/)).toBeInTheDocument()
+  })
+
   test('the dataset split puts one config side by side on every dataset', async () => {
     const scanRuns = [run(31, 'cheap-only', { dataset: 'synthetic-scan', fields: cheapFields })]
     stubApi({

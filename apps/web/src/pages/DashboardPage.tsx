@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { dashboardQuery } from '../api/queries'
 import AccuracyHeatmap, { AccuracyLegend } from '../components/AccuracyHeatmap'
+import CostAccuracyChart from '../components/CostAccuracyChart'
 import DatasetSplit from '../components/DatasetSplit'
 import QueryState from '../components/QueryState'
 import RunPicker from '../components/RunPicker'
@@ -55,6 +56,12 @@ export default function DashboardPage() {
                 hidden={hidden}
                 onToggle={(config) => setParams(toggleConfig(params, config), { replace: true })}
               />
+              <section aria-labelledby="cost-title">
+                <div className="section-head">
+                  <h2 id="cost-title">Cost and accuracy</h2>
+                </div>
+                <CostAccuracyChart runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
+              </section>
               <section aria-labelledby="fields-title">
                 <div className="section-head">
                   <h2 id="fields-title">Per-field accuracy</h2>
