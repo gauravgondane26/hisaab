@@ -1,4 +1,4 @@
-.PHONY: up down test lint migrate seed-data eval usage plot types kind-up kind-smoke kind-kill-test kind-down
+.PHONY: up down test lint migrate seed-data eval usage plot types kind-up kind-smoke kind-kill-test kind-down demo-k8s
 
 # GIT_SHA is what queued eval runs record (eval-worker): run `make up` again after committing.
 up:
@@ -62,3 +62,8 @@ kind-kill-test:
 
 kind-down:
 	kind delete cluster --name hisaab
+
+# Gate 2: 50 uploads, KEDA scale-up, one worker SIGKILLed mid-job, every document exactly once.
+# Needs `make kind-up`. Spends model money (checked against the cluster's daily cap first).
+demo-k8s:
+	bash deploy/kind/demo.sh
