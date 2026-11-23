@@ -12,6 +12,10 @@ spec:
     metadata:
       labels: {app: worker}
     spec:
+      # On SIGTERM the RQ worker finishes its current job before exiting (warm shutdown). A
+      # job is OCR plus one or two model calls, well under this; past it the pod is killed and
+      # the job is requeued as abandoned.
+      terminationGracePeriodSeconds: 120
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -37,8 +41,8 @@ spec:
               valueFrom:
                 secretKeyRef: {name: hisaab-secrets, key: LLM_API_KEY}
           # No HTTP port: the probe checks Redis for this pod's worker registration and a
-          # heartbeat within RQ's worker TTL (hisaab_worker/probe.py). RQ refreshes the
-          # heartbeat only every ~7 minutes while idle, so failures are judged over minutes.
+          # heartbeat within the worker TTL (hisaab_worker/probe.py). An idle worker refreshes
+          # its heartbeat every 45 s, so failures are judged over minutes, not seconds.
           readinessProbe:
             exec:
               command: [python, -m, hisaab_worker.probe]

@@ -10,9 +10,10 @@ weren't settled by the plan.
 
 1. **Worker probe through Redis.** The RQ worker has no HTTP port. `python -m
    hisaab_worker.probe` passes while a worker registered from this pod's hostname has a
-   heartbeat within RQ's worker TTL (420 s + 60 s). RQ refreshes the heartbeat once per
-   dequeue timeout (about 7 minutes) while idle, so the liveness probe judges over minutes
-   (every 60 s, 3 failures), not seconds.
+   heartbeat within the worker TTL + 60 s. RQ refreshes the heartbeat once per dequeue
+   timeout (TTL - 15 s) while idle, so the liveness probe judges over minutes (every 60 s, 3
+   failures), not seconds. (Written with RQ's default 420 s TTL; decision 017 lowers it to
+   60 s, `hisaab_worker.probe.WORKER_TTL_S`.)
 2. **Redis is persisted** (StatefulSet, append-only file on a volume), not a throwaway
    Deployment. The daily LLM spend cap lives in Redis; losing it on restart would let a day's
    spend exceed `MAX_DAILY_SPEND_USD`.
