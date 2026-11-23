@@ -1,0 +1,20 @@
+# Public entry point: everything goes to web (nginx), which serves the UI and proxies /api to
+# the api Service, so the API itself is never exposed. Traefik is k3s's built-in controller.
+# EDIT: the demo's hostname. TLS (cert-manager or Traefik's ACME) is set up with the W8 deploy.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hisaab.invalid
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 8080

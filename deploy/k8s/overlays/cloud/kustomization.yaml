@@ -1,0 +1,70 @@
+# Cloud overlay for k3s on a small VM (the live demo, W8). Not yet applied to a real cluster:
+# it renders and validates in CI; the first deploy happens in W8.
+#
+# Before deploying, set the three deployment-specific values marked EDIT below, then:
+#   kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/k8s/overlays/cloud | kubectl apply -f -
+# The Secret is not rendered here (no real values in the repo): create `hisaab-secrets` in
+# namespace hisaab first, with POSTGRES_PASSWORD, S3_ACCESS_KEY, S3_SECRET_KEY (the bucket's
+# keys) and LLM_API_KEY, as deploy/kind/up.sh does for kind. KEDA must be installed (same
+# release manifest as deploy/kind/up.sh). k3s provides Traefik (ingress) and local-path volumes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: hisaab
+
+resources:
+  - namespace.yaml
+  - ../../base
+  - ingress.yaml
+
+# EDIT: the registry the images are pushed to (the VM can't see local Docker images), and the
+# tag to deploy. registry.invalid never resolves, so a forgotten edit fails loudly.
+images:
+  - {name: hisaab-api, newName: registry.invalid/hisaab-api, newTag: main}
+  - {name: hisaab-worker, newName: registry.invalid/hisaab-worker, newTag: main}
+  - {name: hisaab-web, newName: registry.invalid/hisaab-web, newTag: main}
+
+patches:
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: hisaab-secrets
+  # EDIT: the S3-compatible bucket (any provider; the code uses only the S3 API, decision 001).
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: hisaab-config
+      data:
+        S3_ENDPOINT: https://s3.invalid
+        S3_BUCKET: hisaab-documents
+  # Pull from the registry (the base's IfNotPresent suits kind's preloaded images, not a tag
+  # that moves).
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Always
+    target:
+      kind: Deployment
+      name: api|worker|web
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Always
+    target:
+      kind: Job
+      name: migrate
+  # KEDA's operator runs in namespace keda: give it Redis's full Service name. A small VM fits
+  # two workers (1 GiB limit each), and two parallel model calls keep a bad day cheap.
+  - patch: |-
+      - op: replace
+        path: /spec/triggers/0/metadata/address
+        value: redis.hisaab.svc.cluster.local:6379
+      - op: replace
+        path: /spec/maxReplicaCount
+        value: 2
+    target:
+      kind: ScaledObject
+      name: worker
