@@ -1007,3 +1007,33 @@ circle.ca-cascade { fill: #eb6834; }
   max-width: 900px;
   margin-top: var(--space-sm);
 }
+
+/* Escalation and review rates (W6D41): a bar inside each rate cell, one measure per column. */
+.rates td {
+  min-width: 150px;
+}
+
+.rate {
+  display: grid;
+  gap: var(--space-xxs);
+}
+
+.rate-track {
+  display: block;
+  height: 6px;
+  border-radius: var(--rounded-xs);
+  background: var(--color-canvas-soft-2);
+  overflow: hidden;
+}
+
+.rate-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--rounded-xs);
+  background: #2a78d6;
+}
+
+.rate-value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

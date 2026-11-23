@@ -351,7 +351,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D41: Rates
 
-- [ ] Escalation rate and human review rate per config
+- [x] Escalation rate and human review rate per config
 
 ### W6D42: Wrap-up
 

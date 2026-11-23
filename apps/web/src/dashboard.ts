@@ -25,3 +25,15 @@ export function toggleConfig(params: URLSearchParams, config: string): URLSearch
 export function isDirty(run: DashboardRun): boolean {
   return run.git_sha.endsWith('-dirty')
 }
+
+// The router decides per field for every check but line_items_sum (eval_runs.ROUTED_CHECKS).
+const UNROUTED = new Set(['line_items_sum'])
+
+/** Wrong values nobody was told to look at. A cascade reports it; a single-tier run flags
+ * nothing, so every wrong routed field counts. */
+export function wrongUnflagged(run: DashboardRun): number {
+  if (run.routing) return run.routing.wrong_unflagged
+  return run.fields
+    .filter((f) => !UNROUTED.has(f.field_name))
+    .reduce((n, f) => n + f.correct.total - f.correct.hits, 0)
+}
