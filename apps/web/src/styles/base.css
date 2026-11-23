@@ -733,3 +733,61 @@ code {
 .run-dirty {
   margin-right: var(--space-xs);
 }
+
+/* Per-field accuracy heatmap (W6D38): sequential blue, dataviz reference palette steps
+   100/250/400/550/700. Ink on the light bins, white on the dark ones (all >= 4.9:1). */
+.heatmap td.heat-cell {
+  font-variant-numeric: tabular-nums;
+  border-bottom: 2px solid var(--color-canvas);
+}
+
+.heat-0 { background: #0d366b; color: #ffffff; }
+.heat-1 { background: #1c5cab; color: #ffffff; }
+.heat-2 { background: #3987e5; color: var(--color-ink); }
+.heat-3 { background: #86b6ef; color: var(--color-ink); }
+.heat-4 { background: #cde2fb; color: var(--color-ink); }
+
+.heatmap td.heat-cell + td.heat-cell {
+  border-left: 2px solid var(--color-canvas);
+}
+
+.heatmap td.heat-cell:hover {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+.heat-empty {
+  color: var(--color-body);
+}
+
+.table .heatmap-group {
+  text-align: center;
+  border-left: 2px solid var(--color-canvas);
+}
+
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-body);
+  font-size: 12px;
+}
+
+.heat-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+}
+
+.heat-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--rounded-xs);
+}
+
+.split-note {
+  margin-top: var(--space-sm);
+}
