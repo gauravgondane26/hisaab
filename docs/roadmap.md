@@ -304,9 +304,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D32: KEDA
 
-- [ ] Install KEDA in kind
-- [ ] Verify the RQ queue key is a Redis list KEDA's Redis scaler can read (PLAN.md section 2 note); decision record
-- [ ] `ScaledObject` on the worker: min 1, max 5
+- [x] Install KEDA in kind
+- [x] Verify the RQ queue key is a Redis list KEDA's Redis scaler can read (PLAN.md section 2 note); decision record
+- [x] `ScaledObject` on the worker: min 1, max 5
 
 ### W5D33: Worker kill safety
 

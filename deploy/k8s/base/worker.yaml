@@ -1,10 +1,11 @@
-# RQ worker: OCR, extraction, validation and routing. KEDA scales this deployment (W5D32).
+# RQ worker: OCR, extraction, validation and routing. KEDA scales this deployment.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: worker
 spec:
-  replicas: 1
+  # No replicas field: KEDA's HPA owns the count (worker-scaledobject.yaml); a fixed value
+  # here would reset it on every apply.
   selector:
     matchLabels: {app: worker}
   template:
