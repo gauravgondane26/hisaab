@@ -87,5 +87,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/k8s/base > base.yaml
-      - run: docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.33.0 - < base.yaml
+      - run: |
+          for k in base overlays/local; do
+            kubectl kustomize --load-restrictor LoadRestrictionsNone "deploy/k8s/$k" |
+              docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.33.0 -
+          done

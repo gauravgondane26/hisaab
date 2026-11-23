@@ -1,4 +1,4 @@
-.PHONY: up down test lint migrate seed-data eval usage plot types kind-up
+.PHONY: up down test lint migrate seed-data eval usage plot types kind-up kind-smoke kind-down
 
 # GIT_SHA is what queued eval runs record (eval-worker): run `make up` again after committing.
 up:
@@ -48,6 +48,13 @@ types:
 	uv run python -m hisaab_api.openapi > apps/web/src/api/openapi.json
 	cd apps/web && pnpm types
 
-# Stub until W5.
+# Local Kubernetes (W5): kind cluster "hisaab", local overlay, UI on http://localhost:8090.
 kind-up:
-	@echo "not yet: W5" && exit 1
+	bash deploy/kind/up.sh
+
+# Uploads one synthetic invoice through the cluster and waits for it (one cheap-tier call).
+kind-smoke:
+	bash deploy/kind/smoke.sh
+
+kind-down:
+	kind delete cluster --name hisaab
