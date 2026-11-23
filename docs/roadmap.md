@@ -343,7 +343,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D39: Cost versus accuracy chart
 
-- [ ] Interactive cost vs accuracy curve across configs, knee highlighted
+- [x] Interactive cost vs accuracy curve across configs, knee highlighted
 
 ### W6D40: Calibration chart
 
