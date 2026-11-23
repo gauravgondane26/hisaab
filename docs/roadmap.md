@@ -347,7 +347,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D40: Calibration chart
 
-- [ ] Predicted confidence vs actual accuracy per bucket, with the ideal diagonal
+- [x] Predicted confidence vs actual accuracy per bucket, with the ideal diagonal
 
 ### W6D41: Rates
 
