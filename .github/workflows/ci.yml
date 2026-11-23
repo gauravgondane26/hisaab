@@ -75,9 +75,17 @@ jobs:
       - run: docker build -f deploy/docker/api.Dockerfile -t hisaab-api .
       - run: docker run --rm hisaab-api python -c "import hisaab_api.main"
       - run: docker build -f deploy/docker/worker.Dockerfile -t hisaab-worker .
-      - run: docker run --rm hisaab-worker python -c "import hisaab_worker.jobs, hisaab_worker.__main__"
+      - run: docker run --rm hisaab-worker python -c "import hisaab_worker.jobs, hisaab_worker.__main__, hisaab_worker.probe"
       - run: test "$(docker run --rm hisaab-worker id -u)" = 10001 && test "$(docker run --rm hisaab-api id -u)" = 10001
       - run: docker build -f deploy/docker/worker.Dockerfile --target dev -t hisaab-eval .  # eval services
       - run: docker build -f deploy/docker/web.Dockerfile -t hisaab-web .
       # The entrypoint renders the nginx template first; `api` must resolve for nginx -t.
       - run: docker run --rm --add-host api:127.0.0.1 hisaab-web nginx -t
+
+  # Kubernetes manifests render and match the API schemas (no cluster needed).
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/k8s/base > base.yaml
+      - run: docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.33.0 - < base.yaml

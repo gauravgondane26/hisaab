@@ -1,0 +1,58 @@
+# In-cluster Postgres for the demo (PLAN.md section 11), one replica with a volume.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - {name: POSTGRES_USER, value: hisaab}
+            - {name: POSTGRES_DB, value: hisaab}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: POSTGRES_PASSWORD}
+            # A subdirectory: the volume's root may hold lost+found, which initdb refuses.
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, hisaab]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: [pg_isready, -U, hisaab]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: {app: postgres}
+  ports:
+    - port: 5432

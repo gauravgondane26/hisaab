@@ -1,0 +1,67 @@
+# RQ worker: OCR, extraction, validation and routing. KEDA scales this deployment (W5D32).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: worker}
+  template:
+    metadata:
+      labels: {app: worker}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: worker
+          image: hisaab-worker
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: hisaab-config}
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: POSTGRES_PASSWORD}
+            - name: DATABASE_URL
+              value: postgresql+psycopg://hisaab:$(POSTGRES_PASSWORD)@postgres:5432/hisaab
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: S3_ACCESS_KEY}
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: S3_SECRET_KEY}
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: LLM_API_KEY}
+          # No HTTP port: the probe checks Redis for this pod's worker registration and a
+          # heartbeat within RQ's worker TTL (hisaab_worker/probe.py). RQ refreshes the
+          # heartbeat only every ~7 minutes while idle, so failures are judged over minutes.
+          readinessProbe:
+            exec:
+              command: [python, -m, hisaab_worker.probe]
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: [python, -m, hisaab_worker.probe]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: config, mountPath: /app/config, readOnly: true}
+            - {name: tmp, mountPath: /tmp}  # Tesseract's temp files
+      volumes:
+        - name: config
+          configMap: {name: hisaab-files}
+        - {name: tmp, emptyDir: {}}

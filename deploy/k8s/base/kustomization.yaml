@@ -1,0 +1,30 @@
+# Base manifests shared by overlays/local (kind) and overlays/cloud (k3s). Overlays add the
+# object store or bucket, the namespace, image tags and real secret values.
+#
+# The config files come from the repo's config/ folder, outside this directory, so render with:
+#   kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/k8s/base
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: hisaab
+
+resources:
+  - config.yaml
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - migrate.yaml
+  - api.yaml
+  - worker.yaml
+  - web.yaml
+
+# Prices and confidence weights, mounted into the worker at /app/config (its working directory
+# is /app, so the default PRICES_PATH and CONFIDENCE_PATH resolve). The name gets a content
+# hash, so editing a price rolls the worker.
+configMapGenerator:
+  - name: hisaab-files
+    files:
+      - ../../../config/prices.yaml
+      - ../../../config/confidence.yaml
