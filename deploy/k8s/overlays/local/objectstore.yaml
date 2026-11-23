@@ -1,0 +1,88 @@
+# RustFS, S3-compatible (decision 001), with the same credentials as the app's S3 keys.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: objectstore
+spec:
+  serviceName: objectstore
+  replicas: 1
+  selector:
+    matchLabels: {app: objectstore}
+  template:
+    metadata:
+      labels: {app: objectstore}
+    spec:
+      containers:
+        - name: rustfs
+          image: rustfs/rustfs:1.0.4
+          ports:
+            - containerPort: 9000
+          env:
+            - name: RUSTFS_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: S3_ACCESS_KEY}
+            - name: RUSTFS_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: S3_SECRET_KEY}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+          readinessProbe:
+            httpGet: {path: /health, port: 9000}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 9000}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: objectstore
+spec:
+  selector: {app: objectstore}
+  ports:
+    - port: 9000
+---
+# Creates the bucket once RustFS answers (retries until then).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bucket-init
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels: {app: bucket-init}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: aws
+          image: amazon/aws-cli:2.27.0
+          command: [sh, -c]
+          args:
+            - aws --endpoint-url "$S3_ENDPOINT" s3api head-bucket --bucket "$S3_BUCKET"
+              || aws --endpoint-url "$S3_ENDPOINT" s3 mb "s3://$S3_BUCKET"
+          envFrom:
+            - configMapRef: {name: hisaab-config}
+          env:
+            - {name: AWS_DEFAULT_REGION, value: us-east-1}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: S3_ACCESS_KEY}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: S3_SECRET_KEY}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}

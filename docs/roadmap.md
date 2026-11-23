@@ -299,8 +299,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D31: Local overlay and kind
 
-- [ ] `overlays/local` with MinIO; `make kind-up` creates the cluster, loads images, applies the overlay
-- [ ] Smoke test: upload one document through the cluster
+- [x] `overlays/local` with MinIO (RustFS, decision 001); `make kind-up` creates the cluster, loads images, applies the overlay
+- [x] Smoke test: upload one document through the cluster
 
 ### W5D32: KEDA
 

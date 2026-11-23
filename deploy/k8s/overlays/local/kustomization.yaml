@@ -1,0 +1,38 @@
+# Local overlay for kind (`make kind-up`): RustFS as the object store (decision 001), images
+# loaded into the node as hisaab-*:local, and the UI on http://localhost:8090.
+#
+# The Secret is not rendered here: `make kind-up` creates `hisaab-secrets` from fixed local
+# values plus LLM_API_KEY from .env, so no key ever sits in a file under deploy/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: hisaab
+
+resources:
+  - namespace.yaml
+  - ../../base
+  - objectstore.yaml
+
+images:
+  - {name: hisaab-api, newTag: local}
+  - {name: hisaab-worker, newTag: local}
+  - {name: hisaab-web, newTag: local}
+
+patches:
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: hisaab-secrets
+  # kind maps host port 8090 to node port 30080 (deploy/kind/cluster.yaml).
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: web
+      spec:
+        type: NodePort
+        ports:
+          - port: 8080
+            nodePort: 30080
