@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { isProcessing } from '../documents'
 import { api, unwrap } from './client'
 
@@ -40,4 +40,13 @@ export const evalRunsQuery = () =>
   queryOptions({
     queryKey: ['eval-runs'],
     queryFn: () => unwrap(api.GET('/eval/runs')),
+  })
+
+/** The latest run of each config on a dataset; without one, the API picks the default. */
+export const dashboardQuery = (dataset: string | null) =>
+  queryOptions({
+    queryKey: ['eval-dashboard', dataset],
+    queryFn: () =>
+      unwrap(api.GET('/eval/dashboard', { params: { query: dataset ? { dataset } : {} } })),
+    placeholderData: keepPreviousData, // keep the old dataset on screen while the next loads
   })

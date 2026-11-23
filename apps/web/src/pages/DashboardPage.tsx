@@ -1,0 +1,62 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link, useSearchParams } from 'react-router'
+import { dashboardQuery } from '../api/queries'
+import QueryState from '../components/QueryState'
+import RunPicker from '../components/RunPicker'
+import { DATASET_PARAM, hiddenConfigs, toggleConfig } from '../dashboard'
+
+export default function DashboardPage() {
+  const [params, setParams] = useSearchParams()
+  const query = useQuery(dashboardQuery(params.get(DATASET_PARAM)))
+  const hidden = hiddenConfigs(params)
+
+  return (
+    <>
+      <h1>Dashboard</h1>
+      <p className="muted page-lead">The latest run of each config on one dataset, side by side.</p>
+      <QueryState
+        query={query}
+        label="the dashboard"
+        notFound={
+          <p>
+            No eval runs on that dataset. <Link to="/dashboard">Show the default dataset</Link>
+          </p>
+        }
+      >
+        {(dashboard) =>
+          dashboard.dataset === null ? (
+            <p className="muted">
+              No eval runs yet. Run one with <code>make eval CONFIG=…</code> and it shows up here.
+            </p>
+          ) : (
+            <div className="dashboard" aria-busy={query.isPlaceholderData}>
+              <div className="dashboard-toolbar">
+                <label htmlFor="dataset">Dataset</label>
+                <select
+                  id="dataset"
+                  name="dataset"
+                  className="form-input"
+                  translate="no"
+                  value={dashboard.dataset}
+                  // A new dataset has other configs, so what was hidden no longer applies.
+                  onChange={(event) => setParams({ [DATASET_PARAM]: event.target.value })}
+                >
+                  {dashboard.datasets.map((dataset) => (
+                    <option key={dataset} value={dataset}>
+                      {dataset}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <RunPicker
+                runs={dashboard.runs}
+                hidden={hidden}
+                onToggle={(config) => setParams(toggleConfig(params, config), { replace: true })}
+              />
+            </div>
+          )
+        }
+      </QueryState>
+    </>
+  )
+}

@@ -1,0 +1,27 @@
+import type { components } from './api/schema'
+
+export type DashboardRun = components['schemas']['EvalRunDetail']
+
+/** URL search params the dashboard keeps its view in, so a view can be shared. */
+export const DATASET_PARAM = 'dataset'
+export const HIDE_PARAM = 'hide' // comma-separated config names left out of the comparison
+
+export function hiddenConfigs(params: URLSearchParams): Set<string> {
+  return new Set((params.get(HIDE_PARAM) ?? '').split(',').filter(Boolean))
+}
+
+/** The params with `config` shown or hidden; drops `hide` once nothing is hidden. */
+export function toggleConfig(params: URLSearchParams, config: string): URLSearchParams {
+  const hidden = hiddenConfigs(params)
+  if (hidden.has(config)) hidden.delete(config)
+  else hidden.add(config)
+  const next = new URLSearchParams(params)
+  if (hidden.size) next.set(HIDE_PARAM, [...hidden].sort().join(','))
+  else next.delete(HIDE_PARAM)
+  return next
+}
+
+/** A run recorded from a working tree with uncommitted changes (`make eval` appends -dirty). */
+export function isDirty(run: DashboardRun): boolean {
+  return run.git_sha.endsWith('-dirty')
+}
