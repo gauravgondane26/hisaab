@@ -1,0 +1,38 @@
+# Alembic upgrade head, from the API image. Retries until Postgres accepts connections.
+# A Job's pod template is immutable: delete the finished Job before applying a new image
+# (`kubectl delete job migrate --ignore-not-found`); make kind-up does this (W5D31).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 10
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: migrate}
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: migrate
+          image: hisaab-api
+          imagePullPolicy: IfNotPresent
+          command: [alembic, -c, apps/api/alembic.ini, upgrade, head]
+          envFrom:
+            - configMapRef: {name: hisaab-config}
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: hisaab-secrets, key: POSTGRES_PASSWORD}
+            - name: DATABASE_URL
+              value: postgresql+psycopg://hisaab:$(POSTGRES_PASSWORD)@postgres:5432/hisaab
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}

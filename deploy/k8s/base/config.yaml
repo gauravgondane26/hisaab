@@ -1,0 +1,16 @@
+# Non-secret settings, read by api, worker and the migration job through envFrom.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hisaab-config
+data:
+  REDIS_URL: redis://redis:6379/0
+  # Overlays point these at their object store (local) or bucket (cloud).
+  S3_ENDPOINT: http://objectstore:9000
+  S3_BUCKET: hisaab-documents
+  LLM_PROVIDER: openai
+  CHEAP_MODEL: gpt-6-luna
+  STRONG_MODEL: gpt-6.1-sol
+  ESCALATION_THRESHOLD: "0.8"
+  MAX_DAILY_SPEND_USD: "1.00"
+  MAX_UPLOAD_BYTES: "10485760"

@@ -293,9 +293,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D30: Kustomize base
 
-- [ ] Deployments for `web`, `api`, `worker` with resource requests/limits and readiness/liveness probes (`/healthz`, `/readyz`; worker probe defined)
-- [ ] In-cluster Postgres and Redis, Services, ConfigMap, Secrets (templated, no real values)
-- [ ] Migration Job
+- [x] Deployments for `web`, `api`, `worker` with resource requests/limits and readiness/liveness probes (`/healthz`, `/readyz`; worker probe defined)
+- [x] In-cluster Postgres and Redis, Services, ConfigMap, Secrets (templated, no real values)
+- [x] Migration Job
 
 ### W5D31: Local overlay and kind
 
