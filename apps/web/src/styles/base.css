@@ -946,3 +946,64 @@ circle.ca-cascade { fill: #eb6834; }
   font-size: 14px;
   font-weight: 600;
 }
+
+/* Calibration chart (W6D40): one sequential-blue series, the ideal diagonal and the
+   escalation threshold as recessive reference lines. */
+.chart-picker {
+  margin-bottom: var(--space-sm);
+}
+
+.cal-bar {
+  fill: #2a78d6;
+}
+
+.chart-bar {
+  outline: none;
+}
+
+.chart-bar:hover .cal-bar,
+.chart-bar:focus-visible .cal-bar {
+  fill: #1c5cab;
+}
+
+.chart-bar:focus-visible .chart-hit {
+  stroke: var(--color-link);
+  stroke-width: 2;
+}
+
+.chart-count {
+  paint-order: stroke; /* halo where the diagonal crosses a count */
+  stroke: var(--color-canvas);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  fill: var(--color-body);
+  font-size: 11px;
+}
+
+.chart-ideal {
+  stroke: var(--color-hairline-strong);
+  stroke-width: 2;
+}
+
+.chart-threshold {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+}
+
+.key-bar {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #2a78d6;
+}
+
+.key-threshold {
+  width: 2px;
+  height: 12px;
+  background: var(--color-ink);
+}
+
+.calibration-table {
+  max-width: 900px;
+  margin-top: var(--space-sm);
+}

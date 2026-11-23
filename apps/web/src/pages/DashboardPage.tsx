@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { dashboardQuery } from '../api/queries'
 import AccuracyHeatmap, { AccuracyLegend } from '../components/AccuracyHeatmap'
+import CalibrationChart from '../components/CalibrationChart'
 import CostAccuracyChart from '../components/CostAccuracyChart'
 import DatasetSplit from '../components/DatasetSplit'
 import QueryState from '../components/QueryState'
@@ -73,6 +74,16 @@ export default function DashboardPage() {
                     .filter((run) => !hidden.has(run.config_name))
                     .map((run) => ({ key: run.config_name, header: run.config_name, run }))}
                 />
+              </section>
+              <section aria-labelledby="calibration-title">
+                <div className="section-head">
+                  <h2 id="calibration-title">Calibration</h2>
+                </div>
+                <p className="muted">
+                  Does confidence mean what it says? Fields grouped by confidence; a well
+                  calibrated run’s bars meet the diagonal, and bars below it are overconfident.
+                </p>
+                <CalibrationChart runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
               </section>
               <DatasetSplit datasets={dashboard.datasets} />
             </div>

@@ -43,11 +43,23 @@ const cheapFields = [
   { field_name: 'buyer_name', correct: { hits: 9, total: 20 } },
 ]
 
+const buckets = (counts: [number, number][]) =>
+  ['0', '0.5', '0.6', '0.7', '0.8', '0.9'].map((low, i) => ({
+    low,
+    high: ['0.5', '0.6', '0.7', '0.8', '0.9', '1.0'][i],
+    correct: { hits: counts[i][0], total: counts[i][1] },
+  }))
+
 const v1 = {
   datasets: ['synthetic-scan', 'synthetic-v1'],
   dataset: 'synthetic-v1',
   runs: [
-    run(45, 'cascade-0.6', { routing, fields: cascadeFields }),
+    run(45, 'cascade-0.6', {
+      routing,
+      fields: cascadeFields,
+      config: { name: 'cascade-0.6', threshold: '0.6' },
+      calibration: buckets([[12, 86], [0, 0], [20, 33], [10, 16], [69, 73], [28, 32]]),
+    }),
     run(30, 'cheap-only', { cost_per_document_usd: '0.000576', fields: cheapFields }),
   ],
 }
@@ -151,6 +163,24 @@ describe('dashboard', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'cheap-only' }))
     await waitFor(() => expect(within(chart).queryByLabelText(/^cheap-only:/)).toBeNull())
     expect(within(chart).getByLabelText(/^cascade-0.6: .*the knee$/)).toBeInTheDocument()
+  })
+
+  test('the calibration chart shows a run’s buckets against the diagonal', async () => {
+    stubApi({ '/eval/dashboard': { body: v1 } })
+    const { container } = renderRoute('/dashboard')
+
+    const chart = await screen.findByRole('group', { name: /^Calibration of cascade-0.6/ })
+    expect(within(chart).getByLabelText('Confidence 0.8–0.9: 69 of 73 fields correct (94.5%)')).toBeInTheDocument()
+    expect(within(chart).getByLabelText('Confidence 0.5–0.6: no fields')).toBeInTheDocument()
+    expect(within(chart).getByText('threshold 0.6')).toBeInTheDocument()
+    expect(container.querySelectorAll('.cal-bar')).toHaveLength(5) // the empty bucket draws no bar
+
+    const table = screen.getByRole('table', { name: 'Calibration buckets of cascade-0.6' })
+    expect(within(table).getByRole('row', { name: /Below 0.5/ })).toHaveTextContent('14.0% (12/86)')
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Run' }), { target: { value: 'cheap-only' } })
+    expect(await screen.findByRole('group', { name: /^Calibration of cheap-only/ })).toBeInTheDocument()
+    expect(screen.queryByText(/^threshold/)).toBeNull() // single tier: no escalation threshold
   })
 
   test('the dataset split puts one config side by side on every dataset', async () => {
