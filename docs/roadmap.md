@@ -335,7 +335,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D37: Dashboard layout
 
-- [ ] Dashboard route and layout per `DESIGN.md`; run picker
+- [x] Dashboard route and layout per `DESIGN.md`; run picker
 
 ### W6D38: Per-field accuracy view
 

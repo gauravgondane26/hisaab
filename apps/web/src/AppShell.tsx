@@ -14,6 +14,9 @@ export default function AppShell() {
           <NavLink to="/" end className="nav-link">
             Queue
           </NavLink>
+          <NavLink to="/dashboard" className="nav-link">
+            Dashboard
+          </NavLink>
           <NavLink to="/eval" className="nav-link">
             Eval runs
           </NavLink>

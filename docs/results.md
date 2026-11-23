@@ -4,27 +4,27 @@ Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=ev
 
 ## Summary so far
 
-| Run | Config | OCR | GSTIN repair | Dataset | Scalar accuracy | Document accuracy | Cost / doc |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `cheap-only` | raw Tesseract | no | synthetic-v1 (20) | 82.7% | 30.0% | $0.000593 |
-| 3 | `cheap-only-norepair` | + line removal | no | synthetic-v1 (20) | 92.7% | 40.0% | $0.000579 |
-| 2 | `cheap-only` | + line removal | yes | synthetic-v1 (20) | **97.3%** | **85.0%** | $0.000654 |
-| 4 | `cheap-only-heldout` | + line removal | yes | synthetic-heldout (12, never tuned on) | **97.7%** | **91.7%** | $0.000485 |
-| 5 | `strong-only` | + line removal | yes | synthetic-v1 (20) | 97.3% | 85.0% | $0.007213 |
-| 10 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **99.1%** | **90.0%** | $0.000473 |
-| 11 | `cheap-only-heldout` | + line removal + row reading (psm 4) | yes | synthetic-heldout (12) | **97.7%** | **91.7%** | $0.000364 |
-| 12 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | 99.1% | 90.0% | $0.007099 |
-| 13 | `cheap-only`, 2 samples for confidence | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | 99.1% | 90.0% | $0.001134 |
-| 14 | `cascade-0.6` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.001999 |
-| 15 | `cascade-0.7` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.001725 |
-| 16 | `cascade-0.8` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.003088 |
-| 17 | `cascade-0.9` | + line removal + row reading (psm 4) | yes | synthetic-v1 (20) | **100.0%** | **100.0%** | $0.003016 |
-| 18 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-scan (20) | 99.1% | 90.0% | $0.001238 |
-| 20 | `cascade-0.6` | + line removal + row reading (psm 4) | yes | synthetic-scan (20) | 99.1% | 90.0% | $0.003974 |
-| 22 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-scan (20) | 99.1% | 90.0% | $0.007214 |
-| 19 | `cheap-only` | + line removal + row reading (psm 4) | yes | synthetic-heavy (20) | 54.5% | 5.0% | $0.001874 |
-| 21 | `cascade-0.6` | + line removal + row reading (psm 4) | yes | synthetic-heavy (20) | 56.4% | 10.0% | $0.010095 |
-| 23 | `strong-only` | + line removal + row reading (psm 4) | yes | synthetic-heavy (20) | 53.2% | 5.0% | $0.008264 |
+| Run | Config                                 | OCR                                  | GSTIN repair | Dataset                                | Scalar accuracy | Document accuracy | Cost / doc |
+| --- | -------------------------------------- | ------------------------------------ | ------------ | -------------------------------------- | --------------- | ----------------- | ---------- |
+| 1   | `cheap-only`                           | raw Tesseract                        | no           | synthetic-v1 (20)                      | 82.7%           | 30.0%             | $0.000593  |
+| 3   | `cheap-only-norepair`                  | + line removal                       | no           | synthetic-v1 (20)                      | 92.7%           | 40.0%             | $0.000579  |
+| 2   | `cheap-only`                           | + line removal                       | yes          | synthetic-v1 (20)                      | **97.3%**       | **85.0%**         | $0.000654  |
+| 4   | `cheap-only-heldout`                   | + line removal                       | yes          | synthetic-heldout (12, never tuned on) | **97.7%**       | **91.7%**         | $0.000485  |
+| 5   | `strong-only`                          | + line removal                       | yes          | synthetic-v1 (20)                      | 97.3%           | 85.0%             | $0.007213  |
+| 10  | `cheap-only`                           | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | **99.1%**       | **90.0%**         | $0.000473  |
+| 11  | `cheap-only-heldout`                   | + line removal + row reading (psm 4) | yes          | synthetic-heldout (12)                 | **97.7%**       | **91.7%**         | $0.000364  |
+| 12  | `strong-only`                          | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | 99.1%           | 90.0%             | $0.007099  |
+| 13  | `cheap-only`, 2 samples for confidence | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | 99.1%           | 90.0%             | $0.001134  |
+| 14  | `cascade-0.6`                          | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | **100.0%**      | **100.0%**        | $0.001999  |
+| 15  | `cascade-0.7`                          | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | **100.0%**      | **100.0%**        | $0.001725  |
+| 16  | `cascade-0.8`                          | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | **100.0%**      | **100.0%**        | $0.003088  |
+| 17  | `cascade-0.9`                          | + line removal + row reading (psm 4) | yes          | synthetic-v1 (20)                      | **100.0%**      | **100.0%**        | $0.003016  |
+| 18  | `cheap-only`                           | + line removal + row reading (psm 4) | yes          | synthetic-scan (20)                    | 99.1%           | 90.0%             | $0.001238  |
+| 20  | `cascade-0.6`                          | + line removal + row reading (psm 4) | yes          | synthetic-scan (20)                    | 99.1%           | 90.0%             | $0.003974  |
+| 22  | `strong-only`                          | + line removal + row reading (psm 4) | yes          | synthetic-scan (20)                    | 99.1%           | 90.0%             | $0.007214  |
+| 19  | `cheap-only`                           | + line removal + row reading (psm 4) | yes          | synthetic-heavy (20)                   | 54.5%           | 5.0%              | $0.001874  |
+| 21  | `cascade-0.6`                          | + line removal + row reading (psm 4) | yes          | synthetic-heavy (20)                   | 56.4%           | 10.0%             | $0.010095  |
+| 23  | `strong-only`                          | + line removal + row reading (psm 4) | yes          | synthetic-heavy (20)                   | 53.2%           | 5.0%              | $0.008264  |
 
 Runs 1–4, 10, 11, 13, 18, 19 use `gpt-6-luna` (cheap tier), runs 5, 12, 22, 23 `gpt-6.1-sol` (strong tier), runs 14–17, 20, 21 both; all use prompt `extract-v1`, and the cascade's strong calls use `extract-v1-escalate`. Runs 2–4 are at git `6e2fcaf`, run 5 at `9b273da`, runs 10–11 at `015eccf`, run 12 at `8e5ff08`, run 13 at `02fdc0b`, runs 14–17 at `c413b8c`, runs 18–23 at `9a13cb6` (runs 10–23 use OCR `tesseract-5.3.0+lines.14cd4302+psm4`). Runs 12–17 are recorded as `-dirty` because of one uncommitted, unrelated `.gitignore` line (local handoff folders); no code differed from the cited commit. Runs 18–23 are clean. Runs 6–9 were deleted: 6–7 silently used a stale eval image (see W2D8b below), and 8–9 were re-run as 10–11 so the cited commit exists.
 
@@ -40,7 +40,7 @@ Latest run of each config on each dataset (`make plot` redraws it from `eval_run
 - **`synthetic-scan`: `cheap-only`** ($0.0012/doc, 99.1%). Every config ties on accuracy, so the cheapest wins. `cascade-0.6` costs 3.2× more and fixes nothing. What it adds is flagging: 7 documents to review and 1 silent error, where cheap-only has 9 silent errors (2 fields and 7 line-item lists) and flags none.
 - **`synthetic-heavy`: no knee.** Everything lands at 53–56%; the cascade is the most expensive point and the strong tier is the least accurate. The OCR text, not the model, is the limit.
 
-**Verdict (draft).** Measured against strong-only, the cascade does what the thesis says: on clean and ordinarily scanned invoices `cascade-0.6/0.7` matches or beats strong-only's accuracy (100% vs 99.1% on `synthetic-v1`, 99.1% vs 99.1% on `synthetic-scan`) at 24–55% of its cost. But that comparison flatters it, because the cheap tier alone also matches strong-only on every set, at 16–23% of the cost. So the saving comes from the cheap model, not from the cascade. Against cheap-only, the cascade *adds* cost (1.5–5.4×) for +0.9 points on `synthetic-v1` (two GSTINs fixed by telling the strong tier why they failed), none on `synthetic-scan`, and +1.9 on `synthetic-heavy` (to 56%). Its real value is routing errors to a human (silent errors 3 → 0 on `synthetic-v1`, 9 → 1 on `synthetic-scan`), and on bad scans it loses even that (73 errors pass unflagged, mostly missing values that score as confident). On 60 synthetic invoices, the honest claim is: *a cheap model with deterministic validators matches a strong model at a fifth of the cost; escalating with the failure reason fixes checksum-detectable errors; everything else is a review-routing problem, and bad OCR defeats every model.* By PLAN.md section 13, "saves meaningful cost at near-equal accuracy" is only true against a baseline the cheap tier already matches, so this draft reads Gate 1 as **not clearly passed** and leaves the decision (continue, or re-plan weeks 3–5 toward explaining why) to the project owner.
+**Verdict (draft).** Measured against strong-only, the cascade does what the thesis says: on clean and ordinarily scanned invoices `cascade-0.6/0.7` matches or beats strong-only's accuracy (100% vs 99.1% on `synthetic-v1`, 99.1% vs 99.1% on `synthetic-scan`) at 24–55% of its cost. But that comparison flatters it, because the cheap tier alone also matches strong-only on every set, at 16–23% of the cost. So the saving comes from the cheap model, not from the cascade. Against cheap-only, the cascade _adds_ cost (1.5–5.4×) for +0.9 points on `synthetic-v1` (two GSTINs fixed by telling the strong tier why they failed), none on `synthetic-scan`, and +1.9 on `synthetic-heavy` (to 56%). Its real value is routing errors to a human (silent errors 3 → 0 on `synthetic-v1`, 9 → 1 on `synthetic-scan`), and on bad scans it loses even that (73 errors pass unflagged, mostly missing values that score as confident). On 60 synthetic invoices, the honest claim is: _a cheap model with deterministic validators matches a strong model at a fifth of the cost; escalating with the failure reason fixes checksum-detectable errors; everything else is a review-routing problem, and bad OCR defeats every model._ By PLAN.md section 13, "saves meaningful cost at near-equal accuracy" is only true against a baseline the cheap tier already matches, so this draft reads Gate 1 as **not clearly passed** and leaves the decision (continue, or re-plan weeks 3–5 toward explaining why) to the project owner.
 
 **Decision (2026-11-18, project owner): option C, a middle path** ([decision 010](decisions/010-gate1-middle-path.md)). The build order stays. The known confidence flaws (confident nulls, circular OCR agreement, a second cheap sample that never changed routing) are fixed as part of W3D19–W3D20 calibration and measured on `synthetic-v1` plus fresh noisy held-out sets. Gate 1 is re-run at the end of Week 3 and this verdict updated with whatever it shows.
 
@@ -48,19 +48,20 @@ Latest run of each config on each dataset (`make plot` redraws it from `eval_run
 
 Same question, after decision 012 (missing values fail their check, the OCR signal is Tesseract's word confidence, the cheap tier asks once). Scalar field accuracy, cost per document, and wrong values that nothing flagged for review. All runs at `cc6e8ba`, except strong-only (runs 12, 22, 23), which the confidence changes don't touch.
 
-| Dataset | cheap-only | cascade-0.7 | strong-only |
-| --- | --- | --- | --- |
-| `synthetic-v1` | 99.1%, $0.00058 (run 30) | **100%**, $0.00311, 0 unflagged, review 4.2% of fields (run 35) | 99.1%, $0.00710 (run 12) |
-| `synthetic-scan` | 99.1%, $0.00066 (run 31) | 99.1%, $0.00408, 1 unflagged, review 9.2% (run 36) | 99.1%, $0.00721 (run 22) |
-| `synthetic-heavy` | 57.7%, $0.00101 (run 32) | 57.3%, $0.00957, 17 unflagged, review 50.8% (run 38) | 53.2%, $0.00826 (run 23) |
-| `synthetic-scan-heldout` | 93.6%, $0.00074 (run 33) | 95.5%, $0.00666, 2 unflagged, review 15.4% (run 37) | 93.6%, $0.00749 (run 40) |
-| `synthetic-heavy-heldout` | 40.5%, $0.00099 (run 34) | 36.8%, $0.01013, 19 unflagged, review 63.8% (run 41) | 40.0%, $0.00762 (run 42) |
+| Dataset                   | cheap-only               | cascade-0.7                                                     | strong-only              |
+| ------------------------- | ------------------------ | --------------------------------------------------------------- | ------------------------ |
+| `synthetic-v1`            | 99.1%, $0.00058 (run 30) | **100%**, $0.00311, 0 unflagged, review 4.2% of fields (run 35) | 99.1%, $0.00710 (run 12) |
+| `synthetic-scan`          | 99.1%, $0.00066 (run 31) | 99.1%, $0.00408, 1 unflagged, review 9.2% (run 36)              | 99.1%, $0.00721 (run 22) |
+| `synthetic-heavy`         | 57.7%, $0.00101 (run 32) | 57.3%, $0.00957, 17 unflagged, review 50.8% (run 38)            | 53.2%, $0.00826 (run 23) |
+| `synthetic-scan-heldout`  | 93.6%, $0.00074 (run 33) | 95.5%, $0.00666, 2 unflagged, review 15.4% (run 37)             | 93.6%, $0.00749 (run 40) |
+| `synthetic-heavy-heldout` | 40.5%, $0.00099 (run 34) | 36.8%, $0.01013, 19 unflagged, review 63.8% (run 41)            | 40.0%, $0.00762 (run 42) |
 
 cascade-0.8 for comparison: `synthetic-scan` 99.1%, $0.00581, 0 unflagged, 13.8% escalated (run 39); `synthetic-heavy` 56.4%, $0.01124, 11 unflagged, review 57.5% (run 43). On ordinary scans it closes the last unflagged error for 1.4× the cost of 0.7; on bad scans it flags 6 more errors and costs more than strong-only.
 
 The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong values passing unflagged are the same at 0.7 and 0.8 on clean and ordinary scans, while 0.8 doubles the escalations on clean invoices. 0.9 now escalates nearly every field, because one cheap sample tops out near 0.9.
 
 **What changed since the first Gate 1.**
+
 - **The cheap tier halved in cost at the same accuracy** (one sample): $0.00058 per clean invoice, 1/12 of strong-only.
 - **Confidence now catches errors.** On bad scans, wrong values nothing flagged fell from 73 (run 21, old confidence) to 17 (run 38). From the stored signals, sending everything under 0.7 straight to review with no strong tier would leave 0 / 1 / 12 / 2 unflagged on v1 / scan / heavy / scan-heldout.
 - **The cascade still doesn't add much accuracy over cheap-only:** +0.9 points on clean invoices and +1.9 on held-out scans, for 5–9× the cheap cost. On bad scans it costs more than strong-only and adds nothing, because the OCR text is the limit.
@@ -70,6 +71,33 @@ The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong val
 **Decision (2026-11-19, project owner): option A.** Adopt that headline and continue to Week 4 (the review UI) as planned ([decision 013](decisions/013-gate1-rerun-headline.md)).
 
 The held-out runs finished the table without changing the picture. Strong-only matches cheap-only on held-out scans (93.6%) at 10× the cost. On held-out bad scans no config passes 41%: the OCR text is the limit, and the cascade (run 41) costs the most there.
+
+## Stale cascades re-run under decision 012 (W6D36)
+
+The dashboard compares the latest run of each config. Five of them predated decision 012 (one
+cheap sample, `expected_fields`, OCR confidence), so they were re-run on commit `a6695c2`:
+
+| Run | Config         | Dataset         | Scalar accuracy | Document accuracy | Cost / doc | Fields escalated | Documents to review | Wrong, not flagged | Replaces |
+| --- | -------------- | --------------- | --------------- | ----------------- | ---------- | ---------------- | ------------------- | ------------------ | -------- |
+| 45  | `cascade-0.6` | synthetic-v1    | 100.0%          | 100.0%            | $0.001391  | 4/240            | 1/20                | 0                  | 14       |
+| 46  | `cascade-0.8` | synthetic-v1    | 100.0%          | 100.0%            | $0.004588  | 20/240           | 14/20               | 0                  | 16       |
+| 47  | `cascade-0.9` | synthetic-v1    | 99.5%           | 95.0%             | $0.008099  | 193/240          | 20/20               | 0                  | 17       |
+| 48  | `cascade-0.6` | synthetic-scan  | 99.1%           | 90.0%             | $0.003070  | 15/240           | 6/20                | 1                  | 20       |
+| 49  | `cascade-0.6` | synthetic-heavy | 60.9%           | 10.0%             | $0.007784  | 100/240          | 18/20               | 27                 | 21       |
+
+Runs 48 and 49 record `a6695c2-dirty`: while they ran, an editor's Markdown formatter rewrote
+this file (table padding, emphasis style, line endings). No code changed, so both ran exactly
+`a6695c2`; they are cited with this note rather than re-run.
+
+- **On clean invoices `cascade-0.6` now beats strong-only for a fifth of the price:** 100% vs
+  99.1% at $0.0014 vs $0.0071 per document, sending 1 of 20 documents to review.
+- **0.9 escalates almost everything** (193 of 240 fields) and costs more than strong-only.
+- **On heavy noise a lower threshold flags less:** `cascade-0.6` lets 27 wrong fields through
+  unflagged where 0.8 lets 11 (run 43). The threshold trades review load against silent errors,
+  and that trade only bites on bad scans.
+
+The Gate 1 headline (decision 013) is unchanged here; these runs only bring the dashboard's
+comparison onto one confidence setup.
 
 ## Kubernetes demo: scale out, kill a worker, exactly once (W5D34)
 
@@ -105,15 +133,16 @@ How the run was made: `make eval` rebuilds the eval image, and that rebuild fail
 Actual accuracy of the cheap tier's fields, bucketed by the confidence it gave them (the confidence the cascade routes on). Routed fields only: 11 scalars plus line items once, so 240 per run. Reprint any run's table with `python -m eval.runner report --run-id N` or `GET /eval/runs/{id}`.
 
 | Confidence | `synthetic-v1` (run 13) | `synthetic-scan` (run 18) | `synthetic-heavy` (run 19) |
-| --- | --- | --- | --- |
-| below 0.5 | 0/1 | 0/6 (0%) | 0/24 (0%) |
-| 0.5–0.6 | 1/3 | 11/13 (85%) | 12/37 (32%) |
-| 0.6–0.7 | none | none | none |
-| 0.7–0.8 | 4/4 | 2/2 | **9/57 (16%)** |
-| 0.8–0.9 | none | none | 2/8 (25%) |
-| 0.9–1.0 | 232/232 (100%) | 218/219 (99.5%) | 104/114 (91%) |
+| ---------- | ----------------------- | ------------------------- | -------------------------- |
+| below 0.5  | 0/1                     | 0/6 (0%)                  | 0/24 (0%)                  |
+| 0.5–0.6    | 1/3                     | 11/13 (85%)               | 12/37 (32%)                |
+| 0.6–0.7    | none                    | none                      | none                       |
+| 0.7–0.8    | 4/4                     | 2/2                       | **9/57 (16%)**             |
+| 0.8–0.9    | none                    | none                      | 2/8 (25%)                  |
+| 0.9–1.0    | 232/232 (100%)          | 218/219 (99.5%)           | 104/114 (91%)              |
 
 **Findings.**
+
 - **High confidence holds up:** 0.9–1.0 is 100% and 99.5% correct on clean and ordinary scans, and still 91% on bad scans.
 - **The middle of the scale lies on bad scans.** Fields scored 0.7–0.8 are right only 16% of the time (57 fields), worse than the 0.5–0.6 bucket (32%), so confidence isn't even monotonic. 0.7 is exactly "every validator passed and both samples agree, but the value isn't in the OCR text" (0.5 + 0.2). That is the confident-null trap from Gate 1: a missing value passes every validator that applies to it.
 - **The scale is lumpy, not continuous.** The score is a weighted sum of three near-binary signals, so only a handful of values occur and some buckets stay empty. Each bucket is really one combination of signals.
@@ -130,20 +159,20 @@ Two new measurement sets (never tuned on), 20 invoices each across all four layo
 
 With `synthetic-v1` that's 60 documents. Each set is reported on its own:
 
-| | v1: cheap | v1: cascade-0.6 | v1: strong | scan: cheap | scan: cascade-0.6 | scan: strong | heavy: cheap | heavy: cascade-0.6 | heavy: strong |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Run | 13 | 14 | 12 | 18 | 20 | 22 | 19 | 21 | 23 |
-| Scalar field accuracy | 99.1% | **100%** | 99.1% | 99.1% | 99.1% | 99.1% | 54.5% | 56.4% | 53.2% |
-| Line item count correct | 95% | 95% | 85% | 65% | 70% | 70% | 35% | 20% | 20% |
-| Cost per document | $0.00113 | $0.00200 | $0.00710 | $0.00124 | $0.00397 | $0.00721 | $0.00187 | $0.01010 | $0.00826 |
-| Documents escalated | – | 3/20 | – | – | 8/20 | – | – | 18/20 | – |
-| Documents needing review | – | 1/20 | – | – | 7/20 | – | – | 17/20 | – |
-| Wrong and not flagged | – | 0 | – | – | 1 | – | – | 73 | – |
+|                          | v1: cheap | v1: cascade-0.6 | v1: strong | scan: cheap | scan: cascade-0.6 | scan: strong | heavy: cheap | heavy: cascade-0.6 | heavy: strong |
+| ------------------------ | --------- | --------------- | ---------- | ----------- | ----------------- | ------------ | ------------ | ------------------ | ------------- |
+| Run                      | 13        | 14              | 12         | 18          | 20                | 22           | 19           | 21                 | 23            |
+| Scalar field accuracy    | 99.1%     | **100%**        | 99.1%      | 99.1%       | 99.1%             | 99.1%        | 54.5%        | 56.4%              | 53.2%         |
+| Line item count correct  | 95%       | 95%             | 85%        | 65%         | 70%               | 70%          | 35%          | 20%                | 20%           |
+| Cost per document        | $0.00113  | $0.00200        | $0.00710   | $0.00124    | $0.00397          | $0.00721     | $0.00187     | $0.01010           | $0.00826      |
+| Documents escalated      | –         | 3/20            | –          | –           | 8/20              | –            | –            | 18/20              | –             |
+| Documents needing review | –         | 1/20            | –          | –           | 7/20              | –            | –            | 17/20              | –             |
+| Wrong and not flagged    | –         | 0               | –          | –           | 1                 | –            | –            | 73                 | –             |
 
 What the new sets show:
 
 - **On ordinary scans nothing beats the cheap tier.** All three configs score 99.1% on `synthetic-scan`. What noise breaks is line items (OCR loses table rows; neither model can rebuild them from the same text) and one IGST that OCR dropped entirely. The cascade correctly sends all of these to review but fixes none, at 3.2× cheap-only's cost.
-- **On bad scans no model helps.** `synthetic-heavy` scores 53–56% whatever reads it; the strong tier alone is slightly *worse* than the cheap tier. The information is gone from the OCR text before any model sees it.
+- **On bad scans no model helps.** `synthetic-heavy` scores 53–56% whatever reads it; the strong tier alone is slightly _worse_ than the cheap tier. The information is gone from the OCR text before any model sees it.
 - **On bad scans the cascade costs more than strong-only and still lets most errors through.** 18 of 20 documents escalate, each with many fields, so the strong call (the full OCR text plus long notes and many fields out) averages $0.0092 per document, more than a plain strong-only extraction ($0.0083). And 73 wrong values go out unflagged.
 - **Why the cascade can't see these errors: missing values look confident.** About two thirds of the heavy-set errors are nulls (OCR lost the value; the model correctly says it isn't there). A null passes every validator that applies to it (only four fields are required), both cheap samples agree on it, and it scores 0.7, above a 0.6 threshold. The rest are wrong values copied from garbled OCR that "match" the OCR text, the same failure as one silent `seller_name` error on `synthetic-scan` ("oer Agencies" for "Mistry Agencies", under a stamp, at confidence 1.0). Fixing either is a change to the routing rules; it's proposed for a decision, not made here, because these sets are for measuring, not tuning.
 - **Not yet run** (daily spend cap; each run checked its worst case against the remaining budget before starting): `cascade-0.7`, `0.8` and `0.9` on both new sets. On `synthetic-v1`, 0.7 escalated exactly what 0.6 did, and 0.8/0.9 cost more for no accuracy.
@@ -152,16 +181,16 @@ What the new sets show:
 
 Cascade = cheap tier (2 samples) → escalate fields touched by a failed validator or below the threshold, with the reasons (decision 007) → strong tier for those fields only → re-validate → review whatever is still uncertain.
 
-| | cheap-only (run 13) | cascade-0.6 (14) | cascade-0.7 (15) | cascade-0.8 (16) | cascade-0.9 (17) | strong-only (run 12) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Scalar field accuracy | 99.1% | **100%** | **100%** | **100%** | **100%** | 99.1% |
-| Line item count correct | 95% | 95% | 95% | 90% | 90% | 85% |
-| Cost per document | $0.00113 | $0.00200 | $0.00173 | $0.00309 | $0.00302 | $0.00710 |
-| Fields escalated | – | 1.7% | 1.7% | 3.3% | 3.3% | – |
-| Documents with any escalation | – | 3/20 | 3/20 | 7/20 | 7/20 | – |
-| Fields sent to review | – | 0.8% | 1.7% | 3.8% | 3.8% | – |
-| Documents needing review | – | 1/20 | 3/20 | 7/20 | 7/20 | – |
-| Wrong and not flagged for review | 2 GSTINs, 1 line-item list | 0 | 0 | 0 | 0 | – |
+|                                  | cheap-only (run 13)        | cascade-0.6 (14) | cascade-0.7 (15) | cascade-0.8 (16) | cascade-0.9 (17) | strong-only (run 12) |
+| -------------------------------- | -------------------------- | ---------------- | ---------------- | ---------------- | ---------------- | -------------------- |
+| Scalar field accuracy            | 99.1%                      | **100%**         | **100%**         | **100%**         | **100%**         | 99.1%                |
+| Line item count correct          | 95%                        | 95%              | 95%              | 90%              | 90%              | 85%                  |
+| Cost per document                | $0.00113                   | $0.00200         | $0.00173         | $0.00309         | $0.00302         | $0.00710             |
+| Fields escalated                 | –                          | 1.7%             | 1.7%             | 3.3%             | 3.3%             | –                    |
+| Documents with any escalation    | –                          | 3/20             | 3/20             | 7/20             | 7/20             | –                    |
+| Fields sent to review            | –                          | 0.8%             | 1.7%             | 3.8%             | 3.8%             | –                    |
+| Documents needing review         | –                          | 1/20             | 3/20             | 7/20             | 7/20             | –                    |
+| Wrong and not flagged for review | 2 GSTINs, 1 line-item list | 0                | 0                | 0                | 0                | –                    |
 
 What happened, field by field:
 
@@ -176,12 +205,12 @@ What happened, field by field:
 
 ## Both baselines on current OCR (W2D9)
 
-| | cheap-only (run 10) | strong-only (run 12) |
-| --- | --- | --- |
-| Scalar field accuracy | 218/220 (99.1%) | 218/220 (99.1%) |
-| Document accuracy | 18/20 (90.0%) | 18/20 (90.0%) |
-| Line item count correct | 19/20 (95.0%) | 17/20 (85.0%) |
-| Cost per document | $0.000473 | $0.007099 (15.0×) |
+|                         | cheap-only (run 10) | strong-only (run 12) |
+| ----------------------- | ------------------- | -------------------- |
+| Scalar field accuracy   | 218/220 (99.1%)     | 218/220 (99.1%)      |
+| Document accuracy       | 18/20 (90.0%)       | 18/20 (90.0%)        |
+| Line item count correct | 19/20 (95.0%)       | 17/20 (85.0%)        |
+| Cost per document       | $0.000473           | $0.007099 (15.0×)    |
 
 Both tiers miss the same two scalar fields: `seller_gstin` on `0002` and `0015`, where the OCR text itself is wrong (`O0O7EDRPEO846V7ZF`, `LYHWCAY1558Z4ZM`) and both models copy it as printed. On line items the strong tier is worse: it misses `0012` like the cheap tier, plus `0003` and `0015`. **On synthetic-v1 the cascade has no accuracy to gain over cheap-only with the current prompt and OCR text; the only headroom is the two GSTINs, which need escalation to bring something new (the failure reason, or different evidence), not just a stronger model.**
 
@@ -189,12 +218,12 @@ Both tiers miss the same two scalar fields: `seller_gstin` on `0002` and `0015`,
 
 Run 13 (git `02fdc0b`) is cheap-only with per-field confidence (decision 006): the cheap model answers twice so `model_signal` can measure agreement, which raises cost per document from $0.000473 (run 10) to $0.001134. Accuracy is unchanged (the first answer is the one scored). All 260 checks (11 scalar fields plus line-item count and sum, 20 documents) by confidence:
 
-| Confidence | Checks | Correct |
-| --- | --- | --- |
-| 1.0 | 248 | 248 (100%) |
-| 0.7 | 7 | 7 (100%) |
-| 0.5 | 3 | 1 |
-| 0.0 | 2 | 0 |
+| Confidence | Checks | Correct    |
+| ---------- | ------ | ---------- |
+| 1.0        | 248    | 248 (100%) |
+| 0.7        | 7      | 7 (100%)   |
+| 0.5        | 3      | 1          |
+| 0.0        | 2      | 0          |
 
 Every error scores 0.5 or less: the two OCR-garbled seller GSTINs (checksum fails; found in OCR; samples agree → 0.5) and `0012`'s line items (sum check fails, items not all in OCR, samples disagree → 0.0). The 0.7s are correct values the OCR matcher couldn't find (one GSTIN with an OCR-inserted character, three invoices' line items). At an escalation threshold of 0.8, 12 of 260 checks (4.6%) would escalate and all 4 errors would be among them. The catch is in the baselines above: the strong tier gets the same GSTINs wrong, so catching an error is not the same as fixing it. Twenty easy synthetic invoices make this a sanity check, not a calibration; the real calibration table comes in W3 on the larger dataset.
 
@@ -202,22 +231,22 @@ Every error scores 0.5 or less: the two OCR-garbled seller GSTINs (checksum fail
 
 Tesseract's default page segmentation (mode 3) read some bordered tables column by column and dropped the compact layout's seller/buyer lines. Mode 4 ("single column of variable-size text") reads rows left to right. A new `rows` group in `eval.ocr_recall` counts a line item only if its description, quantity and amount land on one OCR line:
 
-| Set | Mode 3: rows | Mode 4: rows | Mode 6: rows |
-| --- | --- | --- | --- |
-| synthetic-v1 / classic | 35% | **100%** | 100% |
-| synthetic-v1 / compact | 74% | **80%** (header 92% → 100%) | 23% (line items collapse to 51%) |
-| synthetic-v1 / modern | 100% | 100% | 100% |
-| synthetic-heldout / bordered | 52% | **90%** | 96% |
+| Set                          | Mode 3: rows | Mode 4: rows                | Mode 6: rows                     |
+| ---------------------------- | ------------ | --------------------------- | -------------------------------- |
+| synthetic-v1 / classic       | 35%          | **100%**                    | 100%                             |
+| synthetic-v1 / compact       | 74%          | **80%** (header 92% → 100%) | 23% (line items collapse to 51%) |
+| synthetic-v1 / modern        | 100%         | 100%                        | 100%                             |
+| synthetic-heldout / bordered | 52%          | **90%**                     | 96%                              |
 
 Mode 6 reads bordered tables slightly better but breaks the compact layout, so mode 4 is the default. Removing dashed/dotted borders too was tried and not adopted: joining dash gaps also erased slivers of every text line (recall below 25%).
 
-| | synthetic-v1, before (run 2) | synthetic-v1, after (run 10) | held-out, before (run 4) | held-out, after (run 11) |
-| --- | --- | --- | --- | --- |
-| Scalar field accuracy | 97.3% | **99.1%** | 97.7% | 97.7% |
-| Document accuracy | 85.0% | **90.0%** | 91.7% | 91.7% |
-| Line item count correct | 80.0% | **95.0%** | 83.3% | **91.7%** |
-| `seller_name` / `buyer_name` | 95% / 95% | **100% / 100%** | 100% / 100% | 100% / 100% |
-| Cost per document | $0.000654 | $0.000473 | $0.000485 | $0.000364 |
+|                              | synthetic-v1, before (run 2) | synthetic-v1, after (run 10) | held-out, before (run 4) | held-out, after (run 11) |
+| ---------------------------- | ---------------------------- | ---------------------------- | ------------------------ | ------------------------ |
+| Scalar field accuracy        | 97.3%                        | **99.1%**                    | 97.7%                    | 97.7%                    |
+| Document accuracy            | 85.0%                        | **90.0%**                    | 91.7%                    | 91.7%                    |
+| Line item count correct      | 80.0%                        | **95.0%**                    | 83.3%                    | **91.7%**                |
+| `seller_name` / `buyer_name` | 95% / 95%                    | **100% / 100%**              | 100% / 100%              | 100% / 100%              |
+| Cost per document            | $0.000654                    | $0.000473                    | $0.000485                | $0.000364                |
 
 By layout (run 10): classic 100%, modern 98.7%, compact 98.5% (was 92.4%). What's left on synthetic-v1: two seller GSTINs and one invoice's line items; on the held-out set, one invoice's totals.
 
@@ -225,12 +254,12 @@ By layout (run 10): classic 100%, modern 98.7%, compact 98.5% (was 92.4%). What'
 
 ## Both baselines (W2D8)
 
-| | cheap-only (run 2) | strong-only (run 5) |
-| --- | --- | --- |
-| Scalar field accuracy | 214/220 (97.3%) | 214/220 (97.3%) |
-| Document accuracy | 17/20 (85.0%) | 17/20 (85.0%) |
-| Line item count correct | 16/20 (80.0%) | 14/20 (70.0%) |
-| Cost per document | $0.000654 | $0.007213 (11.0×) |
+|                         | cheap-only (run 2) | strong-only (run 5) |
+| ----------------------- | ------------------ | ------------------- |
+| Scalar field accuracy   | 214/220 (97.3%)    | 214/220 (97.3%)     |
+| Document accuracy       | 17/20 (85.0%)      | 17/20 (85.0%)       |
+| Line item count correct | 16/20 (80.0%)      | 14/20 (70.0%)       |
+| Cost per document       | $0.000654          | $0.007213 (11.0×)   |
 
 Per field, the two runs are identical: `seller_name`, `buyer_name` 95%; `seller_gstin` 85%; `buyer_gstin` 95%; everything else 100%. **The strong tier gets exactly the same scalar fields wrong, at 11 times the cost.**
 
@@ -248,23 +277,23 @@ Decision 005. Two changes, measured separately.
 
 **OCR recall** (share of true values that appear in the OCR text at all; free, no model calls, `python -m eval.ocr_recall`):
 
-| Set | Raw Tesseract | + table-line removal |
-| --- | --- | --- |
-| synthetic-v1 / classic (bordered) | 51.4% | **97.2%** |
-| synthetic-v1 / modern | 96.6% | 95.8%¹ |
-| synthetic-v1 / compact | 90.2% | 90.2% |
-| synthetic-heldout / bordered (varied styles, measured once) | 78.0% | **90.2%** |
-| external / Kaggle (8 third-party invoices, thin grey borders) | 100% | 100% |
+| Set                                                           | Raw Tesseract | + table-line removal |
+| ------------------------------------------------------------- | ------------- | -------------------- |
+| synthetic-v1 / classic (bordered)                             | 51.4%         | **97.2%**            |
+| synthetic-v1 / modern                                         | 96.6%         | 95.8%¹               |
+| synthetic-v1 / compact                                        | 90.2%         | 90.2%                |
+| synthetic-heldout / bordered (varied styles, measured once)   | 78.0%         | **90.2%**            |
+| external / Kaggle (8 third-party invoices, thin grey borders) | 100%          | 100%                 |
 
 ¹ Not a real regression: raw Tesseract read one GSTIN as `O09YQYTC3027C7ZV` (wrong, but containing the true value as a substring); with line removal it reads `O9YQYTC3027C7ZV` (one look-alike off, which the GSTIN repair fixes).
 
 **Extraction accuracy by layout** (synthetic-v1, scalar fields):
 
-| Layout | Run 1: baseline | Run 3: + line removal | Run 2: + GSTIN repair |
-| --- | --- | --- | --- |
-| classic (bordered) | 68.8% | 96.1% | **100.0%** |
-| modern | 93.5% | 93.5% | **98.7%** |
-| compact | 86.4% | 87.9% | **92.4%** |
+| Layout             | Run 1: baseline | Run 3: + line removal | Run 2: + GSTIN repair |
+| ------------------ | --------------- | --------------------- | --------------------- |
+| classic (bordered) | 68.8%           | 96.1%                 | **100.0%**            |
+| modern             | 93.5%           | 93.5%                 | **98.7%**             |
+| compact            | 86.4%           | 87.9%                 | **92.4%**             |
 
 Line removal fixes the bordered layout's totals and line items; GSTIN repair takes `seller_gstin` from 60% to 85% and `buyer_gstin` from 70% to 95% (runs 3 → 2), lifting document accuracy from 40% to 85%. Cost per document is unchanged within noise.
 
@@ -274,37 +303,37 @@ Line removal fixes the bordered layout's totals and line items; GSTIN repair tak
 
 **Run 1** · config `cheap-only` (`gpt-6-luna`, prompt `extract-v1`, Tesseract 5.3.0 OCR) · git `684aa10` · 2026-11-17 · dataset `synthetic-v1` (20 synthetic invoices, 3 layouts)
 
-| Metric | Value |
-| --- | --- |
-| Documents | 20 |
-| Scalar field accuracy | 182/220 (82.7%) |
-| Document accuracy (all 11 scalar fields correct) | 6/20 (30.0%) |
-| Line item count correct | 11/20 (55.0%) |
-| Line items sum to taxable total (±1.00) | 11/20 (55.0%) |
-| Total cost | $0.011858 |
-| Cost per document | $0.000593 |
+| Metric                                           | Value           |
+| ------------------------------------------------ | --------------- |
+| Documents                                        | 20              |
+| Scalar field accuracy                            | 182/220 (82.7%) |
+| Document accuracy (all 11 scalar fields correct) | 6/20 (30.0%)    |
+| Line item count correct                          | 11/20 (55.0%)   |
+| Line items sum to taxable total (±1.00)          | 11/20 (55.0%)   |
+| Total cost                                       | $0.011858       |
+| Cost per document                                | $0.000593       |
 
-| Field | Correct | Accuracy |
-| --- | --- | --- |
-| `invoice_number` | 20/20 | 100.0% |
-| `invoice_date` | 20/20 | 100.0% |
-| `seller_name` | 19/20 | 95.0% |
-| `seller_gstin` | 12/20 | 60.0% |
-| `buyer_name` | 19/20 | 95.0% |
-| `buyer_gstin` | 14/20 | 70.0% |
-| `taxable_total` | 14/20 | 70.0% |
-| `cgst` | 16/20 | 80.0% |
-| `sgst` | 16/20 | 80.0% |
-| `igst` | 17/20 | 85.0% |
-| `grand_total` | 15/20 | 75.0% |
+| Field            | Correct | Accuracy |
+| ---------------- | ------- | -------- |
+| `invoice_number` | 20/20   | 100.0%   |
+| `invoice_date`   | 20/20   | 100.0%   |
+| `seller_name`    | 19/20   | 95.0%    |
+| `seller_gstin`   | 12/20   | 60.0%    |
+| `buyer_name`     | 19/20   | 95.0%    |
+| `buyer_gstin`    | 14/20   | 70.0%    |
+| `taxable_total`  | 14/20   | 70.0%    |
+| `cgst`           | 16/20   | 80.0%    |
+| `sgst`           | 16/20   | 80.0%    |
+| `igst`           | 17/20   | 85.0%    |
+| `grand_total`    | 15/20   | 75.0%    |
 
 By layout (scalar field accuracy):
 
-| Layout | Documents | Scalar accuracy | GSTINs correct |
-| --- | --- | --- | --- |
-| classic (bordered table, ₹, lakh grouping) | 7 | 53/77 (68.8%) | 11/14 |
-| modern (plain table, Rs.) | 7 | 72/77 (93.5%) | 9/14 |
-| compact (dense, INR) | 6 | 57/66 (86.4%) | 6/12 |
+| Layout                                     | Documents | Scalar accuracy | GSTINs correct |
+| ------------------------------------------ | --------- | --------------- | -------------- |
+| classic (bordered table, ₹, lakh grouping) | 7         | 53/77 (68.8%)   | 11/14          |
+| modern (plain table, Rs.)                  | 7         | 72/77 (93.5%)   | 9/14           |
+| compact (dense, INR)                       | 6         | 57/66 (86.4%)   | 6/12           |
 
 ### What the misses are
 
