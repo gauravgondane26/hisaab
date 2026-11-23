@@ -79,6 +79,7 @@ services:
     build:
       context: .
       dockerfile: deploy/docker/worker.Dockerfile
+      target: runtime
     # LLM settings (provider, key, models, spend cap) come from .env; hosts below override it.
     env_file:
       - path: .env
@@ -100,9 +101,12 @@ services:
   # Eval runner (`make eval CONFIG=...`): the worker image plus the eval/ folder mounted in.
   eval: &eval
     profiles: [tools]
+    # One image for eval and eval-worker (the editable dev target of the worker image).
+    image: hisaab-eval:latest
     build:
       context: .
       dockerfile: deploy/docker/worker.Dockerfile
+      target: dev
     env_file:
       - path: .env
         required: false
@@ -135,6 +139,15 @@ services:
     <<: *eval
     profiles: []
     command: ["rq", "worker", "eval", "--url", "redis://redis:6379/0"]
+
+  # Review UI: the static build behind nginx, which proxies /api to the API (as `pnpm dev` does).
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/web.Dockerfile
+    ports: ["8080:8080"]
+    depends_on:
+      api: {condition: service_healthy}
 
   # One-off tools: `docker compose run --rm generator ...` (not started by `make up`).
   generator:

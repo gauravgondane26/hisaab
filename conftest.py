@@ -89,7 +89,9 @@ def store() -> ObjectStore:
 
 @pytest.fixture
 def queue() -> Iterator[Queue]:
-    conn = redis.Redis.from_url(TEST_REDIS_URL, socket_timeout=2)
+    # Only the connect is time-limited (a missing Redis skips fast). A read timeout made
+    # flushdb() flaky whenever Docker was busy (e.g. building images during the suite).
+    conn = redis.Redis.from_url(TEST_REDIS_URL, socket_connect_timeout=2)
     try:
         conn.ping()
     except redis.exceptions.ConnectionError as exc:
