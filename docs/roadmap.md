@@ -355,7 +355,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D42: Wrap-up
 
-- [ ] Component tests; check every number against `eval_runs` directly
+- [x] Component tests; check every number against `eval_runs` directly
 
 **Week 6 done when:** the dashboard shows real numbers from `eval_runs`.
 
