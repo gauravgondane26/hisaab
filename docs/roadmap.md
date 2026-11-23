@@ -310,8 +310,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D33: Worker kill safety
 
-- [ ] Graceful shutdown handling; RQ failed/abandoned job requeue behavior verified
-- [ ] Test that a pod killed mid-job leads to exactly one finished attempt per `(document_id, tier)`
+- [x] Graceful shutdown handling; RQ failed/abandoned job requeue behavior verified
+- [x] Test that a pod killed mid-job leads to exactly one finished attempt per `(document_id, tier)`
 
 ### W5D34: `make demo-k8s`
 

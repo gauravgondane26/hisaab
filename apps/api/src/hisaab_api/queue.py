@@ -4,7 +4,7 @@ import uuid
 from functools import lru_cache
 
 from redis import Redis
-from rq import Queue
+from rq import Queue, Retry
 from rq.job import Job, JobStatus
 
 from hisaab_api.settings import get_settings
@@ -13,6 +13,11 @@ QUEUE_NAME = "documents"
 # Referenced by import path so the API never imports worker code.
 PROCESS_DOCUMENT = "hisaab_worker.jobs.process_document"
 PENDING = {JobStatus.QUEUED, JobStatus.STARTED, JobStatus.DEFERRED, JobStatus.SCHEDULED}
+# A job whose worker was killed mid-run (a pod deleted, a node lost) is "abandoned": RQ puts it
+# back on the queue only while it has retries left, else it fails and the document is stuck.
+# Retrying is safe because process() resumes after its last committed step (decision 017).
+# Retries also cover ordinary exceptions; the daily spend cap bounds what they can cost.
+JOB_RETRIES = 2
 
 
 def job_id(document_id: uuid.UUID, tier: str) -> str:
@@ -30,7 +35,9 @@ def enqueue_document(queue: Queue, document_id: uuid.UUID, tier: str = "cheap") 
     existing = queue.fetch_job(jid)
     if existing is not None and existing.get_status() in PENDING:
         return existing
-    return queue.enqueue(PROCESS_DOCUMENT, str(document_id), job_id=jid)
+    return queue.enqueue(
+        PROCESS_DOCUMENT, str(document_id), job_id=jid, retry=Retry(max=JOB_RETRIES)
+    )
 
 
 # Eval runs go to their own queue, worked by the eval-worker service (the only one with eval/).
