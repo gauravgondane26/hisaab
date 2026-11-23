@@ -18,6 +18,7 @@ from hisaab_api.queue import enqueue_eval, get_eval_queue
 from hisaab_schemas import SCALAR_FIELDS
 from hisaab_schemas.api import (
     CalibrationBucket,
+    Dashboard,
     EvalJobOut,
     EvalRunDetail,
     EvalRunIn,
@@ -140,6 +141,46 @@ def get_run(run_id: int, session: Annotated[Session, Depends(get_session)]) -> E
         raise HTTPException(status.HTTP_404_NOT_FOUND, "eval run not found")
     rows = session.scalars(select(EvalResult).where(EvalResult.run_id == run.id)).all()
     return summarize(run, rows)
+
+
+def latest_runs(session: Session) -> dict[tuple[str, str], EvalRun]:
+    """The newest cited run of each (config, dataset). Runs queued through the API are left
+    out: they record the GIT_SHA of the last `make up`, so they aren't cited."""
+    latest: dict[tuple[str, str], EvalRun] = {}
+    for run in session.scalars(select(EvalRun).order_by(EvalRun.id)):
+        if run.config.get("trigger") != "queued":
+            latest[(run.config_name, run.config["dataset"])] = run  # by id: the last one wins
+    return latest
+
+
+@router.get("/dashboard", response_model=Dashboard)
+def dashboard(
+    session: Annotated[Session, Depends(get_session)], dataset: str | None = None
+) -> Dashboard:
+    """Configs compared on one dataset: by default the one with the most configs run."""
+    latest = latest_runs(session)
+    configs: dict[str, int] = defaultdict(int)
+    newest: dict[str, int] = defaultdict(int)
+    for (_, ds), run in latest.items():
+        configs[ds] += 1
+        newest[ds] = max(newest[ds], run.id)
+    if dataset is None and configs:
+        dataset = max(configs, key=lambda ds: (configs[ds], newest[ds]))
+    elif dataset is not None and dataset not in configs:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no eval runs on that dataset")
+    runs = sorted(
+        (r for (_, ds), r in latest.items() if ds == dataset), key=lambda r: r.config_name
+    )
+    results: dict[int, list[EvalResult]] = defaultdict(list)
+    for r in session.scalars(
+        select(EvalResult).where(EvalResult.run_id.in_([run.id for run in runs]))
+    ):
+        results[r.run_id].append(r)
+    return Dashboard(
+        datasets=sorted(configs),
+        dataset=dataset,
+        runs=[summarize(run, results[run.id]) for run in runs],
+    )
 
 
 @router.post("/runs", status_code=status.HTTP_202_ACCEPTED, response_model=EvalJobOut)

@@ -152,6 +152,15 @@ class EvalRunDetail(EvalRunSummary):
     calibration: list[CalibrationBucket]
 
 
+class Dashboard(BaseModel):
+    """GET /eval/dashboard: the latest cited run of each config on one dataset, side by side
+    (per-field accuracy, cost per document, routing rates and calibration are on each run)."""
+
+    datasets: list[str]  # every dataset with a cited run, for the picker
+    dataset: str | None  # None only when there are no runs at all
+    runs: list[EvalRunDetail]  # one per config, by config name
+
+
 class EvalRunIn(BaseModel):
     """A config in eval/configs/ (name without `.yaml`), run on its own dataset or on another:
     a folder under eval/datasets/, or `corrections` for the uploads a human reviewed."""

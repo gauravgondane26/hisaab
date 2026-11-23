@@ -331,7 +331,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W6D36: Dashboard data endpoints
 
-- [ ] Aggregations: per-field accuracy by config, cost per doc, escalation and review rates, calibration buckets
+- [x] Aggregations: per-field accuracy by config, cost per doc, escalation and review rates, calibration buckets
 
 ### W6D37: Dashboard layout
 

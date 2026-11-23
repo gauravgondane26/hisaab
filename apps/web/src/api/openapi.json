@@ -429,6 +429,56 @@
         }
       }
     },
+    "/eval/dashboard": {
+      "get": {
+        "tags": [
+          "eval"
+        ],
+        "summary": "Dashboard",
+        "description": "Configs compared on one dataset: by default the one with the most configs run.",
+        "operationId": "dashboard_eval_dashboard_get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/eval/jobs/{job_id}": {
       "get": {
         "tags": [
@@ -708,6 +758,43 @@
           "created_at"
         ],
         "title": "CorrectionOut"
+      },
+      "Dashboard": {
+        "properties": {
+          "datasets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Datasets"
+          },
+          "dataset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/EvalRunDetail"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasets",
+          "dataset",
+          "runs"
+        ],
+        "title": "Dashboard",
+        "description": "GET /eval/dashboard: the latest cited run of each config on one dataset, side by side\n(per-field accuracy, cost per document, routing rates and calibration are on each run)."
       },
       "DocumentCreated": {
         "properties": {
