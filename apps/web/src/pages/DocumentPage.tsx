@@ -34,7 +34,7 @@ export default function DocumentPage() {
           </p>
           <div className="doc-header">
             <div>
-              <h1>{doc.filename}</h1>
+              <h1 translate="no">{doc.filename}</h1>
               <StatusBadge status={doc.status} />
             </div>
             <NextToReview currentId={doc.id} />

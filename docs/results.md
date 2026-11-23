@@ -71,6 +71,16 @@ The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong val
 
 The held-out runs finished the table without changing the picture. Strong-only matches cheap-only on held-out scans (93.6%) at 10× the cost. On held-out bad scans no config passes 41%: the OCR text is the limit, and the cascade (run 41) costs the most there.
 
+## Browser correction to eval (W4D28)
+
+Week 4's acceptance check: a reviewer fixes a field in the browser, and the next eval run scores against it.
+
+- **The correction.** On upload `0001.pdf` (processed 2026-11-18), the reviewer corrected `buyer_name` from "Ks!= & Sons" to "Kale & Sons" in the field panel (W4D26). That wrote a `corrections` row and an `eval_cases` row with origin `correction`.
+- **Run 44**, `cheap-only` on dataset `corrections`, at git `57fdd87`. It scored exactly that one case: predicted "Ks!= & Sons", expected "Kale & Sons", wrong. It cost $0.000661.
+- **What it shows.** The loop works end to end. It also caught an error that confidence misses. Under today's scoring (decision 012), the cheap tier reads the bold "Kale" as "Ks!=" at **confidence 0.837**. That is above the ~0.8 trust line, so a cascade run would not route it to a human. The OCR misread is consistent, and the name check can't catch it: there is no validator for names. Only the human correction exposed it. This is one case, so it is a data point, not a rate.
+
+How the run was made: `make eval` rebuilds the eval image, and that rebuild failed in Docker Desktop after 3.6 hours (the dependency install was slow, then the image export failed). So run 44 used the `eval-worker` image from that day's `make up`. It is the same Dockerfile, built after the last lockfile change, retagged as `hisaab-eval`. The command was `make eval`'s own, without `--build`. Source is bind-mounted, so the run used the committed tree; `ocr_engine` was `tesseract-5.3.0+lines.14cd4302+psm4`.
+
 ## Calibration: does confidence mean what it says? (W3D19)
 
 Actual accuracy of the cheap tier's fields, bucketed by the confidence it gave them (the confidence the cascade routes on). Routed fields only: 11 scalars plus line items once, so 240 per run. Reprint any run's table with `python -m eval.runner report --run-id N` or `GET /eval/runs/{id}`.

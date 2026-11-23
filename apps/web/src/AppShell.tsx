@@ -3,8 +3,11 @@ import { NavLink, Outlet } from 'react-router'
 export default function AppShell() {
   return (
     <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className="nav-bar">
-        <NavLink to="/" className="wordmark">
+        <NavLink to="/" className="wordmark" translate="no">
           Hisaab
         </NavLink>
         <nav aria-label="Main">
@@ -16,7 +19,7 @@ export default function AppShell() {
           </NavLink>
         </nav>
       </header>
-      <main className="page">
+      <main className="page" id="main" tabIndex={-1}>
         <Outlet />
       </main>
     </div>

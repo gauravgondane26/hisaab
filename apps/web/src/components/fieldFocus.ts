@@ -12,10 +12,11 @@ export type FieldFocus = {
 }
 
 function reveal(selector: string) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   document
     .querySelector(selector)
     // jsdom has no scrollIntoView
-    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
 }
 
 export function useFieldFocus(): FieldFocus {

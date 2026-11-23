@@ -20,6 +20,7 @@ export default function FieldPanel({ documentId, fields, focus }: Props) {
   const review = fields.filter((f) => f.needs_review).length
   const [editing, setEditing] = useState<FieldName | null>(null)
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
+  const [announcement, setAnnouncement] = useState('')
   const correct = useCorrectField(documentId)
   const accept = useAcceptFields(documentId)
 
@@ -42,12 +43,18 @@ export default function FieldPanel({ documentId, fields, focus }: Props) {
     setEditing(null)
     clearError(field)
     // Blank clears an optional field; the API rejects blanks for required ones.
-    correct.mutate({ field, value: draft.trim() === '' ? null : draft }, { onError: failed(field) })
+    correct.mutate(
+      { field, value: draft.trim() === '' ? null : draft },
+      { onError: failed(field), onSuccess: () => setAnnouncement(`Saved ${fieldLabel(field)}.`) },
+    )
   }
 
   function acceptField(field: FieldName) {
     clearError(field)
-    accept.mutate([field], { onError: failed(field) })
+    accept.mutate(
+      [field],
+      { onError: failed(field), onSuccess: () => setAnnouncement(`Accepted ${fieldLabel(field)}.`) },
+    )
   }
 
   // Keyboard shortcuts. The handler is read through a ref so the listener is added once.
@@ -123,6 +130,9 @@ export default function FieldPanel({ documentId, fields, focus }: Props) {
           </tbody>
         </table>
       </div>
+      <p role="status" className="visually-hidden">
+        {announcement}
+      </p>
       <p className="muted shortcuts">
         <kbd>j</kbd>/<kbd>k</kbd> next/previous field · <kbd>n</kbd> next to review · <kbd>e</kbd>{' '}
         edit · <kbd>a</kbd> accept · <kbd>Esc</kbd> cancel
@@ -164,7 +174,11 @@ function FieldRow({ field, focus, editing, error, onEdit, onSave, onCancel, onAc
         </button>
         {field.needs_review ? <span className="badge badge-warning">review</span> : null}
       </th>
-      <td className={isMono(name) ? 'mono field-value' : 'field-value'} colSpan={editing ? 3 : 1}>
+      <td
+        className={isMono(name) ? 'mono field-value' : 'field-value'}
+        translate={isMono(name) ? 'no' : undefined}
+        colSpan={editing ? 3 : 1}
+      >
         {editing ? (
           <EditForm field={field} onSave={onSave} onCancel={onCancel} />
         ) : (
@@ -225,6 +239,7 @@ function EditForm({ field, onSave, onCancel }: EditProps) {
     >
       {multiline ? (
         <textarea
+          name={field.field_name}
           aria-label={label}
           className="form-input mono"
           rows={6}
@@ -235,6 +250,7 @@ function EditForm({ field, onSave, onCancel }: EditProps) {
         />
       ) : (
         <input
+          name={field.field_name}
           aria-label={label}
           className={isMono(field.field_name) ? 'form-input mono' : 'form-input'}
           value={draft}

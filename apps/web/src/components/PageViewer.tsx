@@ -59,6 +59,9 @@ export default function PageViewer({ pages, fields, focus }: Props) {
               width={page.width}
               height={page.height}
               alt={`Page ${page.number}`}
+              // The first page is what the reviewer sees; later ones load as they scroll in.
+              loading={page.number === 1 ? 'eager' : 'lazy'}
+              fetchPriority={page.number === 1 ? 'high' : 'auto'}
             />
             {fields.map((field) =>
               field.bbox?.page === page.number ? (
@@ -82,7 +85,9 @@ function Box({ field, box, page, focus }: BoxProps) {
   const pct = (value: number, of: number) => `${(value / of) * 100}%`
   const classes = ['bbox', field.needs_review ? 'bbox-review' : '', focus.active === name ? 'bbox-active' : '']
   return (
-    <div
+    <button
+      type="button"
+      tabIndex={-1}
       className={classes.join(' ').trim()}
       data-field={name}
       title={fieldLabel(name)}
