@@ -36,3 +36,11 @@ patches:
         ports:
           - port: 8080
             nodePort: 30080
+  # KEDA's operator runs in namespace keda: give it Redis's full Service name.
+  - patch: |-
+      - op: replace
+        path: /spec/triggers/0/metadata/address
+        value: redis.hisaab.svc.cluster.local:6379
+    target:
+      kind: ScaledObject
+      name: worker

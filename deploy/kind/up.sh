@@ -15,6 +15,14 @@ docker compose build api worker web
 for app in api worker web; do docker tag "hisaab-$app:latest" "hisaab-$app:local"; done
 kind load docker-image --name "$CLUSTER" hisaab-api:local hisaab-worker:local hisaab-web:local
 
+# KEDA scales the worker (deploy/k8s/base/worker-scaledobject.yaml). Server-side apply: its
+# CRDs are too large for the client-side last-applied annotation. Its admission webhook must
+# be up before the ScaledObject is applied.
+KEDA_VERSION=2.21.0
+$K apply --server-side --force-conflicts \
+  -f "https://github.com/kedacore/keda/releases/download/v$KEDA_VERSION/keda-$KEDA_VERSION.yaml" >/dev/null
+$K -n keda wait --for=condition=Available deployment --all --timeout=300s
+
 $K apply -f deploy/k8s/overlays/local/namespace.yaml
 
 # Local-only credentials, plus LLM_API_KEY from .env (never printed, never written under deploy/).

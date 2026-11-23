@@ -1,0 +1,24 @@
+# KEDA scales the worker on the RQ queue's length (decision 016). RQ keeps waiting job ids in
+# the Redis list rq:queue:documents; a job being worked has left the list.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+spec:
+  scaleTargetRef:
+    name: worker
+  minReplicaCount: 1
+  # A hard ceiling on parallel model calls, so a flood of uploads can't run up the bill
+  # faster than the daily spend cap can react (PLAN.md section 11).
+  maxReplicaCount: 5
+  pollingInterval: 5
+  cooldownPeriod: 60
+  triggers:
+    - type: redis
+      metadata:
+        # The KEDA operator resolves this from its own namespace, so overlays replace it with
+        # the Service's full name (redis.<namespace>.svc.cluster.local:6379).
+        address: redis:6379
+        listName: rq:queue:documents
+        # Target waiting jobs per worker: replicas = ceil(queue length / 5), capped at 5.
+        listLength: "5"
