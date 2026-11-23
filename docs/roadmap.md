@@ -315,8 +315,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W5D34: `make demo-k8s`
 
-- [ ] Script: upload 50 synthetic docs, watch workers scale up, kill one worker pod mid-job, wait for completion
-- [ ] Assertions: every document finishes, no duplicate attempts (query the unique key)
+- [x] Script: upload 50 synthetic docs, watch workers scale up, kill one worker pod mid-job, wait for completion
+- [x] Assertions: every document finishes, no duplicate attempts (query the unique key)
 
 ### W5D35: Cloud overlay and gate
 

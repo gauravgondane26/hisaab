@@ -71,6 +71,25 @@ The threshold 0.7 is the knee from the stored signals of runs 30–34. Wrong val
 
 The held-out runs finished the table without changing the picture. Strong-only matches cheap-only on held-out scans (93.6%) at 10× the cost. On held-out bad scans no config passes 41%: the OCR text is the limit, and the cascade (run 41) costs the most there.
 
+## Kubernetes demo: scale out, kill a worker, exactly once (W5D34)
+
+`make demo-k8s` on the local kind cluster (Kubernetes 1.37, KEDA 2.21.0), app images from
+commit `5e6b55b` (the demo scripts were not yet committed). Not an eval run: these are uploads
+through the cluster's web/nginx entry point, checked against Postgres.
+
+- 50 synthetic invoices (synthetic-v1 20, synthetic-scan 20, synthetic-heldout 10), uploaded in 17 s.
+- KEDA scaled the worker 1 → 4 by t+18 s and to its maximum of 5 by t+44 s.
+- At t+19 s one worker pod was SIGKILLed (grace 0) mid-job, on a document already `extracted`
+  (its cascade step was running). RQ requeued the abandoned job (1 of 2 retries used) and it
+  finished; it was the last of the 50, about 228 s after the kill (decision 017: the started-job
+  entry expires 90 s after the last heartbeat, then the next registry cleanup requeues it).
+- All 50 finished in 247 s: 14 `done`, 36 `needs_review`. Attempts: 50 cheap, 36 strong; no
+  `(document_id, tier)` with two attempts, one final value per field.
+- Model cost $0.248543 ($0.00497 per document; 72% of documents escalated, mostly the scan set).
+
+An earlier try stopped at upload 20 of 50: the host port into kind (Docker Desktop forwarding)
+reset one connection before nginx saw it. Uploads now retry transport errors.
+
 ## Browser correction to eval (W4D28)
 
 Week 4's acceptance check: a reviewer fixes a field in the browser, and the next eval run scores against it.
