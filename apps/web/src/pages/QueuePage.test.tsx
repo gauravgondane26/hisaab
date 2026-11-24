@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { documentsQuery, PROCESSING_POLL_MS } from '../api/queries'
 import type { DocumentListItem } from '../documents'
+import { formatDateTime } from '../format'
 import { renderRoute, stubApi } from '../test/render'
 
 function doc(overrides: Partial<DocumentListItem>): DocumentListItem {
@@ -98,6 +99,53 @@ describe('queue page', () => {
     expect(alert).toHaveTextContent('notes.txt: only PDF, PNG or JPEG')
     fireEvent.click(within(alert).getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  test('a failed row says which step failed and retries from there', async () => {
+    const failed = doc({
+      filename: 'broken.pdf',
+      status: 'failed',
+      failed_step: 'ocr',
+      failure_reason: 'PdfiumError: Failed to load document (PDFium: Data format error).',
+    })
+    const fetch = stubApi({
+      '/documents': { body: [failed] },
+      [`POST /documents/${failed.id}/retry`]: { status: 202, body: { ...failed, status: 'uploaded' } },
+    })
+    renderRoute('/')
+
+    const note = await screen.findByText('OCR failed')
+    expect(note).toHaveAttribute('title', failed.failure_reason)
+    fireEvent.click(screen.getByRole('button', { name: 'Retry broken.pdf' }))
+    await waitFor(() => expect(fetch.mock.calls.some(([r]) => r.method === 'POST')).toBe(true))
+    const post = fetch.mock.calls.map(([r]) => r).find((r) => r.method === 'POST')!
+    expect(new URL(post.url).pathname).toBe(`/api/documents/${failed.id}/retry`)
+  })
+
+  test('the spend-cap banner shows only while the cap is reached', async () => {
+    const spend = (capped: boolean) => ({
+      day: '2026-11-24',
+      spent_usd: capped ? '1.004500' : '0.250000',
+      cap_usd: '1.00',
+      capped,
+      resets_at: '2026-11-25T00:00:00Z',
+    })
+    const responses: Parameters<typeof stubApi>[0] = {
+      '/documents': { body: [doc({})] },
+      '/spend': { body: spend(true) },
+    }
+    stubApi(responses)
+    const { unmount } = renderRoute('/')
+    const banner = await screen.findByText(/Daily model spend cap reached/)
+    expect(banner).toHaveTextContent(
+      `Daily model spend cap reached: $1.004500 of $1.00. Documents that need a model call fail until it resets at ${formatDateTime('2026-11-25T00:00:00Z')}; retry them after that.`,
+    )
+    unmount()
+
+    responses['/spend'] = { body: spend(false) }
+    renderRoute('/')
+    await screen.findByRole('link', { name: 'invoice.pdf' })
+    expect(screen.queryByText(/Daily model spend cap reached/)).not.toBeInTheDocument()
   })
 
   test('polls only while a document is still processing', () => {

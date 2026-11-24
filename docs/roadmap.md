@@ -379,7 +379,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D46: Failure paths in the UI
 
-- [ ] Failed documents show the reason and a retry button; spend-cap banner
+- [x] Failed documents show the reason and a retry button; spend-cap banner
 
 ### W7D47: Input edge cases
 

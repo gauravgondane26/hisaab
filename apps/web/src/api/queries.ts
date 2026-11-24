@@ -36,6 +36,17 @@ export const documentQuery = (documentId: string) =>
       query.state.data && isProcessing(query.state.data) ? PROCESSING_POLL_MS : false,
   })
 
+/** How often the spend-cap banner rechecks today's spend. */
+export const SPEND_POLL_MS = 60_000
+
+/** Today's model spend against the daily cap; `capped` means model calls are refused. */
+export const spendQuery = () =>
+  queryOptions({
+    queryKey: ['spend'],
+    queryFn: () => unwrap(api.GET('/spend')),
+    refetchInterval: SPEND_POLL_MS,
+  })
+
 export const evalRunsQuery = () =>
   queryOptions({
     queryKey: ['eval-runs'],

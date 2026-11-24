@@ -130,16 +130,21 @@ describe('states', () => {
     expect(screen.getByRole('link', { name: 'current.pdf' })).toBeInTheDocument()
   })
 
-  test('a failed document says processing failed', async () => {
+  test('a failed document says which step failed and why', async () => {
     stubApi({
       '/documents': { body: list },
       [`/documents/${ids.done}`]: {
-        body: { ...detail(ids.done, 'done.pdf', 'failed'), final_fields: [] },
+        body: {
+          ...detail(ids.done, 'done.pdf', 'failed'),
+          final_fields: [],
+          failed_step: 'ocr',
+          failure_reason: 'PdfiumError: Failed to load document (PDFium: Data format error).',
+        },
       },
     })
     renderRoute(`/documents/${ids.done}`)
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Processing failed for this document. Upload it again to retry.',
+      'OCR failed. PdfiumError: Failed to load document (PDFium: Data format error).',
     )
   })
 })

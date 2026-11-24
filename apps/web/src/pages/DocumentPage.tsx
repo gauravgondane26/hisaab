@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { documentQuery } from '../api/queries'
+import { documentQuery, spendQuery } from '../api/queries'
 import type { components } from '../api/schema'
 import FieldPanel from '../components/FieldPanel'
 import { useFieldFocus } from '../components/fieldFocus'
 import NextToReview from '../components/NextToReview'
 import PageViewer from '../components/PageViewer'
 import QueryState from '../components/QueryState'
+import RetryButton from '../components/RetryButton'
 import StatusBadge from '../components/StatusBadge'
-import { isProcessing } from '../documents'
+import { CAPPED_HINT, failureTitle, isProcessing } from '../documents'
 
 type Detail = components['schemas']['DocumentDetail']
 
@@ -50,11 +51,7 @@ export default function DocumentPage() {
 /** One line on where the document stands, when there's something to say. */
 function Status({ doc }: { doc: Detail }) {
   if (doc.status === 'failed') {
-    return (
-      <p role="alert" className="state-banner state-banner-error">
-        Processing failed for this document. Upload it again to retry.
-      </p>
-    )
+    return <Failure doc={doc} />
   }
   if (doc.status === 'done' && doc.final_fields.length > 0) {
     return (
@@ -64,6 +61,25 @@ function Status({ doc }: { doc: Detail }) {
     )
   }
   return null
+}
+
+/** Which step failed and why, with a retry that resumes there (finished steps are kept). */
+function Failure({ doc }: { doc: Detail }) {
+  const capped = useQuery(spendQuery()).data?.capped === true
+  return (
+    <div className="state-banner state-banner-error failure">
+      <p role="alert">
+        <strong>{failureTitle(doc)}.</strong>{' '}
+        <span className="failure-reason">{doc.failure_reason ?? 'No reason was recorded.'}</span>
+      </p>
+      <div className="failure-actions">
+        <RetryButton documentId={doc.id} filename={doc.filename} className="button-secondary" />
+        <span className="failure-hint">
+          {capped ? CAPPED_HINT : 'Retry runs it again from this step; finished steps are kept.'}
+        </span>
+      </div>
+    </div>
+  )
 }
 
 function Review({ doc }: { doc: Detail }) {

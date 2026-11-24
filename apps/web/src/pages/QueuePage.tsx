@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { documentsQuery } from '../api/queries'
 import QueryState from '../components/QueryState'
+import RetryButton from '../components/RetryButton'
 import StatusBadge from '../components/StatusBadge'
 import NextToReview from '../components/NextToReview'
 import UploadZone from '../components/UploadZone'
-import { statusTotals, type DocumentListItem } from '../documents'
+import { failureTitle, statusTotals, type DocumentListItem } from '../documents'
 import { formatConfidence, formatDateTime } from '../format'
 
 export default function QueuePage() {
@@ -45,6 +46,12 @@ export default function QueuePage() {
                         </td>
                         <td>
                           <StatusBadge status={doc.status} />
+                          {doc.status === 'failed' ? (
+                            <span className="status-note">
+                              <span title={doc.failure_reason ?? undefined}>{failureTitle(doc)}</span>
+                              <RetryButton documentId={doc.id} filename={doc.filename} className="button-link" />
+                            </span>
+                          ) : null}
                         </td>
                         <td className="num">
                           {doc.field_count === 0 ? '—' : `${doc.review_count} of ${doc.field_count}`}

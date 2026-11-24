@@ -9,6 +9,23 @@ export function isProcessing(doc: { status: string }): boolean {
   return PROCESSING.has(doc.status)
 }
 
+type FailedStep = NonNullable<DocumentListItem['failed_step']>
+
+// The worker step a failed document stopped at (PIPELINE_STEPS in apps/api/.../models.py).
+export const STEP_LABELS: Record<FailedStep, string> = {
+  ocr: 'OCR',
+  extract: 'Extraction',
+  cascade: 'Escalation',
+}
+
+/** "Extraction failed"; a failure without a step (none are written that way) says so plainly. */
+export function failureTitle(doc: { failed_step?: FailedStep | null }): string {
+  return `${doc.failed_step ? STEP_LABELS[doc.failed_step] : 'Processing'} failed`
+}
+
+/** Shown beside a disabled retry while the daily spend cap holds model calls back. */
+export const CAPPED_HINT = 'Model calls are paused until the daily spend cap resets.'
+
 type StatusTotals = { review: number; processing: number; done: number; failed: number }
 
 export function statusTotals(documents: DocumentListItem[]): StatusTotals {
