@@ -370,7 +370,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D44: Safe retry
 
-- [ ] `POST /documents/{id}/retry` re-enqueues only unfinished steps; idempotency tests
+- [x] `POST /documents/{id}/retry` re-enqueues only unfinished steps; idempotency tests
 
 ### W7D45: Spend cap behavior
 

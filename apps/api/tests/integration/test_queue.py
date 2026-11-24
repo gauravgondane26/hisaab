@@ -44,3 +44,20 @@ def test_job_abandoned_by_a_killed_worker_is_requeued(queue) -> None:
     job.refresh()
     assert job.get_status() == JobStatus.QUEUED
     assert job.retries_left == JOB_RETRIES - 1
+
+
+def test_enqueue_after_an_ended_run_starts_a_fresh_job(queue) -> None:
+    doc_id = uuid.uuid4()
+    old = enqueue_document(queue, doc_id)
+    # The first run is over and used its transient retries (W7D43); a retry (W7D44) enqueues
+    # the same job id again.
+    queue.remove(old)
+    old.set_status(JobStatus.FINISHED)
+    old.number_of_retries = 3
+    old.save()
+
+    new = enqueue_document(queue, doc_id)
+
+    assert queue.job_ids == [new.id]
+    fetched = queue.fetch_job(new.id)
+    assert (fetched.number_of_retries, fetched.retries_left) == (None, JOB_RETRIES)

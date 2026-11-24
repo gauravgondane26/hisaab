@@ -24,6 +24,9 @@ class DocumentSummary(BaseModel):
     doc_type: str
     status: str
     created_at: datetime
+    # Set while status is `failed`: the step that failed and why (`Type: message`).
+    failed_step: Literal["ocr", "extract", "cascade"] | None = None
+    failure_reason: str | None = None
 
 
 class DocumentListItem(DocumentSummary):
