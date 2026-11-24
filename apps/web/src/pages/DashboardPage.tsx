@@ -14,6 +14,8 @@ export default function DashboardPage() {
   const [params, setParams] = useSearchParams()
   const query = useQuery(dashboardQuery(params.get(DATASET_PARAM)))
   const hidden = hiddenConfigs(params)
+  // The runs every section compares: the picker's checked ones.
+  const included = (query.data?.runs ?? []).filter((run) => !hidden.has(run.config_name))
 
   return (
     <>
@@ -62,7 +64,7 @@ export default function DashboardPage() {
                 <div className="section-head">
                   <h2 id="cost-title">Cost and accuracy</h2>
                 </div>
-                <CostAccuracyChart runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
+                <CostAccuracyChart runs={included} />
               </section>
               <section aria-labelledby="rates-title">
                 <div className="section-head">
@@ -72,7 +74,7 @@ export default function DashboardPage() {
                   What each config spends on the strong tier and on a reviewer’s time, and how many
                   wrong values still get through unflagged.
                 </p>
-                <RoutingRates runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
+                <RoutingRates runs={included} />
               </section>
               <section aria-labelledby="fields-title">
                 <div className="section-head">
@@ -81,9 +83,7 @@ export default function DashboardPage() {
                 </div>
                 <AccuracyHeatmap
                   caption={`Per-field accuracy of each included config on ${dashboard.dataset}`}
-                  columns={dashboard.runs
-                    .filter((run) => !hidden.has(run.config_name))
-                    .map((run) => ({ key: run.config_name, header: run.config_name, run }))}
+                  columns={included.map((run) => ({ key: run.config_name, header: run.config_name, run }))}
                 />
               </section>
               <section aria-labelledby="calibration-title">
@@ -94,7 +94,7 @@ export default function DashboardPage() {
                   Does confidence mean what it says? Fields grouped by confidence; a well
                   calibrated run’s bars meet the diagonal, and bars below it are overconfident.
                 </p>
-                <CalibrationChart runs={dashboard.runs.filter((run) => !hidden.has(run.config_name))} />
+                <CalibrationChart runs={included} />
               </section>
               <DatasetSplit datasets={dashboard.datasets} />
             </div>

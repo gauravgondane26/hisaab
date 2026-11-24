@@ -4,7 +4,7 @@ export type DashboardRun = components['schemas']['EvalRunDetail']
 
 /** URL search params the dashboard keeps its view in, so a view can be shared. */
 export const DATASET_PARAM = 'dataset'
-export const HIDE_PARAM = 'hide' // comma-separated config names left out of the comparison
+const HIDE_PARAM = 'hide' // comma-separated config names left out of the comparison
 
 export function hiddenConfigs(params: URLSearchParams): Set<string> {
   return new Set((params.get(HIDE_PARAM) ?? '').split(',').filter(Boolean))

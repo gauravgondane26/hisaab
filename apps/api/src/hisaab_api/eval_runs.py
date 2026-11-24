@@ -119,6 +119,16 @@ def _routing(rows: Sequence[EvalResult]) -> Routing | None:
     )
 
 
+def _results_by_run(session: Session, runs: Sequence[EvalRun]) -> dict[int, list[EvalResult]]:
+    """Every result of these runs in one query, keyed by run id."""
+    results: dict[int, list[EvalResult]] = defaultdict(list)
+    for r in session.scalars(
+        select(EvalResult).where(EvalResult.run_id.in_([run.id for run in runs]))
+    ):
+        results[r.run_id].append(r)
+    return results
+
+
 @router.get("/runs", response_model=list[EvalRunSummary])
 def list_runs(
     session: Annotated[Session, Depends(get_session)],
@@ -126,11 +136,7 @@ def list_runs(
 ) -> list[EvalRunSummary]:
     """Newest first."""
     runs = session.scalars(select(EvalRun).order_by(EvalRun.id.desc()).limit(limit)).all()
-    results: dict[int, list[EvalResult]] = defaultdict(list)
-    for r in session.scalars(
-        select(EvalResult).where(EvalResult.run_id.in_([run.id for run in runs]))
-    ):
-        results[r.run_id].append(r)
+    results = _results_by_run(session, runs)
     return [summarize(run, results[run.id]) for run in runs]
 
 
@@ -171,11 +177,7 @@ def dashboard(
     runs = sorted(
         (r for (_, ds), r in latest.items() if ds == dataset), key=lambda r: r.config_name
     )
-    results: dict[int, list[EvalResult]] = defaultdict(list)
-    for r in session.scalars(
-        select(EvalResult).where(EvalResult.run_id.in_([run.id for run in runs]))
-    ):
-        results[r.run_id].append(r)
+    results = _results_by_run(session, runs)
     return Dashboard(
         datasets=sorted(configs),
         dataset=dataset,
