@@ -3,9 +3,14 @@
 from functools import lru_cache
 
 import boto3
+from botocore import exceptions as boto_errors
 from botocore.config import Config
 
 from hisaab_api.settings import get_settings
+
+# Storage errors worth trying again later: no connection or a timeout, still failing after
+# boto3's own retries.
+TRANSIENT_ERRORS = (boto_errors.ConnectionError, boto_errors.HTTPClientError)
 
 
 class ObjectStore:

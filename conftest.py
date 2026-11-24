@@ -158,6 +158,7 @@ class FakeProvider:
         self.calls_by_model: dict[str, int] = {}
         self.fail = False  # every call fails
         self.fail_model: str | None = None  # only calls to this model fail
+        self.error: Exception = LLMError("simulated provider outage")  # what failing raises
         self.output = truth_as_printed()
         self.outputs: dict[str, LLMInvoice] = {}  # per-model answers; default `output`
 
@@ -165,7 +166,7 @@ class FakeProvider:
         self.calls += 1
         self.calls_by_model[model] = self.calls_by_model.get(model, 0) + 1
         if self.fail or model == self.fail_model:
-            raise LLMError("simulated provider outage")
+            raise self.error
         self.last_schema, self.last_system, self.last_user = schema, system, user
         usage = TokenUsage(input_tokens=1_500, output_tokens=600)
         answer = self.outputs.get(model, self.output)

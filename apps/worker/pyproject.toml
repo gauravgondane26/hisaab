@@ -7,7 +7,7 @@ dependencies = [
     "hisaab-api",
     "hisaab-schemas",
     "hisaab-validators",
-    "rq>=2.0",
+    "rq>=3.0",  # a job returning Retry is retried, with the given backoff (decision 018)
     "pypdfium2>=4.30",
     "pillow>=10",
     "opencv-python-headless>=4.10",
