@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_engine
-from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
+from hisaab_api.models import PIPELINE_STEPS, Document, ExtractionAttempt, FieldValue, FinalField
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
 from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
@@ -26,6 +26,8 @@ from hisaab_worker.ocr import OCREngine, TesseractEngine
 from hisaab_worker.pipeline import ALL_FIELDS, ExtractionRun, ocr_key, run_extraction, run_ocr
 
 log = logging.getLogger(__name__)
+
+REASON_MAX_CHARS = 1000  # provider error bodies can be long; the UI shows the start
 
 
 @lru_cache
@@ -42,7 +44,37 @@ def get_llm_client() -> LLMClient:
 def process_document(document_id: str) -> None:
     """The job enqueued by POST /documents: OCR, cheap tier, then the cascade."""
     with Session(get_engine()) as session:
-        process(uuid.UUID(document_id), session, get_store(), get_ocr_engine(), get_llm_client())
+        run_job(uuid.UUID(document_id), session, get_store(), get_ocr_engine(), get_llm_client())
+
+
+def run_job(
+    document_id: uuid.UUID,
+    session: Session,
+    store: ObjectStore,
+    engine: OCREngine,
+    llm: LLMClient,
+) -> None:
+    """process() as a queue job: an error marks the document failed with the step and the
+    reason, instead of leaving it at its last status with only the queue knowing why."""
+    try:
+        process(document_id, session, store, engine, llm)
+    except Exception as exc:
+        session.rollback()  # the failing step's writes; earlier steps are committed
+        log.exception("document %s failed", document_id)
+        fail(session, document_id, f"{type(exc).__name__}: {exc}")
+
+
+def fail(session: Session, document_id: uuid.UUID, reason: str) -> None:
+    """Mark a document failed at the step its status says was running. Steps already done
+    stay done, so a retry from that step redoes only what failed."""
+    doc = _lock(session, document_id)
+    if doc is None or doc.status not in PIPELINE_STEPS:  # gone, held elsewhere, or settled
+        session.rollback()
+        return
+    doc.failed_step = PIPELINE_STEPS[doc.status]
+    doc.failure_reason = reason[:REASON_MAX_CHARS]
+    doc.status = "failed"
+    session.commit()
 
 
 def _lock(session: Session, document_id: uuid.UUID) -> Document | None:

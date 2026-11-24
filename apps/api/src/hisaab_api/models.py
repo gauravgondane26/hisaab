@@ -21,6 +21,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 DOCUMENT_STATUSES = ("uploaded", "ocr_done", "extracted", "needs_review", "done", "failed")
+# The worker's steps, keyed by the status each one starts from. A failed document records
+# the step that failed; a retry resumes from that step's status.
+PIPELINE_STEPS = {"uploaded": "ocr", "ocr_done": "extract", "extracted": "cascade"}
 TIERS = ("cheap", "strong")
 ACCEPTED_FROM = ("cheap", "strong", "human")
 
@@ -35,7 +38,10 @@ class Base(DeclarativeBase):
 
 class Document(Base):
     __tablename__ = "documents"
-    __table_args__ = (CheckConstraint(_in("status", DOCUMENT_STATUSES), name="status_valid"),)
+    __table_args__ = (
+        CheckConstraint(_in("status", DOCUMENT_STATUSES), name="status_valid"),
+        CheckConstraint(_in("failed_step", tuple(PIPELINE_STEPS.values())), name="step_valid"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     storage_key: Mapped[str] = mapped_column(Text, unique=True)
@@ -43,6 +49,9 @@ class Document(Base):
     content_type: Mapped[str] = mapped_column(String(100))
     doc_type: Mapped[str] = mapped_column(String(50), default="gst_invoice")
     status: Mapped[str] = mapped_column(String(20), default="uploaded")
+    # Set with status `failed`: which step failed and why (the exception, as text).
+    failed_step: Mapped[str | None] = mapped_column(String(20))
+    failure_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

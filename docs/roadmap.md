@@ -365,7 +365,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D43: Failure states in the pipeline
 
-- [ ] Every step sets `failed` with a reason on unrecoverable errors (bad PDF, OCR failure, model error)
+- [x] Every step sets `failed` with a reason on unrecoverable errors (bad PDF, OCR failure, model error)
 - [ ] Retry policy with backoff for transient errors
 
 ### W7D44: Safe retry

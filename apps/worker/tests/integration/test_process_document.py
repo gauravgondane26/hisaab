@@ -12,7 +12,7 @@ from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalFiel
 from hisaab_api.settings import get_settings
 from hisaab_schemas import SCALAR_FIELDS
 from hisaab_schemas.ocr import OCRResult, OCRWord
-from hisaab_worker.jobs import process
+from hisaab_worker.jobs import process, run_job
 from hisaab_worker.llm import LLMError, SpendCapExceeded
 from hisaab_worker.pipeline import ocr_key, page_key
 
@@ -346,3 +346,100 @@ def test_strong_step_killed_mid_call_retries_cleanly(
     calls, rows = fake_provider.calls, count(session, FinalField)
     process(uploaded.id, session, store, PrintedEngine(), llm)
     assert (fake_provider.calls, count(session, FinalField)) == (calls, rows)
+
+
+# --- failure states (W7D43) ---
+
+
+def failure(session: Session, doc: Document) -> tuple[str, str | None, str | None]:
+    session.expire_all()
+    row = session.get(Document, doc.id)
+    return row.status, row.failed_step, row.failure_reason
+
+
+def test_unreadable_pdf_fails_at_ocr_with_the_reason(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    store.put(uploaded.storage_key, b"%PDF-1.7\nnot really a pdf", uploaded.content_type)
+    ocr = engine_factory()
+    run_job(uploaded.id, session, store, ocr, llm)
+
+    assert failure(session, uploaded) == (
+        "failed",
+        "ocr",
+        "PdfiumError: Failed to load document (PDFium: Data format error).",
+    )
+    assert (ocr.calls, fake_provider.calls) == (0, 0)
+
+
+def test_ocr_error_fails_at_ocr(session, store, uploaded, llm, engine_factory) -> None:
+    run_job(uploaded.id, session, store, engine_factory(crash=True), llm)
+
+    assert failure(session, uploaded) == (
+        "failed",
+        "ocr",
+        "RuntimeError: simulated worker kill mid-job",
+    )
+    assert ocr_key(uploaded.id) not in keys(store, uploaded.id)
+
+
+def test_model_error_fails_at_extract_and_keeps_the_ocr(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    fake_provider.fail = True
+    run_job(uploaded.id, session, store, engine_factory(), llm)
+
+    assert failure(session, uploaded) == (
+        "failed",
+        "extract",
+        "LLMError: simulated provider outage",
+    )
+    assert ocr_key(uploaded.id) in keys(store, uploaded.id)  # a retry starts at extraction
+    assert count(session, ExtractionAttempt) == 0
+
+
+def test_spend_cap_fails_at_extract_and_says_so(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    llm.daily_cap_usd = Decimal("0")
+    run_job(uploaded.id, session, store, engine_factory(), llm)
+
+    status_, step, reason = failure(session, uploaded)
+    assert (status_, step) == ("failed", "extract")
+    assert reason.startswith("SpendCapExceeded: ") and "MAX_DAILY_SPEND_USD" in reason
+    assert fake_provider.calls == 0
+
+
+def test_strong_tier_error_fails_at_cascade_and_keeps_the_cheap_attempt(
+    session, store, uploaded, llm, fake_provider
+) -> None:
+    from conftest import truth_as_printed
+
+    fake_provider.outputs["fake-cheap"] = truth_as_printed().model_copy(
+        update={"seller_gstin": BAD_GSTIN}
+    )
+    fake_provider.fail_model = "fake-strong"
+    run_job(uploaded.id, session, store, PrintedEngine(), llm)
+
+    assert failure(session, uploaded) == (
+        "failed",
+        "cascade",
+        "LLMError: simulated provider outage",
+    )
+    assert session.scalars(select(ExtractionAttempt.tier)).all() == ["cheap"]
+    assert count(session, FinalField) == 0
+
+
+def test_a_failed_document_is_left_alone(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    fake_provider.fail = True
+    run_job(uploaded.id, session, store, engine_factory(), llm)
+    fake_provider.fail = False
+    calls = fake_provider.calls
+
+    stray = engine_factory()
+    run_job(uploaded.id, session, store, stray, llm)  # e.g. a duplicate job
+
+    assert (stray.calls, fake_provider.calls) == (0, calls)
+    assert failure(session, uploaded)[:2] == ("failed", "extract")
