@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { components } from '../api/schema'
+import { CAPPED_HINT } from '../documents'
 import { renderRoute, stubApi } from '../test/render'
 
 type Detail = components['schemas']['DocumentDetail']
@@ -171,5 +172,69 @@ describe('field panel', () => {
     fireEvent.click(boxOf('invoice_number'))
     expect(panel.getByRole('button', { name: 'Invoice number' })).toHaveAttribute('aria-pressed', 'true')
     expect(row(panel, 'Invoice number')).toHaveClass('row-active')
+  })
+})
+
+describe('failed document', () => {
+  const failed = detail({
+    status: 'failed',
+    final_fields: [],
+    failed_step: 'extract',
+    failure_reason: 'TransientLLMError: gpt-6-luna: Connection error.',
+  })
+  const resumed = detail({ status: 'ocr_done', final_fields: [] })
+  const spend = (capped: boolean) => ({
+    day: '2026-11-24',
+    spent_usd: capped ? '1.004500' : '0.250000',
+    cap_usd: '1.00',
+    capped,
+    resets_at: '2026-11-25T00:00:00Z',
+  })
+
+  test('shows the failed step and reason, and retries from that step', async () => {
+    const responses: Parameters<typeof stubApi>[0] = {
+      [`/documents/${id}`]: { body: failed },
+      '/spend': { body: spend(false) },
+    }
+    const fetch = stubApi(responses)
+    renderRoute(`/documents/${id}`)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Extraction failed. TransientLLMError: gpt-6-luna: Connection error.',
+    )
+    expect(screen.getByText(/finished steps are kept/)).toBeInTheDocument()
+
+    responses[`POST /documents/${id}/retry`] = { status: 202, body: resumed }
+    responses[`/documents/${id}`] = { body: resumed }
+    fireEvent.click(screen.getByRole('button', { name: 'Retry invoice-002.pdf' }))
+
+    expect(await screen.findByText('ocr done')).toBeInTheDocument() // back to processing
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Extracting fields…')).toBeInTheDocument()
+    const post = fetch.mock.calls.map(([r]) => r).find((r) => r.method === 'POST')!
+    expect(new URL(post.url).pathname).toBe(`/api/documents/${id}/retry`)
+  })
+
+  test('a refused retry shows the API reason', async () => {
+    stubApi({
+      [`/documents/${id}`]: { body: failed },
+      [`POST /documents/${id}/retry`]: {
+        status: 409,
+        body: { detail: 'the document is being processed' },
+      },
+    })
+    renderRoute(`/documents/${id}`)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry invoice-002.pdf' }))
+    expect(await screen.findByText('the document is being processed')).toBeInTheDocument()
+  })
+
+  test('retry waits while the daily spend cap holds, and the banner says why', async () => {
+    stubApi({ [`/documents/${id}`]: { body: failed }, '/spend': { body: spend(true) } })
+    renderRoute(`/documents/${id}`)
+
+    expect(await screen.findByText(/Daily model spend cap reached: \$1\.004500 of \$1\.00\./)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry invoice-002.pdf' })).toBeDisabled()
+    expect(screen.getByText(CAPPED_HINT)).toBeInTheDocument()
   })
 })

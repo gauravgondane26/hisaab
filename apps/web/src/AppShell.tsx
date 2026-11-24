@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import SpendBanner from './components/SpendBanner'
 
 export default function AppShell() {
   return (
@@ -23,6 +24,7 @@ export default function AppShell() {
         </nav>
       </header>
       <main className="page" id="main" tabIndex={-1}>
+        <SpendBanner />
         <Outlet />
       </main>
     </div>

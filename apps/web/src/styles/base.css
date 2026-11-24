@@ -595,6 +595,62 @@ a.button-primary:hover {
   background: var(--color-error-soft);
 }
 
+.state-banner-warning {
+  color: var(--color-warning-deep);
+  background: var(--color-warning-soft);
+}
+
+.spend-banner {
+  margin: 0 0 var(--space-md);
+}
+
+/* A failed document: which step, why, and a retry from that step */
+.failure {
+  margin: 0 0 var(--space-md);
+}
+
+.failure p {
+  margin: 0;
+}
+
+.failure-reason {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere; /* exception text can be one long token */
+}
+
+.failure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.status-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xxs);
+  color: var(--color-error-deep);
+}
+
+.retry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.retry-error {
+  color: var(--color-error-deep);
+}
+
+.button-link:disabled {
+  color: var(--color-body);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
 .state-error {
   display: flex;
   flex-wrap: wrap;
