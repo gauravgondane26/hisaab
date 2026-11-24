@@ -28,6 +28,7 @@ from hisaab_worker.confidence import Signals, load_config
 from hisaab_worker.extraction import field_text
 from hisaab_worker.llm import LLMClient, TransientLLMError, build_llm_client
 from hisaab_worker.ocr import OCREngine, TesseractEngine
+from hisaab_worker.pages import UnusableDocument
 from hisaab_worker.pipeline import ALL_FIELDS, ExtractionRun, ocr_key, run_extraction, run_ocr
 
 log = logging.getLogger(__name__)
@@ -144,6 +145,8 @@ def process(
     ocr: OCRResult | None = None
     if doc.status == "uploaded":
         ocr = run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
+        if not ocr.text.strip():  # nothing for a model to read; pages stay viewable
+            raise UnusableDocument("no text found on any page (blank, or too faint to read)")
         doc.status = "ocr_done"
         session.commit()  # OCR is never redone, even if extraction fails below
         doc = _lock(session, document_id)

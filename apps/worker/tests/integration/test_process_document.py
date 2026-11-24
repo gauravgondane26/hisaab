@@ -559,3 +559,120 @@ def test_retry_after_a_strong_tier_failure_keeps_the_cheap_attempt(
     assert fake_provider.calls_by_model["fake-cheap"] == cheap_calls  # cheap tier not redone
     assert count(session, ExtractionAttempt) == 2
     assert count(session, FinalField) == len(SCALAR_FIELDS) + 1
+
+
+# --- input edge cases (W7D47) ---
+
+
+class PagedEngine:
+    """Fake OCR that reads a different line on each page, in order."""
+
+    name = "fake-paged"
+
+    def __init__(self, *texts: str) -> None:
+        self.texts = list(texts)
+        self.calls = 0
+
+    def read(self, image):
+        text = self.texts[self.calls]
+        self.calls += 1
+        words = [OCRWord(text=t, conf=95.0, bbox=(10, 10, 200, 40)) for t in text.split()]
+        return text, words
+
+
+def stored_as(store, doc: Document, data: bytes, content_type: str) -> Document:
+    store.put(doc.storage_key, data, content_type)
+    doc.content_type = content_type
+    return doc
+
+
+def pdf_pages(source: bytes, copies: int) -> bytes:
+    """`copies` copies of the first page of `source`, as one PDF."""
+    import io
+
+    import pypdfium2
+
+    src, out = pypdfium2.PdfDocument(source), pypdfium2.PdfDocument.new()
+    out.import_pages(src, [0] * copies)
+    buf = io.BytesIO()
+    out.save(buf)
+    out.close(), src.close()
+    return buf.getvalue()
+
+
+def test_multi_page_invoice_is_read_page_by_page_and_boxed_on_the_right_page(
+    session, store, uploaded, llm, fake_provider
+) -> None:
+    stored_as(store, uploaded, pdf_pages((SAMPLE / "0002.pdf").read_bytes(), 2), "application/pdf")
+    engine = PagedEngine(TRUTH["invoice_number"], f"Grand total {TRUTH['grand_total']}")
+    run_job(uploaded.id, session, store, engine, llm)
+
+    ocr = OCRResult.model_validate_json(store.get(ocr_key(uploaded.id)))
+    assert [p.number for p in ocr.pages] == [1, 2]
+    assert {page_key(uploaded.id, 1), page_key(uploaded.id, 2)} <= set(keys(store, uploaded.id))
+    assert "--- page 2 ---\nGrand total" in fake_provider.last_user  # the model sees both pages
+    cheap = session.scalars(
+        select(ExtractionAttempt).where(ExtractionAttempt.tier == "cheap")
+    ).one()
+    boxes = {
+        fv.field_name: fv.bbox
+        for fv in session.scalars(select(FieldValue).where(FieldValue.attempt_id == cheap.id))
+    }
+    assert boxes["invoice_number"]["page"] == 1
+    assert boxes["grand_total"]["page"] == 2
+
+
+def test_blank_document_fails_at_ocr_before_any_model_call(
+    session, store, uploaded, llm, fake_provider
+) -> None:
+    run_job(uploaded.id, session, store, PagedEngine(""), llm)
+
+    assert failure(session, uploaded) == (
+        "failed",
+        "ocr",
+        "UnusableDocument: no text found on any page (blank, or too faint to read)",
+    )
+    assert fake_provider.calls == 0
+    # The pages and ocr.json are kept, so the viewer shows what was uploaded.
+    assert {page_key(uploaded.id, 1), ocr_key(uploaded.id)} <= set(keys(store, uploaded.id))
+
+
+def test_pdf_over_the_page_limit_fails_at_ocr_without_rendering(
+    session, store, uploaded, llm, fake_provider, engine_factory
+) -> None:
+    from hisaab_worker.pages import MAX_PAGES
+
+    stored_as(
+        store, uploaded, pdf_pages((SAMPLE / "0002.pdf").read_bytes(), MAX_PAGES + 1),
+        "application/pdf",
+    )  # fmt: skip
+    ocr = engine_factory()
+    run_job(uploaded.id, session, store, ocr, llm)
+
+    assert failure(session, uploaded) == (
+        "failed",
+        "ocr",
+        f"UnusableDocument: the PDF has {MAX_PAGES + 1} pages; the limit is {MAX_PAGES}",
+    )
+    assert (ocr.calls, fake_provider.calls) == (0, 0)
+    assert page_key(uploaded.id, 1) not in keys(store, uploaded.id)
+
+
+def test_image_upload_runs_through_the_job_like_a_pdf(
+    session, store, uploaded, llm, engine_factory
+) -> None:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGBA", (800, 1100), (0, 0, 0, 0)).save(buf, format="PNG")  # transparent scan
+    stored_as(store, uploaded, buf.getvalue(), "image/png")
+    session.commit()
+    run_job(uploaded.id, session, store, engine_factory(), llm)
+
+    ocr = OCRResult.model_validate_json(store.get(ocr_key(uploaded.id)))
+    assert [(p.number, p.width, p.height) for p in ocr.pages] == [(1, 800, 1100)]
+    page = Image.open(io.BytesIO(store.get(page_key(uploaded.id, 1))))
+    assert page.getpixel((400, 550)) == (255, 255, 255)  # flattened onto white
+    assert status(session, uploaded) == "needs_review"

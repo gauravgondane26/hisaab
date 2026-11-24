@@ -383,7 +383,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D47: Input edge cases
 
-- [ ] Oversized files, non-PDF images, multi-page invoices, empty pages; tests for each
+- [x] Oversized files, non-PDF images, multi-page invoices, empty pages; tests for each
 
 ### W7D48: Observability basics
 
