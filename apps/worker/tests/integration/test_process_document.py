@@ -512,3 +512,50 @@ def test_rq_runs_the_retry_after_the_backoff(
 
     assert failure(session, uploaded)[:2] == ("failed", "extract")
     assert job.get_status(refresh=True) == JobStatus.FINISHED  # the document holds the failure
+
+
+# --- retry through the API (W7D44): only the unfinished steps run again ---
+
+
+def test_retry_after_an_extraction_failure_does_not_redo_ocr(
+    engine, session, store, uploaded, llm, fake_provider, engine_factory, client, queue
+) -> None:
+    fake_provider.fail = True
+    run_job(uploaded.id, session, store, engine_factory(), llm)
+    assert failure(session, uploaded)[:2] == ("failed", "extract")
+
+    assert client.post(f"/documents/{uploaded.id}/retry").status_code == 202
+    assert queue.count == 1
+    fake_provider.fail = False
+    ocr = engine_factory()
+    with Session(engine) as job_session:  # the queued job, in its own session
+        run_job(uploaded.id, job_session, store, ocr, llm)
+
+    assert ocr.calls == 0
+    assert failure(session, uploaded) == ("needs_review", None, None)
+    tiers = session.scalars(select(ExtractionAttempt.tier).order_by(ExtractionAttempt.tier)).all()
+    assert tiers == ["cheap", "strong"]  # each once
+
+
+def test_retry_after_a_strong_tier_failure_keeps_the_cheap_attempt(
+    engine, session, store, uploaded, llm, fake_provider, client
+) -> None:
+    from conftest import truth_as_printed
+
+    fake_provider.outputs["fake-cheap"] = truth_as_printed().model_copy(
+        update={"seller_gstin": BAD_GSTIN}
+    )
+    fake_provider.fail_model = "fake-strong"
+    run_job(uploaded.id, session, store, PrintedEngine(), llm)
+    assert failure(session, uploaded)[:2] == ("failed", "cascade")
+    cheap_calls = fake_provider.calls_by_model["fake-cheap"]
+
+    assert client.post(f"/documents/{uploaded.id}/retry").json()["status"] == "extracted"
+    fake_provider.fail_model = None
+    with Session(engine) as job_session:  # the queued job, in its own session
+        run_job(uploaded.id, job_session, store, PrintedEngine(), llm)
+
+    assert status(session, uploaded) == "done"
+    assert fake_provider.calls_by_model["fake-cheap"] == cheap_calls  # cheap tier not redone
+    assert count(session, ExtractionAttempt) == 2
+    assert count(session, FinalField) == len(SCALAR_FIELDS) + 1

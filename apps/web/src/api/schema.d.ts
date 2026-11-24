@@ -43,6 +43,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/{document_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Document
+         * @description Run a document's unfinished steps again. A failed document goes back to the status
+         *     its failed step starts from, so the steps before it are not redone; one left mid-pipeline
+         *     with no job pending (its worker killed once too often) is queued again. Retrying while a
+         *     job is pending queues nothing new.
+         */
+        post: operations["retry_document_documents__document_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/{document_id}/pages/{number}": {
         parameters: {
             query?: never;
@@ -341,6 +364,10 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Failed Step */
+            failed_step?: ("ocr" | "extract" | "cascade") | null;
+            /** Failure Reason */
+            failure_reason?: string | null;
             /** Pages */
             pages: components["schemas"]["PageOut"][];
             /** Final Fields */
@@ -371,6 +398,10 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Failed Step */
+            failed_step?: ("ocr" | "extract" | "cascade") | null;
+            /** Failure Reason */
+            failure_reason?: string | null;
             /** Field Count */
             field_count: number;
             /** Review Count */
@@ -641,6 +672,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DocumentDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_document_documents__document_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetail"];
+                };
+            };
+            /** @description No such document */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nothing to run */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

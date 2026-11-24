@@ -34,8 +34,12 @@ def enqueue_document(queue: Queue, document_id: uuid.UUID, tier: str = "cheap") 
     """Enqueue processing unless the same (document, tier) job is already pending."""
     jid = job_id(document_id, tier)
     existing = queue.fetch_job(jid)
-    if existing is not None and existing.get_status() in PENDING:
-        return existing
+    if existing is not None:
+        if existing.get_status() in PENDING:
+            return existing
+        # An earlier, ended run (a retry): RQ would save the new job over the old one's hash,
+        # keeping fields the new job doesn't set, such as its count of transient retries.
+        existing.delete()
     return queue.enqueue(
         PROCESS_DOCUMENT, str(document_id), job_id=jid, retry=Retry(max=JOB_RETRIES)
     )

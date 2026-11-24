@@ -4,9 +4,11 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
 from sqlalchemy import delete, func, select
 
 from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
+from hisaab_api.queue import job_id
 from hisaab_api.settings import get_settings
 
 SAMPLE_PDF = Path(__file__).resolve().parents[4] / "eval" / "datasets" / "synthetic-v1" / "0001.pdf"
@@ -266,3 +268,84 @@ def test_page_image_is_streamed_from_storage(client, session, store) -> None:
     assert resp.content == png
     assert client.get(f"/documents/{doc_id}/pages/2").status_code == 404
     assert client.get(f"/documents/{uuid.uuid4()}/pages/1").status_code == 404
+
+
+# --- retry (W7D44) ---
+
+
+def _doc(session, status: str, **fields) -> Document:
+    doc_id = uuid.uuid4()
+    doc = Document(
+        id=doc_id,
+        storage_key=f"documents/{doc_id}/original.pdf",
+        filename="a.pdf",
+        content_type="application/pdf",
+        status=status,
+        **fields,
+    )
+    session.add(doc)
+    session.commit()
+    return doc
+
+
+@pytest.mark.parametrize(
+    ("step", "resumes_at"), [("ocr", "uploaded"), ("extract", "ocr_done"), ("cascade", "extracted")]
+)
+def test_retry_puts_a_failed_document_back_at_its_failed_step(
+    client, session, queue, step, resumes_at
+) -> None:
+    doc = _doc(session, "failed", failed_step=step, failure_reason="LLMError: outage")
+    listed = client.get("/documents").json()[0]
+    assert (listed["failed_step"], listed["failure_reason"]) == (step, "LLMError: outage")
+
+    resp = client.post(f"/documents/{doc.id}/retry")
+
+    assert resp.status_code == 202
+    body = resp.json()
+    assert (body["status"], body["failed_step"], body["failure_reason"]) == (resumes_at, None, None)
+    assert queue.job_ids == [job_id(doc.id, "cheap")]
+
+
+def test_retry_twice_queues_one_job(client, session, queue) -> None:
+    doc = _doc(session, "failed", failed_step="extract", failure_reason="LLMError: outage")
+    first = client.post(f"/documents/{doc.id}/retry")
+    second = client.post(f"/documents/{doc.id}/retry")  # its job is still pending
+
+    assert (first.status_code, second.status_code) == (202, 202)
+    assert second.json()["status"] == "ocr_done"
+    assert queue.job_ids == [job_id(doc.id, "cheap")]
+
+
+def test_retry_requeues_a_document_left_mid_pipeline(client, session, queue) -> None:
+    doc = _doc(session, "extracted")  # its job gone: abandoned with no retries left, say
+
+    resp = client.post(f"/documents/{doc.id}/retry")
+
+    assert (resp.status_code, resp.json()["status"]) == (202, "extracted")
+    assert queue.job_ids == [job_id(doc.id, "cheap")]
+
+
+@pytest.mark.parametrize("settled", ["done", "needs_review"])
+def test_retry_of_a_settled_document_is_409(client, session, queue, settled) -> None:
+    doc = _doc(session, settled)
+    resp = client.post(f"/documents/{doc.id}/retry")
+    assert resp.status_code == 409
+    assert resp.json()["detail"] == f"nothing to retry: the document is {settled}"
+    assert queue.job_ids == []
+
+
+def test_retry_while_a_worker_holds_the_document_is_409(client, session, engine, queue) -> None:
+    from sqlalchemy import text
+    from sqlalchemy.orm import Session
+
+    doc = _doc(session, "ocr_done")
+    with Session(engine) as worker:  # a worker mid-step holds the row lock
+        worker.execute(text("SELECT id FROM documents WHERE id = :id FOR UPDATE"), {"id": doc.id})
+        resp = client.post(f"/documents/{doc.id}/retry")
+        worker.rollback()
+    assert (resp.status_code, resp.json()["detail"]) == (409, "the document is being processed")
+    assert queue.job_ids == []
+
+
+def test_retry_unknown_document_is_404(client) -> None:
+    assert client.post(f"/documents/{uuid.uuid4()}/retry").status_code == 404

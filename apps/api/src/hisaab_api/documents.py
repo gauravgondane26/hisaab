@@ -8,7 +8,7 @@ from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
-from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
+from hisaab_api.models import PIPELINE_STEPS, Document, ExtractionAttempt, FieldValue, FinalField
 from hisaab_api.queue import enqueue_document, get_queue
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
@@ -235,6 +235,47 @@ def get_document(
     store: Annotated[ObjectStore, Depends(get_store)],
 ) -> DocumentDetail:
     return document_detail(session, store, _document_or_404(session, document_id))
+
+
+# The status each worker step starts from: a retry puts a failed document back there.
+STEP_STATUS = {step: status_ for status_, step in PIPELINE_STEPS.items()}
+
+
+@router.post(
+    "/{document_id}/retry",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=DocumentDetail,
+    responses={404: {"description": "No such document"}, 409: {"description": "Nothing to run"}},
+)
+def retry_document(
+    document_id: uuid.UUID,
+    session: Annotated[Session, Depends(get_session)],
+    store: Annotated[ObjectStore, Depends(get_store)],
+    queue: Annotated[Queue, Depends(get_queue)],
+) -> DocumentDetail:
+    """Run a document's unfinished steps again. A failed document goes back to the status
+    its failed step starts from, so the steps before it are not redone; one left mid-pipeline
+    with no job pending (its worker killed once too often) is queued again. Retrying while a
+    job is pending queues nothing new."""
+    # skip_locked: a worker holding the row is running a step right now.
+    doc = session.scalars(
+        select(Document).where(Document.id == document_id).with_for_update(skip_locked=True)
+    ).first()
+    if doc is None:
+        _document_or_404(session, document_id)
+        raise HTTPException(status.HTTP_409_CONFLICT, "the document is being processed")
+    if doc.status == "failed":
+        # A failure without a step (none are written that way) starts over; every step is
+        # safe to rerun.
+        doc.status = STEP_STATUS.get(doc.failed_step, "uploaded")
+        doc.failed_step = doc.failure_reason = None
+    elif doc.status not in PIPELINE_STEPS:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"nothing to retry: the document is {doc.status}"
+        )
+    session.commit()  # before enqueueing, so the job sees the status it resumes from
+    enqueue_document(queue, doc.id)
+    return document_detail(session, store, doc)
 
 
 @router.get(

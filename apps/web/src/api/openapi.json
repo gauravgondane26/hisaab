@@ -137,6 +137,56 @@
         }
       }
     },
+    "/documents/{document_id}/retry": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Retry Document",
+        "description": "Run a document's unfinished steps again. A failed document goes back to the status\nits failed step starts from, so the steps before it are not redone; one left mid-pipeline\nwith no job pending (its worker killed once too often) is queued again. Retrying while a\njob is pending queues nothing new.",
+        "operationId": "retry_document_documents__document_id__retry_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such document"
+          },
+          "409": {
+            "description": "Nothing to run"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/documents/{document_id}/pages/{number}": {
       "get": {
         "tags": [
@@ -843,6 +893,33 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "failed_step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ocr",
+                  "extract",
+                  "cascade"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Step"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
           "pages": {
             "items": {
               "$ref": "#/components/schemas/PageOut"
@@ -898,6 +975,33 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "failed_step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ocr",
+                  "extract",
+                  "cascade"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Step"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
           },
           "field_count": {
             "type": "integer",
