@@ -16,6 +16,7 @@ dependencies = [
     "boto3>=1.34",
     "python-multipart>=0.0.9",
     "rq>=2.0",
+    "botocore>=1.34",
 ]
 
 [tool.uv.sources]
