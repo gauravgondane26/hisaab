@@ -1,7 +1,7 @@
 """Request/response models for the HTTP API (TS types are generated from these in W3)."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -27,6 +27,18 @@ class DocumentSummary(BaseModel):
     # Set while status is `failed`: the step that failed and why (`Type: message`).
     failed_step: Literal["ocr", "extract", "cascade"] | None = None
     failure_reason: str | None = None
+
+
+class Spend(BaseModel):
+    """Today's (UTC) model spend against MAX_DAILY_SPEND_USD. Once `capped`, model calls are
+    refused until `resets_at`: documents that need one fail (step `extract` or `cascade`,
+    reason `SpendCapExceeded: ...`) and can be retried after the reset."""
+
+    day: date
+    spent_usd: Decimal
+    cap_usd: Decimal
+    capped: bool
+    resets_at: datetime
 
 
 class DocumentListItem(DocumentSummary):

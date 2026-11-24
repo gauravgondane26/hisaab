@@ -207,6 +207,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Spend */
+        get: operations["get_spend_spend_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -566,6 +583,30 @@ export interface components {
             review_documents: components["schemas"]["Ratio"];
             /** Wrong Unflagged */
             wrong_unflagged: number;
+        };
+        /**
+         * Spend
+         * @description Today's (UTC) model spend against MAX_DAILY_SPEND_USD. Once `capped`, model calls are
+         *     refused until `resets_at`: documents that need one fail (step `extract` or `cascade`,
+         *     reason `SpendCapExceeded: ...`) and can be retried after the reset.
+         */
+        Spend: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Spent Usd */
+            spent_usd: string;
+            /** Cap Usd */
+            cap_usd: string;
+            /** Capped */
+            capped: boolean;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -991,6 +1032,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_spend_spend_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Spend"];
                 };
             };
         };
