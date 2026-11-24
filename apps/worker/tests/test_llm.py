@@ -16,6 +16,7 @@ from hisaab_worker.llm import (
     SpendCapExceeded,
     SpendLedger,
     TokenUsage,
+    TransientLLMError,
 )
 
 # Made-up prices for tests only; real prices live in config/prices.yaml.
@@ -231,6 +232,44 @@ def test_openai_errors_without_a_completion_pass_through() -> None:
         _openai_provider(parse).generate(
             model="m", system="s", user="u", schema=Answer, max_tokens=5
         )
+
+
+@pytest.mark.parametrize("sdk_name", ["openai", "anthropic"])
+@pytest.mark.parametrize(
+    ("status", "transient"),
+    [(None, True), (408, True), (429, True), (503, True), (529, True), (400, False), (401, False)],
+)
+def test_errors_the_sdk_retries_come_out_transient(sdk_name, status, transient) -> None:
+    """No connection (status None), a timeout, rate limits and server errors are worth a later
+    retry; a bad request or a bad key is not, and passes through as the SDK raised it."""
+    import importlib
+    from types import SimpleNamespace
+
+    import httpx
+
+    from hisaab_worker.llm import AnthropicProvider
+
+    sdk = importlib.import_module(sdk_name)
+    request = httpx.Request("POST", "https://provider.invalid/v1")
+    if status is None:
+        error = sdk.APIConnectionError(request=request)
+    else:
+        response = httpx.Response(status, request=request)
+        error = sdk.APIStatusError("provider said no", response=response, body=None)
+
+    def parse(**_):
+        raise error
+
+    if sdk_name == "openai":
+        provider = _openai_provider(parse)
+    else:
+        provider = AnthropicProvider.__new__(AnthropicProvider)  # skip SDK client construction
+        provider._client = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+
+    expected = TransientLLMError if transient else type(error)
+    with pytest.raises(expected) as caught:
+        provider.generate(model="m", system="s", user="u", schema=Answer, max_tokens=5)
+    assert caught.value is error or caught.value.__cause__ is error
 
 
 def test_billed_failure_is_recorded_then_reraised() -> None:

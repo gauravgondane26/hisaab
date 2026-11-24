@@ -4,6 +4,10 @@ Shutdown: on SIGTERM (Kubernetes stopping the pod, or KEDA scaling down) RQ stop
 lets the running one finish, then exits; the pod's terminationGracePeriodSeconds must outlast a
 job. A worker killed outright leaves its job abandoned; another worker's registry cleanup puts
 it back on the queue (hisaab_api.queue.JOB_RETRIES).
+
+Retries: a job that hits a transient error asks RQ to run it again after a backoff
+(hisaab_worker.jobs.BACKOFF_S). RQ keeps it in the scheduled registry until then, and the
+scheduler, which one worker at a time runs under a lock, puts it back on the queue when due.
 """
 
 from redis import Redis
@@ -26,7 +30,7 @@ def main() -> None:
         connection=Redis.from_url(get_settings().redis_url),
         maintenance_interval=MAINTENANCE_INTERVAL_S,
         worker_ttl=WORKER_TTL_S,
-    ).work()
+    ).work(with_scheduler=True)
 
 
 if __name__ == "__main__":

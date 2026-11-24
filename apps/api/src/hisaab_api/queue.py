@@ -16,7 +16,8 @@ PENDING = {JobStatus.QUEUED, JobStatus.STARTED, JobStatus.DEFERRED, JobStatus.SC
 # A job whose worker was killed mid-run (a pod deleted, a node lost) is "abandoned": RQ puts it
 # back on the queue only while it has retries left, else it fails and the document is stuck.
 # Retrying is safe because process() resumes after its last committed step (decision 017).
-# Retries also cover ordinary exceptions; the daily spend cap bounds what they can cost.
+# Errors inside the job don't use these: the job retries transient ones itself, with backoff,
+# and marks the document failed for the rest (decision 018).
 JOB_RETRIES = 2
 
 

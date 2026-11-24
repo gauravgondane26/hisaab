@@ -31,6 +31,21 @@ class PriceMissing(LLMError):
     pass
 
 
+class TransientLLMError(LLMError):
+    """The provider couldn't answer for now (no connection, a timeout, rate limited, a server
+    error), still after the SDK's own retries. Worth trying again later (decision 018)."""
+
+
+def _transient(sdk: Any, exc: Exception) -> bool:
+    """What the OpenAI and Anthropic SDKs retry themselves: no connection or a timeout, or
+    HTTP 408, 409, 429 or 5xx."""
+    if isinstance(exc, sdk.APIConnectionError):  # includes APITimeoutError
+        return True
+    return isinstance(exc, sdk.APIStatusError) and (
+        exc.status_code in (408, 409, 429) or exc.status_code >= 500
+    )
+
+
 @dataclass(frozen=True)
 class TokenUsage:
     input_tokens: int
@@ -273,13 +288,20 @@ class AnthropicProvider:
     def generate[T: BaseModel](
         self, *, model: str, system: str, user: str, schema: type[T], max_tokens: int
     ) -> ProviderResponse[T]:
-        response = self._client.messages.parse(
-            model=model,
-            max_tokens=max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_format=schema,
-        )
+        import anthropic
+
+        try:
+            response = self._client.messages.parse(
+                model=model,
+                max_tokens=max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": user}],
+                output_format=schema,
+            )
+        except anthropic.APIError as exc:
+            if _transient(anthropic, exc):
+                raise TransientLLMError(f"{model}: {exc}") from exc
+            raise
         u = response.usage
         usage = TokenUsage(
             input_tokens=u.input_tokens,
@@ -311,6 +333,8 @@ class OpenAIProvider:
     def generate[T: BaseModel](
         self, *, model: str, system: str, user: str, schema: type[T], max_tokens: int
     ) -> ProviderResponse[T]:
+        import openai
+
         try:
             completion = self._client.chat.completions.parse(
                 model=model,
@@ -322,6 +346,8 @@ class OpenAIProvider:
                 response_format=schema,
             )
         except Exception as exc:
+            if _transient(openai, exc):
+                raise TransientLLMError(f"{model}: {exc}") from exc
             # The SDK raises on a length cut-off or a content filter, after the tokens were
             # billed; those exceptions carry the completion and its usage.
             billed = getattr(exc, "completion", None)

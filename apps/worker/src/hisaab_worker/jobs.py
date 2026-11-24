@@ -8,11 +8,16 @@ from decimal import Decimal
 from functools import lru_cache
 
 from redis import Redis
+from redis import exceptions as redis_errors
+from rq import Retry, get_current_job
+from rq.timeouts import JobTimeoutException
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from hisaab_api import storage
 from hisaab_api.db import get_engine
-from hisaab_api.models import Document, ExtractionAttempt, FieldValue, FinalField
+from hisaab_api.models import PIPELINE_STEPS, Document, ExtractionAttempt, FieldValue, FinalField
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
 from hisaab_schemas import SCALAR_FIELDS, InvoiceExtraction
@@ -21,11 +26,28 @@ from hisaab_validators import run_all
 from hisaab_worker.cascade import escalation_notes, route
 from hisaab_worker.confidence import Signals, load_config
 from hisaab_worker.extraction import field_text
-from hisaab_worker.llm import LLMClient, build_llm_client
+from hisaab_worker.llm import LLMClient, TransientLLMError, build_llm_client
 from hisaab_worker.ocr import OCREngine, TesseractEngine
 from hisaab_worker.pipeline import ALL_FIELDS, ExtractionRun, ocr_key, run_extraction, run_ocr
 
 log = logging.getLogger(__name__)
+
+REASON_MAX_CHARS = 1000  # provider error bodies can be long; the UI shows the start
+
+# Errors that may pass if the job tries again later (decision 018): the model provider
+# unreachable, rate-limited or failing (after its SDK's own retries), a lost connection to
+# object storage, Postgres or Redis, or a job that ran past RQ's timeout. Anything else fails
+# the document at once: a bad PDF, a refusal or the spend cap won't change in five minutes.
+TRANSIENT_ERRORS = (
+    TransientLLMError,
+    *storage.TRANSIENT_ERRORS,
+    OperationalError,
+    redis_errors.ConnectionError,
+    redis_errors.TimeoutError,
+    JobTimeoutException,
+)
+# Seconds to wait before each retry of a transient error; one retry per entry.
+BACKOFF_S = (30, 120, 300)
 
 
 @lru_cache
@@ -39,10 +61,63 @@ def get_llm_client() -> LLMClient:
     return build_llm_client(settings, Redis.from_url(settings.redis_url))
 
 
-def process_document(document_id: str) -> None:
+def process_document(document_id: str) -> Retry | None:
     """The job enqueued by POST /documents: OCR, cheap tier, then the cascade."""
+    job = get_current_job()
+    retries = (job.number_of_retries or 0) if job else 0
     with Session(get_engine()) as session:
-        process(uuid.UUID(document_id), session, get_store(), get_ocr_engine(), get_llm_client())
+        return run_job(
+            uuid.UUID(document_id),
+            session,
+            get_store(),
+            get_ocr_engine(),
+            get_llm_client(),
+            retries=retries,
+        )
+
+
+def run_job(
+    document_id: uuid.UUID,
+    session: Session,
+    store: ObjectStore,
+    engine: OCREngine,
+    llm: LLMClient,
+    retries: int = 0,
+) -> Retry | None:
+    """process() as a queue job. A transient error with retries left returns a Retry, which
+    RQ schedules after the next BACKOFF_S wait; any other error, or a transient one on the
+    last try, marks the document failed with the step and the reason instead of leaving it
+    at its last status with only the queue knowing why. `retries` is how many retries this
+    job already had (RQ's number_of_retries)."""
+    try:
+        process(document_id, session, store, engine, llm)
+    except Exception as exc:
+        session.rollback()  # the failing step's writes; earlier steps are committed
+        reason = f"{type(exc).__name__}: {exc}"
+        if isinstance(exc, TRANSIENT_ERRORS):
+            if retries < len(BACKOFF_S):
+                log.warning(
+                    "document %s: %s; retry %d of %d in %d s",
+                    document_id, reason, retries + 1, len(BACKOFF_S), BACKOFF_S[retries],
+                )  # fmt: skip
+                return Retry(max=len(BACKOFF_S), interval=list(BACKOFF_S))
+            reason = f"after {retries + 1} tries: {reason}"
+        log.exception("document %s failed", document_id)
+        fail(session, document_id, reason)
+    return None
+
+
+def fail(session: Session, document_id: uuid.UUID, reason: str) -> None:
+    """Mark a document failed at the step its status says was running. Steps already done
+    stay done, so a retry from that step redoes only what failed."""
+    doc = _lock(session, document_id)
+    if doc is None or doc.status not in PIPELINE_STEPS:  # gone, held elsewhere, or settled
+        session.rollback()
+        return
+    doc.failed_step = PIPELINE_STEPS[doc.status]
+    doc.failure_reason = reason[:REASON_MAX_CHARS]
+    doc.status = "failed"
+    session.commit()
 
 
 def _lock(session: Session, document_id: uuid.UUID) -> Document | None:
