@@ -374,8 +374,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D45: Spend cap behavior
 
-- [ ] When the cap is hit: jobs pause or fail clearly (not silently), status visible in API
-- [ ] Test the cap end to end with a low limit
+- [x] When the cap is hit: jobs pause or fail clearly (not silently), status visible in API
+- [x] Test the cap end to end with a low limit
 
 ### W7D46: Failure paths in the UI
 

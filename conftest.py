@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
 from hisaab_api.main import app
-from hisaab_api.queue import QUEUE_NAME, get_queue
+from hisaab_api.queue import QUEUE_NAME, get_queue, get_redis
 from hisaab_api.storage import ObjectStore, get_store
 from hisaab_schemas.llm import LLMInvoice, LLMLineItem
 from hisaab_schemas.ocr import OCRWord
@@ -118,6 +118,7 @@ def client(engine, store, queue) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = _session
     app.dependency_overrides[get_store] = lambda: store
     app.dependency_overrides[get_queue] = lambda: queue
+    app.dependency_overrides[get_redis] = lambda: queue.connection
     yield TestClient(app)
     app.dependency_overrides.clear()
 

@@ -64,6 +64,9 @@ services:
       S3_BUCKET: ${S3_BUCKET:-hisaab-documents}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-hisaab}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-hisaab-secret}
+      # GET /spend reports the cap the worker enforces: the worker reads it from .env, the
+      # API gets only this value from there (5.00 is the settings default both fall back to).
+      MAX_DAILY_SPEND_USD: ${MAX_DAILY_SPEND_USD:-5.00}
     ports: ["8000:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]

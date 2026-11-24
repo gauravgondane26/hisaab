@@ -15,8 +15,9 @@ from typing import Any, Protocol
 import yaml
 from pydantic import BaseModel
 
+from hisaab_api.spend import MICRO, spend_key, spent_on
+
 MILLION = Decimal(1_000_000)
-MICRO = Decimal("0.000001")
 
 
 class LLMError(Exception):
@@ -184,7 +185,7 @@ class SpendLedger:
         return self.spent_on(self._today())
 
     def spent_on(self, day: str) -> Decimal:
-        return Decimal(int(self._redis.get(f"llm:spend:{day}") or 0)) * MICRO
+        return spent_on(self._redis, day)  # the key the API's GET /spend reads too
 
     def add(
         self,
@@ -195,8 +196,8 @@ class SpendLedger:
     ) -> None:
         day = self._today()
         micro = int((cost / MICRO).to_integral_value())
-        self._redis.incrby(f"llm:spend:{day}", micro)
-        self._redis.expire(f"llm:spend:{day}", KEEP_SECONDS)
+        self._redis.incrby(spend_key(day), micro)
+        self._redis.expire(spend_key(day), KEEP_SECONDS)
         if model is None:
             return
         key = f"llm:usage:{day}:{model}"
@@ -252,7 +253,8 @@ class LLMClient:
         spent = self.ledger.spent_today()
         if spent >= self.daily_cap_usd:
             raise SpendCapExceeded(
-                f"today's LLM spend ${spent} has reached MAX_DAILY_SPEND_USD ${self.daily_cap_usd}"
+                f"daily LLM spend cap reached: ${spent:f} spent of ${self.daily_cap_usd:f} "
+                "(MAX_DAILY_SPEND_USD); model calls resume at 00:00 UTC"
             )
 
         start = time.perf_counter()

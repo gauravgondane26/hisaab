@@ -102,9 +102,13 @@ def test_spend_cap_refuses_calls_once_reached() -> None:
     c = client(provider, cap="0.50")
     for _ in range(3):  # 0.20, 0.40, 0.60: the third call starts below the cap
         c.generate("cheap", system="s", user="u", schema=Answer)
-    with pytest.raises(SpendCapExceeded):
+    with pytest.raises(SpendCapExceeded) as caught:
         c.generate("cheap", system="s", user="u", schema=Answer)
     assert provider.calls == 3
+    assert str(caught.value) == (
+        "daily LLM spend cap reached: $0.600000 spent of $0.50 (MAX_DAILY_SPEND_USD); "
+        "model calls resume at 00:00 UTC"
+    )
 
 
 def test_unknown_price_or_tier_refused_before_any_call() -> None:

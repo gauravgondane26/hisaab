@@ -26,8 +26,13 @@ def job_id(document_id: uuid.UUID, tier: str) -> str:
 
 
 @lru_cache
+def get_redis() -> Redis:
+    return Redis.from_url(get_settings().redis_url)
+
+
+@lru_cache
 def get_queue() -> Queue:
-    return Queue(QUEUE_NAME, connection=Redis.from_url(get_settings().redis_url))
+    return Queue(QUEUE_NAME, connection=get_redis())
 
 
 def enqueue_document(queue: Queue, document_id: uuid.UUID, tier: str = "cheap") -> Job:
@@ -52,7 +57,7 @@ RUN_EVAL = "eval.runner.jobs.run_config"
 
 @lru_cache
 def get_eval_queue() -> Queue:
-    return Queue(EVAL_QUEUE, connection=Redis.from_url(get_settings().redis_url))
+    return Queue(EVAL_QUEUE, connection=get_redis())
 
 
 def enqueue_eval(queue: Queue, config_name: str, dataset: str | None) -> Job:

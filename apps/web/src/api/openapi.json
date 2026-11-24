@@ -571,6 +571,27 @@
         }
       }
     },
+    "/spend": {
+      "get": {
+        "tags": [
+          "spend"
+        ],
+        "summary": "Get Spend",
+        "operationId": "get_spend_spend_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spend"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/healthz": {
       "get": {
         "summary": "Healthz",
@@ -1498,6 +1519,42 @@
         ],
         "title": "Routing",
         "description": "Cascade runs only. Field rates are over routed fields: the scalars plus line items,\nscored once via `line_item_count`."
+      },
+      "Spend": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "spent_usd": {
+            "type": "string",
+            "title": "Spent Usd"
+          },
+          "cap_usd": {
+            "type": "string",
+            "title": "Cap Usd"
+          },
+          "capped": {
+            "type": "boolean",
+            "title": "Capped"
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Resets At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "spent_usd",
+          "cap_usd",
+          "capped",
+          "resets_at"
+        ],
+        "title": "Spend",
+        "description": "Today's (UTC) model spend against MAX_DAILY_SPEND_USD. Once `capped`, model calls are\nrefused until `resets_at`: documents that need one fail (step `extract` or `cascade`,\nreason `SpendCapExceeded: ...`) and can be retried after the reset."
       },
       "ValidationError": {
         "properties": {
