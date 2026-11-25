@@ -84,8 +84,11 @@ def _ticks_125(lo: float, hi: float) -> list[float]:
     return [t for t in ticks if first <= t <= last]
 
 
-def _label_groups(marks: list[tuple[float, float, str]]) -> list[tuple[float, float, str]]:
-    """Merge labels of points drawn on top of each other ("0.8 · 0.9")."""
+def _label_groups(
+    marks: list[tuple[float, float, str]],
+) -> list[tuple[float, float, float, str]]:
+    """Merge labels of points drawn on top of each other ("0.8 · 0.9"): (leftmost x,
+    rightmost x, y, text), so a label beside the group clears all of its dots."""
     groups: list[list[tuple[float, float, str]]] = []
     for mark in marks:
         for group in groups:
@@ -95,7 +98,7 @@ def _label_groups(marks: list[tuple[float, float, str]]) -> list[tuple[float, fl
         else:
             groups.append([mark])
     return [
-        (sum(m[0] for m in g) / len(g), g[0][1], " · ".join(sorted(m[2] for m in g)))
+        (min(m[0] for m in g), max(m[0] for m in g), g[0][1], " · ".join(sorted(m[2] for m in g)))
         for g in groups
     ]
 
@@ -178,15 +181,17 @@ def render(points: dict[str, list[dict]]) -> str:
     return "\n".join(out) + "\n"
 
 
-def _place_labels(labels: list[tuple[float, float, str]], dots: list[tuple[float, float]]):
+def _place_labels(labels: list[tuple[float, float, float, str]], dots: list[tuple[float, float]]):
     """Direct labels: the first spot (right, below, above, left, further below) that hits
     neither another label nor a point."""
     placed: list[tuple[float, float, float, float]] = []  # label boxes: x0, y0, x1, y1
     out = []
-    for x, y, text in labels:
+    for x_lo, x_hi, y, text in labels:
         w = 6.3 * len(text)
-        for dx, dy, anchor in ((9, 4, "start"), (0, 19, "middle"), (0, -10, "middle"),
-                               (-9, 4, "end"), (0, 31, "middle")):  # fmt: skip
+        x_mid = (x_lo + x_hi) / 2
+        for x, dx, dy, anchor in ((x_hi, 9, 4, "start"), (x_mid, 0, 19, "middle"),
+                                  (x_mid, 0, -10, "middle"), (x_lo, -9, 4, "end"),
+                                  (x_mid, 0, 31, "middle")):  # fmt: skip
             tx, ty = x + dx, y + dy
             bx0 = tx - (w if anchor == "end" else w / 2 if anchor == "middle" else 0)
             box = (bx0, ty - 10, bx0 + w, ty + 2)

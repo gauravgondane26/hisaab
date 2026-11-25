@@ -92,9 +92,10 @@ def store() -> ObjectStore:
 
 @pytest.fixture
 def queue() -> Iterator[Queue]:
-    # Only the connect is time-limited (a missing Redis skips fast). A read timeout made
-    # flushdb() flaky whenever Docker was busy (e.g. building images during the suite).
-    conn = redis.Redis.from_url(TEST_REDIS_URL, socket_connect_timeout=2)
+    # A missing Redis fails the connect in 2 s, so the tests skip fast. Reads get 30 s: redis-py
+    # 8 defaults to 5 s, and a busy machine (Docker builds, paging) answered slower than that,
+    # failing tests with "Timeout reading from socket" (TD7; reproduced with CLIENT PAUSE 7000).
+    conn = redis.Redis.from_url(TEST_REDIS_URL, socket_connect_timeout=2, socket_timeout=30)
     try:
         conn.ping()
     except redis.exceptions.ConnectionError as exc:
