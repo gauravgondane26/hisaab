@@ -37,7 +37,7 @@ export const documentQuery = (documentId: string) =>
   })
 
 /** How often the spend-cap banner rechecks today's spend. */
-export const SPEND_POLL_MS = 60_000
+const SPEND_POLL_MS = 60_000
 
 /** Today's model spend against the daily cap; `capped` means model calls are refused. */
 export const spendQuery = () =>

@@ -12,7 +12,7 @@ export function isProcessing(doc: { status: string }): boolean {
 type FailedStep = NonNullable<DocumentListItem['failed_step']>
 
 // The worker step a failed document stopped at (PIPELINE_STEPS in apps/api/.../models.py).
-export const STEP_LABELS: Record<FailedStep, string> = {
+const STEP_LABELS: Record<FailedStep, string> = {
   ocr: 'OCR',
   extract: 'Extraction',
   cascade: 'Escalation',
