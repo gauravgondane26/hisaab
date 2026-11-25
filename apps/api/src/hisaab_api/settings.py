@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     cheap_model: str = ""
     strong_model: str = ""
     max_daily_spend_usd: Decimal = Decimal("5.00")
+    log_level: str = "INFO"
     prices_path: str = "config/prices.yaml"
     confidence_path: str = "config/confidence.yaml"
     escalation_threshold: Decimal = Decimal("0.8")  # fields below this go to the strong tier

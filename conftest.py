@@ -4,7 +4,9 @@ Locally these need `make up`; without it the tests skip. CI sets REQUIRE_INTEGRA
 missing service fails the run instead of silently skipping.
 """
 
+import io
 import json
+import logging
 import os
 from collections.abc import Iterator
 from decimal import Decimal
@@ -22,6 +24,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from hisaab_api.db import get_session
+from hisaab_api.logs import JsonFormatter
 from hisaab_api.main import app
 from hisaab_api.queue import QUEUE_NAME, get_queue, get_redis
 from hisaab_api.storage import ObjectStore, get_store
@@ -121,6 +124,21 @@ def client(engine, store, queue) -> Iterator[TestClient]:
     app.dependency_overrides[get_redis] = lambda: queue.connection
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def log_lines():
+    """The log lines written during the test, parsed from the JSON the handler writes."""
+    buf = io.StringIO()
+    handler = logging.StreamHandler(buf)
+    handler.setFormatter(JsonFormatter())
+    root = logging.getLogger()
+    level = root.level
+    root.addHandler(handler)
+    root.setLevel(logging.DEBUG)
+    yield lambda: [json.loads(line) for line in buf.getvalue().splitlines()]
+    root.removeHandler(handler)
+    root.setLevel(level)
 
 
 # --- Fakes: an OCR engine and an LLM provider that never leave the machine ---

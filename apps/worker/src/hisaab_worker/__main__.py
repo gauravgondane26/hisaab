@@ -11,10 +11,13 @@ scheduler, which one worker at a time runs under a lock, puts it back on the que
 """
 
 from redis import Redis
-from rq import Worker
+from rq import Queue, Worker
+from rq.job import Job
 
+from hisaab_api.logs import configure_logging
 from hisaab_api.queue import QUEUE_NAME
 from hisaab_api.settings import get_settings
+from hisaab_worker.jobs import job_log_context
 from hisaab_worker.probe import WORKER_TTL_S
 
 # How often a worker runs RQ's registry cleanup, which requeues abandoned jobs. RQ's default
@@ -24,10 +27,26 @@ from hisaab_worker.probe import WORKER_TTL_S
 MAINTENANCE_INTERVAL_S = 60
 
 
+class JobContext:
+    """Worker mixin: RQ's own lines about a job (its outcome, its result) carry the job's log
+    context too. The line announcing the job comes before this and names the job id only."""
+
+    def execute_job(self, job: Job, queue: Queue) -> None:
+        with job_log_context(job):  # set before the fork, so the work horse inherits it
+            super().execute_job(job, queue)  # type: ignore[misc]
+
+
+class DocumentsWorker(JobContext, Worker):
+    pass
+
+
 def main() -> None:
-    Worker(
+    settings = get_settings()
+    # Before the Worker exists: RQ adds its own plain-text handler only when none is set.
+    configure_logging(settings.log_level)
+    DocumentsWorker(
         [QUEUE_NAME],
-        connection=Redis.from_url(get_settings().redis_url),
+        connection=Redis.from_url(settings.redis_url),
         maintenance_interval=MAINTENANCE_INTERVAL_S,
         worker_ttl=WORKER_TTL_S,
     ).work(with_scheduler=True)

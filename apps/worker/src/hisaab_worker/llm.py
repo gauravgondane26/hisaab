@@ -5,6 +5,7 @@ hardcodes a model or a price.
 """
 
 import json
+import logging
 import time
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -16,6 +17,8 @@ import yaml
 from pydantic import BaseModel
 
 from hisaab_api.spend import MICRO, spend_key, spent_on
+
+log = logging.getLogger(__name__)
 
 MILLION = Decimal(1_000_000)
 
@@ -264,7 +267,11 @@ class LLMClient:
             )
         except BilledCallError as exc:
             # Answered but unusable: the tokens are billed, so they go on the ledger too.
-            self.ledger.add(self.prices.cost(model, exc.usage), model, exc.usage, failed=True)
+            cost = self.prices.cost(model, exc.usage)
+            self.ledger.add(cost, model, exc.usage, failed=True)
+            log.warning("model call billed but unusable", extra={"fields": {
+                "model": model, "error": str(exc), "cost_usd": cost, **asdict(exc.usage),
+            }})  # fmt: skip
             raise
         latency_ms = round((time.perf_counter() - start) * 1000)
 
@@ -272,6 +279,9 @@ class LLMClient:
         # The money is spent even if the caller later rolls back. Usage is keyed by the
         # configured model name, which is what prices.yaml is keyed by.
         self.ledger.add(cost, model, resp.usage)
+        log.info("model call", extra={"fields": {
+            "model": model, "cost_usd": cost, "latency_ms": latency_ms, **asdict(resp.usage),
+        }})  # fmt: skip
         return LLMResult(resp.output, resp.raw, resp.usage, resp.model, tier, cost, latency_ms)
 
 
