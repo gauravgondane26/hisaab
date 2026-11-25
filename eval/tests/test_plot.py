@@ -19,6 +19,17 @@ POINTS = {
         {"config": "cheap-only", "run": 5, "cost": 0.0019, "accuracy": 54.5},
     ],
 }
+# synthetic-heavy's latest runs (32, 49, 23, 38, 43): 0.7 and 0.8 share a label, crowded by
+# strong below and 0.6 above; the label used to land on top of strong's.
+CROWDED = {
+    "synthetic-heavy": [
+        {"config": "cheap-only", "run": 32, "cost": 0.00101, "accuracy": 57.7},
+        {"config": "cascade-0.6", "run": 49, "cost": 0.00778, "accuracy": 60.9},
+        {"config": "strong-only", "run": 23, "cost": 0.00826, "accuracy": 53.2},
+        {"config": "cascade-0.7", "run": 38, "cost": 0.00957, "accuracy": 57.3},
+        {"config": "cascade-0.8", "run": 43, "cost": 0.01124, "accuracy": 56.4},
+    ],
+}
 
 
 def test_ticks_cover_the_range_in_1_2_5_steps() -> None:
@@ -27,7 +38,18 @@ def test_ticks_cover_the_range_in_1_2_5_steps() -> None:
 
 def test_points_drawn_on_top_of_each_other_share_one_label() -> None:
     groups = _label_groups([(10, 50, "0.9"), (14, 50, "0.8"), (60, 50, "strong")])
-    assert [g[2] for g in groups] == ["0.8 · 0.9", "strong"]
+    # The shared label spans its dots (leftmost to rightmost x), so it's placed clear of both.
+    assert groups == [(10, 14, 50, "0.8 · 0.9"), (60, 60, 50, "strong")]
+
+
+def test_a_shared_label_sits_beside_its_rightmost_dot_not_on_it() -> None:
+    root = ET.fromstring(render(CROWDED))
+    labels = {
+        t.text: float(t.get("x")) for t in root.iter(f"{SVG}text") if t.get("class") == "label"
+    }
+    dots = sorted(float(c.get("cx")) for c in root.iter(f"{SVG}circle"))
+    # 0.7 and 0.8 merge; beside them on the right, the label starts past the rightmost dot.
+    assert labels["0.7 · 0.8"] > dots[-1]
 
 
 def test_render_is_valid_svg_with_a_labelled_point_per_run() -> None:

@@ -391,7 +391,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D49: Stretch or buffer
 
-- [ ] Only if Gates 1 and 2 passed: second document type (bank statements). Otherwise use as buffer for earlier slippage.
+- [x] Only if Gates 1 and 2 passed: second document type (bank statements). Otherwise use as buffer for earlier slippage.
 
 **Week 7 done when:** a failed job shows a clear state and can be retried safely.
 

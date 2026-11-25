@@ -30,9 +30,7 @@ Runs 1–4, 10, 11, 13, 18, 19 use `gpt-6-luna` (cheap tier), runs 5, 12, 22, 23
 
 ## Gate 1: does the cascade save cost at near-equal accuracy? (W2D14)
 
-![Cost per document vs scalar field accuracy, one panel per dataset](cost-vs-accuracy.svg)
-
-Latest run of each config on each dataset (`make plot` redraws it from `eval_runs`). `cascade-0.7/0.8/0.9` on the two noisy sets aren't run yet (W2D13).
+The plot drawn here at W2D14 (runs up to 29) has been redrawn from the current runs and moved to the re-run section below; the knee notes that follow are W2D14's.
 
 **The knee**, the cheapest point before extra spend stops buying accuracy:
 
@@ -47,6 +45,10 @@ Latest run of each config on each dataset (`make plot` redraws it from `eval_run
 ## Gate 1 re-run with the calibration fixes (W3D21)
 
 Same question, after decision 012 (missing values fail their check, the OCR signal is Tesseract's word confidence, the cheap tier asks once). Scalar field accuracy, cost per document, and wrong values that nothing flagged for review. All runs at `cc6e8ba`, except strong-only (runs 12, 22, 23), which the confidence changes don't touch.
+
+![Cost per document vs scalar field accuracy, one panel per dataset](cost-vs-accuracy.svg)
+
+The latest run of each config on the three original sets (`make plot` redraws it from `eval_runs`; drawn 2026-11-25 from runs 12–49: the `cascade-0.6` points and `synthetic-v1`'s 0.8 and 0.9 are the decision-012 re-runs 45–49 below). The held-out sets are in the table.
 
 | Dataset                   | cheap-only               | cascade-0.7                                                     | strong-only              |
 | ------------------------- | ------------------------ | --------------------------------------------------------------- | ------------------------ |
@@ -156,6 +158,7 @@ Two new measurement sets (never tuned on), 20 invoices each across all four layo
 
 - **`synthetic-scan`** (seed 101): an office scanner. 150–200 dpi, up to 1.5° skew, light blur, a stamp on half the pages. OCR recall 70–96% by layout.
 - **`synthetic-heavy`** (seed 202): a poor scan. 100–130 dpi, up to 4° skew, heavier blur, strong JPEG compression, always a stamp. OCR recall 32–62%. **This set stands in for public samples**: no permissively licensed, labelled Indian GST invoices were found (one candidate, MIDD, couldn't be checked and seems to hold real businesses' invoices; it's listed for a decision, not used).
+- **`synthetic-scan-heldout`** (seed 303) and **`synthetic-heavy-heldout`** (seed 404), added in W3D20: the same two noise levels with fresh seeds, to measure the calibration fixes on invoices nothing was tuned on. OCR recall 44–90% and 17–59% by layout (`eval.ocr_recall`, which covers them since W7D49).
 
 With `synthetic-v1` that's 60 documents. Each set is reported on its own:
 
