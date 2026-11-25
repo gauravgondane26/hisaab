@@ -8,7 +8,8 @@ from hisaab_api.settings import get_settings
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep loggers created before migrating (tests migrate in-process, then expect app logs).
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # An explicitly set URL (tests) wins; otherwise DATABASE_URL from the environment / .env.
 if not config.get_main_option("sqlalchemy.url"):

@@ -2,7 +2,9 @@
 
 import json
 import logging
+import time
 import uuid
+from contextlib import AbstractContextManager
 from dataclasses import asdict
 from decimal import Decimal
 from functools import lru_cache
@@ -10,6 +12,7 @@ from functools import lru_cache
 from redis import Redis
 from redis import exceptions as redis_errors
 from rq import Retry, get_current_job
+from rq.job import Job
 from rq.timeouts import JobTimeoutException
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
@@ -17,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from hisaab_api import storage
 from hisaab_api.db import get_engine
+from hisaab_api.logs import log_context
 from hisaab_api.models import PIPELINE_STEPS, Document, ExtractionAttempt, FieldValue, FinalField
 from hisaab_api.settings import get_settings
 from hisaab_api.storage import ObjectStore, get_store
@@ -66,7 +70,7 @@ def process_document(document_id: str) -> Retry | None:
     """The job enqueued by POST /documents: OCR, cheap tier, then the cascade."""
     job = get_current_job()
     retries = (job.number_of_retries or 0) if job else 0
-    with Session(get_engine()) as session:
+    with job_log_context(job), Session(get_engine()) as session:
         return run_job(
             uuid.UUID(document_id),
             session,
@@ -75,6 +79,15 @@ def process_document(document_id: str) -> Retry | None:
             get_llm_client(),
             retries=retries,
         )
+
+
+def job_log_context(job: Job | None) -> AbstractContextManager[None]:
+    """What a documents job's log lines carry: the request that queued it, its document and its
+    tier (the RQ job id is "<document_id>_<tier>"). Each step adds its name."""
+    if job is None:
+        return log_context()
+    document_id, _, tier = job.id.rpartition("_")
+    return log_context(request_id=job.meta.get("request_id"), document_id=document_id, tier=tier)
 
 
 def run_job(
@@ -90,35 +103,37 @@ def run_job(
     last try, marks the document failed with the step and the reason instead of leaving it
     at its last status with only the queue knowing why. `retries` is how many retries this
     job already had (RQ's number_of_retries)."""
-    try:
-        process(document_id, session, store, engine, llm)
-    except Exception as exc:
-        session.rollback()  # the failing step's writes; earlier steps are committed
-        reason = f"{type(exc).__name__}: {exc}"
-        if isinstance(exc, TRANSIENT_ERRORS):
-            if retries < len(BACKOFF_S):
-                log.warning(
-                    "document %s: %s; retry %d of %d in %d s",
-                    document_id, reason, retries + 1, len(BACKOFF_S), BACKOFF_S[retries],
-                )  # fmt: skip
-                return Retry(max=len(BACKOFF_S), interval=list(BACKOFF_S))
-            reason = f"after {retries + 1} tries: {reason}"
-        log.exception("document %s failed", document_id)
-        fail(session, document_id, reason)
+    with log_context(document_id=document_id):
+        try:
+            process(document_id, session, store, engine, llm)
+        except Exception as exc:
+            session.rollback()  # the failing step's writes; earlier steps are committed
+            reason = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, TRANSIENT_ERRORS):
+                if retries < len(BACKOFF_S):
+                    retry = {"retry": retries + 1, "of": len(BACKOFF_S), "in_s": BACKOFF_S[retries]}
+                    log.warning(
+                        "transient error, retrying", extra={"fields": {"error": reason, **retry}}
+                    )
+                    return Retry(max=len(BACKOFF_S), interval=list(BACKOFF_S))
+                reason = f"after {retries + 1} tries: {reason}"
+            with log_context(step=fail(session, document_id, reason)):
+                log.exception("document failed", extra={"fields": {"reason": reason}})
     return None
 
 
-def fail(session: Session, document_id: uuid.UUID, reason: str) -> None:
-    """Mark a document failed at the step its status says was running. Steps already done
-    stay done, so a retry from that step redoes only what failed."""
+def fail(session: Session, document_id: uuid.UUID, reason: str) -> str | None:
+    """Mark a document failed at the step its status says was running, and return that step.
+    Steps already done stay done, so a retry from that step redoes only what failed."""
     doc = _lock(session, document_id)
     if doc is None or doc.status not in PIPELINE_STEPS:  # gone, held elsewhere, or settled
         session.rollback()
-        return
-    doc.failed_step = PIPELINE_STEPS[doc.status]
+        return None
+    step = doc.failed_step = PIPELINE_STEPS[doc.status]
     doc.failure_reason = reason[:REASON_MAX_CHARS]
     doc.status = "failed"
     session.commit()
+    return step
 
 
 def _lock(session: Session, document_id: uuid.UUID) -> Document | None:
@@ -138,32 +153,41 @@ def process(
     """Advance a document as far as it can go. Each step commits, so a retry resumes after it."""
     doc = _lock(session, document_id)
     if doc is None:
-        log.info("document %s missing or already being processed; skipping", document_id)
+        log.info("document missing or already being processed; skipping")
         session.rollback()
         return
 
     ocr: OCRResult | None = None
     if doc.status == "uploaded":
-        ocr = run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
-        if not ocr.text.strip():  # nothing for a model to read; pages stay viewable
-            raise UnusableDocument("no text found on any page (blank, or too faint to read)")
-        doc.status = "ocr_done"
-        session.commit()  # OCR is never redone, even if extraction fails below
+        with log_context(step="ocr"):
+            start = time.perf_counter()
+            ocr = run_ocr(doc.id, doc.storage_key, doc.content_type, store, engine)
+            if not ocr.text.strip():  # nothing for a model to read; pages stay viewable
+                raise UnusableDocument("no text found on any page (blank, or too faint to read)")
+            doc.status = "ocr_done"
+            session.commit()  # OCR is never redone, even if extraction fails below
+            log.info("ocr done", extra={"fields": {"pages": len(ocr.pages), "ms": _ms(start)}})
         doc = _lock(session, document_id)
         if doc is None:
             return
 
     if doc.status == "ocr_done":
-        extract_tier(session, doc, "cheap", store, llm, ocr=ocr)  # no-op if already attempted
-        doc.status = "extracted"  # same transaction as the attempt: both or neither
-        session.commit()
+        with log_context(step="extract"):
+            extract_tier(session, doc, "cheap", store, llm, ocr=ocr)  # no-op if attempted
+            doc.status = "extracted"  # same transaction as the attempt: both or neither
+            session.commit()
         doc = _lock(session, document_id)
         if doc is None:
             return
 
     if doc.status == "extracted":
-        cascade(session, doc, store, llm, ocr=ocr)  # sets status done or needs_review
+        with log_context(step="cascade"):
+            cascade(session, doc, store, llm, ocr=ocr)  # sets status done or needs_review
     session.commit()
+
+
+def _ms(start: float) -> int:
+    return round((time.perf_counter() - start) * 1000)
 
 
 def cascade(
@@ -207,6 +231,13 @@ def cascade(
             )
         )
     doc.status = routed.status
+    to_review = sum(routed.needs_review.values())
+    log.info(
+        "routed",
+        extra={
+            "fields": {"status": routed.status, "escalated": len(escalated), "to_review": to_review}
+        },
+    )
 
 
 def _attempt(session: Session, doc: Document, tier: str) -> ExtractionAttempt:
@@ -263,9 +294,19 @@ def extract_tier(
     )
     if exists is not None:
         return None
-    ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
-    run = run_extraction(tier, ocr, llm, fields=fields, notes=notes)
-    return _save_attempt(session, doc.id, tier, run, notes)
+    with log_context(tier=tier):  # the model call lines carry the tier they ran on
+        ocr = ocr or OCRResult.model_validate_json(store.get(ocr_key(doc.id)))
+        run = run_extraction(tier, ocr, llm, fields=fields, notes=notes)
+        log.info(
+            "extracted",
+            extra={"fields": {
+                "prompt": run.prompt_version,
+                "field_count": len(run.fields),
+                "cost_usd": run.cost_usd,
+                "latency_ms": run.latency_ms,
+            }},
+        )  # fmt: skip
+        return _save_attempt(session, doc.id, tier, run, notes)
 
 
 def _save_attempt(

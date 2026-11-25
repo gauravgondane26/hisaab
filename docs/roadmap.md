@@ -387,7 +387,7 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W7D48: Observability basics
 
-- [ ] Structured logs with `document_id` and `tier` on every line; request ids in the API
+- [x] Structured logs with `document_id` and `tier` on every line; request ids in the API
 
 ### W7D49: Stretch or buffer
 

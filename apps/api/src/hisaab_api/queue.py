@@ -7,6 +7,7 @@ from redis import Redis
 from rq import Queue, Retry
 from rq.job import Job, JobStatus
 
+from hisaab_api.logs import current_context
 from hisaab_api.settings import get_settings
 
 QUEUE_NAME = "documents"
@@ -46,7 +47,12 @@ def enqueue_document(queue: Queue, document_id: uuid.UUID, tier: str = "cheap") 
         # keeping fields the new job doesn't set, such as its count of transient retries.
         existing.delete()
     return queue.enqueue(
-        PROCESS_DOCUMENT, str(document_id), job_id=jid, retry=Retry(max=JOB_RETRIES)
+        PROCESS_DOCUMENT,
+        str(document_id),
+        job_id=jid,
+        retry=Retry(max=JOB_RETRIES),
+        # The request that queued the job: the worker's log lines carry its id too.
+        meta={"request_id": current_context().get("request_id")},
     )
 
 
