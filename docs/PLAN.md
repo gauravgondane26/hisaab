@@ -268,8 +268,8 @@ Mark each box when done. "Done when" is the acceptance test.
 - [ ] Calibration findings, stated plainly
 - [ ] Limitations and next steps, stated plainly
 - [ ] Demo video and live link
-- [ ] Decision records in `docs/decisions/`
-- [ ] No real personal or financial data anywhere in the repo
+- [x] Decision records in `docs/decisions/`
+- [x] No real personal or financial data anywhere in the repo
 
 Four interview stories this project should produce, each with a measured number: cheaper at equal accuracy, when model confidence lied, safe retries (kill a worker mid-job), and what a human must review.
 

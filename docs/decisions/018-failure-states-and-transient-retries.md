@@ -28,7 +28,7 @@ corrupt PDF, a refusal), and nothing ever set status `failed`.
   costs time or money and changes nothing. Unknown errors are not transient by default.
 - **The spend cap fails the document for now.** `SpendCapExceeded` won't clear until the UTC
   day turns, so it is not retried with backoff; the reason says the cap was reached. W7D45
-  decides between pausing until the reset and failing.
+  decides between pausing until the reset and failing (decided in 019: fail).
 - **Backoff through RQ, without touching kill recovery.** On a transient error with retries
   left, the job *returns* `Retry(max=3, interval=[30, 120, 300])`. RQ 3 counts these in
   `number_of_retries` and puts the job in the scheduled registry until the wait is over;

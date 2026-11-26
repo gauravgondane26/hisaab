@@ -12,5 +12,5 @@
 **Notes.**
 - OpenAI caches long prompts automatically and bills cache writes at 1.25x input (30-minute lifetime) in place of the input rate, and cache reads at 0.1x (0.05x for gpt-6.1-sol per the caching guide). `usage.prompt_tokens` includes both, so the adapter splits them out. The client refuses a call up front if any price it could need is missing, so spend is never unrecorded.
 - `completion_tokens` includes reasoning tokens. gpt-6-luna used 400–2,300 output tokens per invoice, of which several hundred are reasoning.
-- `model_signal` for the confidence score (W2D9): Chat Completions accepts `logprobs`, but whether these reasoning models return them is unverified. If they don't, use agreement across two cheap samples, as PLAN.md section 7 says.
+- `model_signal` for the confidence score (W2D9): Chat Completions accepts `logprobs`, but whether these reasoning models return them is unverified. If they don't, use agreement across two cheap samples, as PLAN.md section 7 says. (Resolved: gpt-6-luna rejects logprobs, so decision 006 used two samples; decision 012 later dropped to one.)
 - First real run (W1D6, synthetic-v1, 20 invoices): every attempt has a cost; $0.0123 total, $0.00062 mean per invoice, 9.5 s mean model latency.

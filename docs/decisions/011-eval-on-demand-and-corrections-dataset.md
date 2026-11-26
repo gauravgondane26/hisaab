@@ -14,5 +14,5 @@
 
 **Known limits.**
 - The budget check estimates from history, so the first run of a config is unchecked, and a run dearer than its predecessor by more than 25% can still hit the cap part-way.
-- `POST /eval/runs` has no authentication (out of scope, one demo user). On a public deployment anyone with the URL could spend up to the daily cap; turn the endpoint off there (W5/W8).
+- `POST /eval/runs` has no authentication (out of scope, one demo user). On a public deployment anyone with the URL could spend up to the daily cap; turn the endpoint off there (W5/W8). Checked at W8D54: the Kubernetes manifests run no eval worker, so a run queued there waits forever instead of spending, but W8D51 should still block `POST /api/eval/runs` at the ingress.
 - `document_accuracy` on `corrections` means "every reviewed scalar field correct", since a document only has cases for the fields a reviewer touched.

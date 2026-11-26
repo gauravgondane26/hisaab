@@ -1,5 +1,7 @@
 # 007: Cascade routing: what escalates, what the strong tier is told, how fields are accepted
 
+**Status.** Choices 1–4 still hold. The threshold consequences at the end assume two cheap samples and a found / not-found OCR signal, both replaced by decision 012: with one sample an agreeing field tops out near 0.9, the trust line is about 0.8, and "two readings disagreed" no longer occurs.
+
 **Context.** PLAN.md section 7 steps 4–5: escalate fields below `ESCALATION_THRESHOLD` or implicated in a failed validator (plus the cross-check set for cross-field failures), re-validate, accept per field, and mark what is still uncertain for review. The W2D8 and W2D9 baselines showed the strong tier, given the same OCR text and prompt, makes exactly the cheap tier's mistakes (the two OCR-garbled seller GSTINs). Escalation has to give it something new.
 
 **Choice.**
