@@ -420,8 +420,8 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W8D54: Decision records and results
 
-- [ ] Review all `docs/decisions/` entries; finalize `docs/results.md`
-- [ ] Scan the repo for real personal or financial data and secrets
+- [x] Review all `docs/decisions/` entries; finalize `docs/results.md`
+- [x] Scan the repo for real personal or financial data and secrets
 
 ### W8D55: Demo video and stories
 

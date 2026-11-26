@@ -2,7 +2,27 @@
 
 Every number here comes from an `eval_runs` row; rerun with `make eval CONFIG=eval/configs/<name>.yaml` and print any run with `python -m eval.runner report --run-id N`. Accuracy is normalized exact match (PLAN.md section 6). Costs use `config/prices.yaml` (decision 004).
 
-## Summary so far
+## Final results (W8D54, 2026-11-26)
+
+**Headline** ([decision 013](decisions/013-gate1-rerun-headline.md)): a cheap model with validator-gated review matches a strong model at 1/12 of the cost, and routes 98–100% of its errors to a human on clean and ordinarily scanned invoices. The thesis PLAN.md set out to test, that the cascade saves meaningful cost at near-equal accuracy, was **not clearly passed** (Gate 1, twice): the saving is the cheap model's, and the cascade's value is deciding what a person must see.
+
+| Claim | Measured | Section below |
+| --- | --- | --- |
+| The cheap model matches the strong one | 99.1% vs 99.1% scalar accuracy on clean invoices, at $0.00058 vs $0.00710 per document (runs 30, 12) | Gate 1 re-run |
+| A person reviews little | 4% of fields on clean invoices, 9–15% on scans, with 0–2 wrong values unflagged (cascade-0.7, runs 35–37) | Gate 1 re-run |
+| Confidence of 0.8 or more can be trusted | Right 219/219 times on clean invoices, 193/196 on ordinary scans, 66/74 on bad scans | Calibration; [decision 012](decisions/012-calibration-fixes.md) |
+| Bad scans are an OCR limit | No config passes 61% on `synthetic-heavy` or 41% on `synthetic-heavy-heldout`; OCR keeps only 17–62% of true values there | Gate 1 re-run; stale cascades re-run |
+| A worker can die mid-job | 50 documents, workers 1 → 5, one pod killed with SIGKILL, every document finished exactly once in 247 s ($0.25) | Kubernetes demo |
+
+**What these numbers don't establish:**
+
+- **The bill.** Costs come from `config/prices.yaml` and match the app's own spend ledger, but haven't been compared with OpenAI's usage dashboard (W2D12, [decision 008](decisions/008-cost-accounting.md)).
+- **Real invoices.** Every scored invoice is synthetic: 112 across six sets, 20 per set except 12 in `synthetic-heldout`. The 8 third-party samples are used for OCR checks only, and no real invoice has been measured.
+- **Small sets.** One invoice is 5 points of document accuracy on a 20-invoice set.
+
+## Runs 1–23: the first baselines and cascades
+
+Later runs are in their own sections: 24–29 in [decision 012](decisions/012-calibration-fixes.md), 30–43 in the Gate 1 re-run, 44 under "Browser correction to eval", 45–49 under "Stale cascades re-run".
 
 | Run | Config                                 | OCR                                  | GSTIN repair | Dataset                                | Scalar accuracy | Document accuracy | Cost / doc |
 | --- | -------------------------------------- | ------------------------------------ | ------------ | -------------------------------------- | --------------- | ----------------- | ---------- |
@@ -178,7 +198,7 @@ What the new sets show:
 - **On bad scans no model helps.** `synthetic-heavy` scores 53–56% whatever reads it; the strong tier alone is slightly _worse_ than the cheap tier. The information is gone from the OCR text before any model sees it.
 - **On bad scans the cascade costs more than strong-only and still lets most errors through.** 18 of 20 documents escalate, each with many fields, so the strong call (the full OCR text plus long notes and many fields out) averages $0.0092 per document, more than a plain strong-only extraction ($0.0083). And 73 wrong values go out unflagged.
 - **Why the cascade can't see these errors: missing values look confident.** About two thirds of the heavy-set errors are nulls (OCR lost the value; the model correctly says it isn't there). A null passes every validator that applies to it (only four fields are required), both cheap samples agree on it, and it scores 0.7, above a 0.6 threshold. The rest are wrong values copied from garbled OCR that "match" the OCR text, the same failure as one silent `seller_name` error on `synthetic-scan` ("oer Agencies" for "Mistry Agencies", under a stamp, at confidence 1.0). Fixing either is a change to the routing rules; it's proposed for a decision, not made here, because these sets are for measuring, not tuning.
-- **Not yet run** (daily spend cap; each run checked its worst case against the remaining budget before starting): `cascade-0.7`, `0.8` and `0.9` on both new sets. On `synthetic-v1`, 0.7 escalated exactly what 0.6 did, and 0.8/0.9 cost more for no accuracy.
+- **Not yet run** (daily spend cap; each run checked its worst case against the remaining budget before starting): `cascade-0.7`, `0.8` and `0.9` on both new sets. (0.7 and 0.8 ran later, in the Gate 1 re-run: runs 36, 38, 39, 43.) On `synthetic-v1`, 0.7 escalated exactly what 0.6 did, and 0.8/0.9 cost more for no accuracy.
 
 ## First cascade runs (W2D11)
 

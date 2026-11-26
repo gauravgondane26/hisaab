@@ -14,3 +14,5 @@
 4. **Cost and OCR work goes on side branches, when the daily budget allows.** That means per-tier `reasoning_effort` (reasoning was 88–94% of output tokens in the live strong escalations), cropped OCR context for escalated fields, skipping the strong tier when most fields escalate (4c), and scan preprocessing. None of it blocks the build order.
 
 **Why.** The project's strongest honest story is "deterministic validators decide what a human must see", with model escalation a smaller part of it. That story rests on calibration, which W3D19–W3D20 already schedules. Re-planning everything (B) would stall the correction loop, which the review UI (W4) and the "corrections become eval cases" claim both need. Continuing unchanged (A) would leave the known confidence flaws (confident nulls, circular OCR agreement) in the numbers the write-up reports. Whatever the re-run shows, the README reports it as measured: no forced savings number.
+
+**Outcome.** Gate 1 was re-run at the end of Week 3 as planned; see decision 013.

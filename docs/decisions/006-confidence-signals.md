@@ -1,5 +1,7 @@
 # 006: Confidence signals, and model_signal from two cheap samples
 
+**Status.** Superseded in part by decision 012 (W3D20): the cheap tier now asks once (model signal 0.5), and the OCR signal is the matched words' Tesseract confidence rather than found / not found. Choices 3 and 4 still hold.
+
 **Context.** PLAN.md section 7 defines per-field confidence as `0.5 * validator_signal + 0.3 * ocr_agreement + 0.2 * model_signal`, with `model_signal` taken from token logprobs where the provider returns them, otherwise from agreement across 2 sampled cheap runs, otherwise 0.5. Several details were left open: what counts as "found in the OCR", how a repaired GSTIN or an unprinted zero counts, and what `validator_passed` means for a field no validator checks.
 
 **Choice.**
