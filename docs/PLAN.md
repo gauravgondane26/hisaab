@@ -261,12 +261,12 @@ Mark each box when done. "Done when" is the acceptance test.
 
 ## 14. Definition of done and README checklist
 
-- [ ] Headline number (cost saving at accuracy) in the first two lines of the README
-- [ ] Architecture diagram and the cost versus accuracy plot
+- [x] Headline number (cost saving at accuracy) in the first two lines of the README
+- [x] Architecture diagram and the cost versus accuracy plot
 - [ ] Run locally in three commands
-- [ ] How to run the eval and read its output
-- [ ] Calibration findings, stated plainly
-- [ ] Limitations and next steps, stated plainly
+- [x] How to run the eval and read its output
+- [x] Calibration findings, stated plainly
+- [x] Limitations and next steps, stated plainly
 - [ ] Demo video and live link
 - [x] Decision records in `docs/decisions/`
 - [x] No real personal or financial data anywhere in the repo
