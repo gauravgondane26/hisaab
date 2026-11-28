@@ -414,9 +414,9 @@ Prerequisite: the user has added `DESIGN.md` at the repo root. Follow it for all
 
 ### W8D53: README
 
-- [ ] Headline number in the first two lines; architecture diagram; cost vs accuracy plot
+- [x] Headline number in the first two lines; architecture diagram; cost vs accuracy plot
 - [ ] Run locally in three commands; how to run and read the eval
-- [ ] Calibration findings and limitations stated plainly
+- [x] Calibration findings and limitations stated plainly
 
 ### W8D54: Decision records and results
 
