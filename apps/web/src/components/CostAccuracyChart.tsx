@@ -3,9 +3,10 @@ import { formatRatio } from '../format'
 import { accuracyDomain, bestValue, knee, logTicks, type Point, toPoints } from '../costAccuracy'
 import type { DashboardRun } from '../dashboard'
 
-// Plot geometry in viewBox units; the SVG scales to its container's width.
-const W = 720
-const H = 360
+// Plot geometry in viewBox units; the SVG scales to its container's width. Sized for the
+// overview's half-width column, where one unit is about one pixel.
+const W = 600
+const H = 340
 const M = { top: 20, right: 24, bottom: 52, left: 56 }
 const PLOT_W = W - M.left - M.right
 const PLOT_H = H - M.top - M.bottom

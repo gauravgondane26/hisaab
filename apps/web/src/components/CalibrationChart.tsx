@@ -8,7 +8,8 @@ type Bucket = components['schemas']['CalibrationBucket']
 
 const W = 720
 const H = 300
-const M = { top: 28, right: 24, bottom: 48, left: 52 }
+// The threshold's label sits above the bar counts, so the top margin holds both.
+const M = { top: 44, right: 24, bottom: 48, left: 52 }
 const PLOT_W = W - M.left - M.right
 const PLOT_H = H - M.top - M.bottom
 const GAP = 2 // surface gap between adjacent bars, in viewBox units
@@ -35,26 +36,34 @@ export default function CalibrationChart({ runs }: { runs: DashboardRun[] }) {
   const shown = active === null ? null : run.calibration[active]
 
   return (
-    <>
-      <div className="dashboard-toolbar chart-picker">
-        <label htmlFor="calibration-run">Run</label>
-        <select
-          id="calibration-run"
-          name="calibration-run"
-          className="form-input"
-          translate="no"
-          value={run.config_name}
-          onChange={(event) => {
-            setPicked(event.target.value)
-            setActive(null)
-          }}
-        >
-          {runs.map((r) => (
-            <option key={r.config_name} value={r.config_name}>
-              {r.config_name}
-            </option>
-          ))}
-        </select>
+    <div className="panel-card">
+      <div className="panel-card-head">
+        <h2 id="calibration-title">
+          Calibration of{' '}
+          <span className="mono" translate="no">
+            {run.config_name}
+          </span>
+        </h2>
+        <div className="dashboard-toolbar">
+          <label htmlFor="calibration-run">Run</label>
+          <select
+            id="calibration-run"
+            name="calibration-run"
+            className="form-input"
+            translate="no"
+            value={run.config_name}
+            onChange={(event) => {
+              setPicked(event.target.value)
+              setActive(null)
+            }}
+          >
+            {runs.map((r) => (
+              <option key={r.config_name} value={r.config_name}>
+                {r.config_name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <div className="calibration-layout">
         <figure className="chart">
@@ -131,8 +140,8 @@ export default function CalibrationChart({ runs }: { runs: DashboardRun[] }) {
                 <line className="chart-ideal" x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(100)} />
                 {threshold !== null && (
                   <g>
-                    <line className="chart-threshold" x1={sx(threshold)} x2={sx(threshold)} y1={M.top - 8} y2={sy(0)} />
-                    <text className="chart-tick" x={sx(threshold) + 4} y={M.top - 12}>
+                    <line className="chart-threshold" x1={sx(threshold)} x2={sx(threshold)} y1={20} y2={sy(0)} />
+                    <text className="chart-tick" x={sx(threshold) + 4} y={14}>
                       threshold {run.config.threshold as string}
                     </text>
                   </g>
@@ -157,35 +166,41 @@ export default function CalibrationChart({ runs }: { runs: DashboardRun[] }) {
             </div>
           </div>
         </figure>
-        <div className="table-wrap calibration-table">
-          <table className="table">
-            <caption className="visually-hidden">Calibration buckets of {run.config_name}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Confidence</th>
-                <th scope="col" className="num">
-                  Fields
-                </th>
-                <th scope="col" className="num">
-                  Share correct
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {run.calibration.map((b) => (
-                <tr key={b.low}>
-                  <th scope="row" className="mono">
-                    {bucketLabel(b)}
+        <div className="calibration-side">
+          <div className="table-wrap">
+            <table className="table">
+              <caption className="visually-hidden">Calibration buckets of {run.config_name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Confidence</th>
+                  <th scope="col" className="num">
+                    Fields
                   </th>
-                  <td className="num">{b.correct.total}</td>
-                  <td className="num">{formatRatio(b.correct)}</td>
+                  <th scope="col" className="num">
+                    Share correct
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {run.calibration.map((b) => (
+                  <tr key={b.low}>
+                    <th scope="row" className="mono">
+                      {bucketLabel(b)}
+                    </th>
+                    <td className="num">{b.correct.total}</td>
+                    <td className="num">{formatRatio(b.correct)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="panel-card-note">
+            Does confidence mean what it says? Well calibrated bars meet the diagonal; bars below it
+            are overconfident.
+          </p>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 

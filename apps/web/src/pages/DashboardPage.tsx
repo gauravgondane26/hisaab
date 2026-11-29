@@ -87,9 +87,25 @@ export default function DashboardPage() {
                 tabIndex={0}
               >
                 {view === 'overview' && (
-                  <div className="overview">
-                    <RunTable runs={included} />
-                    <CostAccuracyChart runs={included} />
+                  <div className="panel-card overview">
+                    <section aria-labelledby="runs-title">
+                      <h2 id="runs-title" className="panel-card-head">
+                        Runs
+                      </h2>
+                      <RunTable runs={included} />
+                      <p className="panel-card-note">
+                        <strong>Field acc.</strong> fields read right · <strong>Doc acc.</strong>{' '}
+                        documents with every field right · <strong>To review</strong> documents
+                        sent to a person · <strong>Unflagged</strong> wrong values nobody was told
+                        to check. Hover a number for its counts.
+                      </p>
+                    </section>
+                    <section aria-labelledby="cost-title">
+                      <h2 id="cost-title" className="panel-card-head">
+                        Cost and accuracy
+                      </h2>
+                      <CostAccuracyChart runs={included} />
+                    </section>
                   </div>
                 )}
                 {view === 'routing' && (
@@ -113,15 +129,7 @@ export default function DashboardPage() {
                     />
                   </>
                 )}
-                {view === 'calibration' && (
-                  <>
-                    <p className="muted panel-lead">
-                      Does confidence mean what it says? Well calibrated bars meet the diagonal; bars
-                      below it are overconfident.
-                    </p>
-                    <CalibrationChart runs={included} />
-                  </>
-                )}
+                {view === 'calibration' && <CalibrationChart runs={included} />}
                 {view === 'datasets' && <DatasetSplit datasets={dashboard.datasets} />}
               </div>
             </div>

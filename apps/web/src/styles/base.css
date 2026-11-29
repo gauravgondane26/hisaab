@@ -708,6 +708,7 @@ code {
 .dashboard {
   display: grid;
   gap: var(--space-md);
+  max-width: 1400px; /* charts scale with width; past this their text would grow too */
 }
 
 /* Grid items default to min-width: auto, which lets a wide table stretch the page; with 0 the
@@ -863,28 +864,81 @@ code {
   margin: 0 0 var(--space-sm);
 }
 
-/* Overview and calibration: the table beside its chart on wide screens. */
+/* Overview and calibration: one card per part (DESIGN.md card chrome: white, hairline ring,
+   stacked soft shadow), its halves split by a hairline instead of floating as two boxes. */
+.panel-card {
+  min-width: 0;
+  border-radius: var(--rounded-lg);
+  background: var(--color-canvas);
+  box-shadow:
+    0 0 0 1px var(--color-hairline),
+    0 1px 1px #00000005,
+    0 2px 2px #0000000a;
+  overflow: hidden;
+}
+
+.panel-card section {
+  min-width: 0;
+}
+
+.panel-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  min-height: 48px;
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: normal;
+}
+
+.panel-card-head h2 {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+}
+
+/* Inside a card, tables and charts drop their own frame: the card is the frame. */
+.panel-card .table {
+  border: 0;
+  border-radius: 0;
+}
+
+.panel-card .chart {
+  max-width: 760px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
 .overview,
 .calibration-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-  align-items: start;
+}
+
+.panel-card-note {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-body);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.calibration-side {
+  border-top: 1px solid var(--color-hairline);
 }
 
 /* Seven columns beside a chart: tighter cells than the default table. */
 .run-table th,
 .run-table td {
-  padding: 10px var(--space-sm);
-}
-
-.overview .chart,
-.calibration-layout .chart {
-  max-width: none;
-}
-
-.calibration-layout .calibration-table {
-  margin-top: 0;
+  padding: 10px var(--space-md);
 }
 
 @media (min-width: 1100px) {
@@ -892,13 +946,29 @@ code {
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
   }
 
+  .overview > section + section {
+    border-left: 1px solid var(--color-hairline);
+  }
+
+  .calibration-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .calibration-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-top: 0;
+    border-left: 1px solid var(--color-hairline);
+  }
+
   /* Beside the table the chart fits its column instead of scrolling. */
   .overview .chart-canvas {
     min-width: 0;
   }
 
-  .calibration-layout {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  .panel-card .chart {
+    max-width: none;
   }
 }
 
@@ -1207,11 +1277,6 @@ circle.ca-cascade { fill: #eb6834; }
   width: 2px;
   height: 12px;
   background: var(--color-ink);
-}
-
-.calibration-table {
-  max-width: 900px;
-  margin-top: var(--space-sm);
 }
 
 /* Escalation and review rates (W6D41): a bar inside each rate cell, one measure per column. */
