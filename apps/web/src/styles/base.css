@@ -704,13 +704,10 @@ code {
   font-size: 13px;
 }
 
-.page-lead {
-  margin-top: calc(-1 * var(--space-md));
-}
-
+/* One screen per part: filters, a one-line answer, then tabs over the panel (redesign). */
 .dashboard {
   display: grid;
-  gap: var(--space-xl);
+  gap: var(--space-md);
 }
 
 /* Grid items default to min-width: auto, which lets a wide table stretch the page; with 0 the
@@ -741,6 +738,170 @@ code {
   font-size: 13px;
 }
 
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.config-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-full);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chip:hover {
+  border-color: var(--color-hairline-strong);
+}
+
+.chip input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+/* Left out of the comparison: still readable, visibly set aside. */
+.chip:has(input:not(:checked)) {
+  background: var(--color-canvas-soft-2);
+  color: var(--color-body);
+  border-style: dashed;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.config-count {
+  margin-left: var(--space-xxs);
+  font-size: 13px;
+}
+
+.dashboard-headline {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-md);
+  background: var(--color-canvas);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.dashboard-headline strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* tab-ghost (DESIGN.md) with an ink underline on the selected part. */
+.dashboard-tabs {
+  display: flex;
+  gap: var(--space-xxs);
+  border-bottom: 1px solid var(--color-hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dashboard-tab {
+  flex: none;
+  height: 40px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--rounded-sm) var(--rounded-sm) 0 0;
+  background: none;
+  color: var(--color-body);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+
+.dashboard-tab:hover {
+  color: var(--color-ink);
+  background: var(--color-canvas-soft-2);
+}
+
+.dashboard-tab[aria-selected='true'] {
+  color: var(--color-ink);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+.dashboard-panel {
+  min-width: 0;
+  border-radius: var(--rounded-sm);
+}
+
+.dashboard-panel:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 4px;
+}
+
+.panel-lead {
+  margin: 0 0 var(--space-sm);
+}
+
+/* Overview and calibration: the table beside its chart on wide screens. */
+.overview,
+.calibration-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Seven columns beside a chart: tighter cells than the default table. */
+.run-table th,
+.run-table td {
+  padding: 10px var(--space-sm);
+}
+
+.overview .chart,
+.calibration-layout .chart {
+  max-width: none;
+}
+
+.calibration-layout .calibration-table {
+  margin-top: 0;
+}
+
+@media (min-width: 1100px) {
+  .overview {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+
+  /* Beside the table the chart fits its column instead of scrolling. */
+  .overview .chart-canvas {
+    min-width: 0;
+  }
+
+  .calibration-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
 .section-head {
   display: flex;
   flex-wrap: wrap;
@@ -768,30 +929,19 @@ code {
   border-bottom: 0;
 }
 
-.table th[scope='row'] label {
-  cursor: pointer;
-}
-
-.table input[type='checkbox'] {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--color-primary);
-}
-
-/* Left out of the comparison: still readable, visibly set aside. */
-.table .row-excluded td,
-.table .row-excluded th[scope='row'] {
-  background: var(--color-canvas-soft);
-  color: var(--color-body);
-}
-
 .run-dirty {
   margin-right: var(--space-xs);
 }
 
 /* Per-field accuracy heatmap (W6D38): sequential blue, dataviz reference palette steps
    100/250/400/550/700. Ink on the light bins, white on the dark ones (all >= 4.9:1). */
+/* Dense rows so a whole heatmap fits on one screen under the dashboard tabs. */
+.heatmap th,
+.heatmap td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
 .heatmap td.heat-cell {
   font-variant-numeric: tabular-nums;
   border-bottom: 2px solid var(--color-canvas);
