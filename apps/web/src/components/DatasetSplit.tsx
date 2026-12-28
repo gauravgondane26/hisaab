@@ -35,9 +35,12 @@ export default function DatasetSplit({ datasets }: { datasets: string[] }) {
   const hasPublic = ordered.some((d) => datasetGroup(d) === 'public')
 
   return (
-    <section aria-labelledby="split-title">
+    <>
       <div className="section-head">
-        <h2 id="split-title">Synthetic and public data</h2>
+        <p className="muted">
+          One config’s latest run on every dataset. Synthetic invoices flatter models, so public
+          and real ones are reported separately.
+        </p>
         {config && (
           <div className="dashboard-toolbar">
             <label htmlFor="split-config">Config</label>
@@ -58,10 +61,6 @@ export default function DatasetSplit({ datasets }: { datasets: string[] }) {
           </div>
         )}
       </div>
-      <p className="muted">
-        Each dataset’s latest run of this config. Synthetic invoices flatter models, so accuracy
-        on public and real invoices is reported on its own.
-      </p>
       {loading ? (
         <p role="status" className="muted">
           Loading every dataset…
@@ -87,6 +86,6 @@ export default function DatasetSplit({ datasets }: { datasets: string[] }) {
           )}
         </>
       )}
-    </section>
+    </>
   )
 }

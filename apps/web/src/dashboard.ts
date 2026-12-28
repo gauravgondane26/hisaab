@@ -5,6 +5,31 @@ export type DashboardRun = components['schemas']['EvalRunDetail']
 /** URL search params the dashboard keeps its view in, so a view can be shared. */
 export const DATASET_PARAM = 'dataset'
 const HIDE_PARAM = 'hide' // comma-separated config names left out of the comparison
+const VIEW_PARAM = 'view'
+
+/** The dashboard's parts, one shown at a time; the first is the default. */
+export const VIEWS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'routing', label: 'Escalation and review' },
+  { id: 'fields', label: 'Per-field accuracy' },
+  { id: 'calibration', label: 'Calibration' },
+  { id: 'datasets', label: 'Across datasets' },
+] as const
+
+export type View = (typeof VIEWS)[number]['id']
+
+export function currentView(params: URLSearchParams): View {
+  const view = params.get(VIEW_PARAM)
+  return VIEWS.find((v) => v.id === view)?.id ?? VIEWS[0].id
+}
+
+/** The params showing `view`; the default view keeps the URL bare. */
+export function withView(params: URLSearchParams, view: View): URLSearchParams {
+  const next = new URLSearchParams(params)
+  if (view === VIEWS[0].id) next.delete(VIEW_PARAM)
+  else next.set(VIEW_PARAM, view)
+  return next
+}
 
 export function hiddenConfigs(params: URLSearchParams): Set<string> {
   return new Set((params.get(HIDE_PARAM) ?? '').split(',').filter(Boolean))

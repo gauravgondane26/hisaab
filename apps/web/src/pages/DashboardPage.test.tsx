@@ -61,9 +61,14 @@ describe('dashboard', () => {
       'cascade-0.6',
       'cheap-only',
     ])
-    expect(within(rows[0]).getByText('5.0% (1/20)')).toBeInTheDocument() // documents to review
+    expect(within(rows[0]).getByText('5.0%')).toHaveAttribute('title', '1 of 20') // documents to review
     expect(within(rows[1]).getByText('$0.000576')).toBeInTheDocument()
     expect(within(rows[1]).getByText('—')).toBeInTheDocument() // single tier: no review
+    // Both score 100%, so the cheaper run is the one-line answer.
+    expect(screen.getByText(/Cheapest at the top accuracy/).parentElement).toHaveTextContent(
+      'Cheapest at the top accuracy: cheap-only, 100% of fields right at $0.000576 per document.',
+    )
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('combobox', { name: 'Dataset' })).toHaveValue('synthetic-v1')
     expect(screen.getByText('Comparing 2 of 2')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass('active')
@@ -108,7 +113,7 @@ describe('dashboard', () => {
 
   test('per-field accuracy shades each included config by accuracy', async () => {
     stubApi({ '/eval/dashboard': { body: v1 } })
-    renderRoute('/dashboard?hide=cheap-only')
+    renderRoute('/dashboard?view=fields&hide=cheap-only')
 
     const heatmap = await screen.findByRole('table', { name: /Per-field accuracy of each included config/ })
     const headers = within(heatmap).getAllByRole('columnheader').map((h) => h.textContent)
@@ -147,7 +152,7 @@ describe('dashboard', () => {
 
   test('the calibration chart shows a run’s buckets against the diagonal', async () => {
     stubApi({ '/eval/dashboard': { body: v1 } })
-    const { container } = renderRoute('/dashboard')
+    const { container } = renderRoute('/dashboard?view=calibration')
 
     const chart = await screen.findByRole('group', { name: /^Calibration of cascade-0.6/ })
     expect(within(chart).getByLabelText('Confidence 0.8–0.9: 69 of 73 fields correct (94.5%)')).toBeInTheDocument()
@@ -170,7 +175,7 @@ describe('dashboard', () => {
         body: { ...v1, runs: [v1.runs[0], { ...v1.runs[1], fields: [...cheapFields, lineSum] }] },
       },
     })
-    renderRoute('/dashboard')
+    renderRoute('/dashboard?view=routing')
 
     const table = await screen.findByRole('table', { name: 'Escalation and review rates per config' })
     const cascade = within(table).getByRole('row', { name: /cascade-0.6/ })
@@ -189,7 +194,7 @@ describe('dashboard', () => {
       '/eval/dashboard?dataset=synthetic-v1': { body: v1 },
       '/eval/dashboard?dataset=synthetic-scan': { body: { ...scan, runs: scanRuns } },
     })
-    renderRoute('/dashboard')
+    renderRoute('/dashboard?view=datasets')
 
     const split = await screen.findByRole('table', { name: 'Per-field accuracy of cheap-only on each dataset' })
     expect(within(split).getByRole('columnheader', { name: 'Synthetic' })).toHaveAttribute('colspan', '2')
@@ -201,6 +206,37 @@ describe('dashboard', () => {
     const row = within(cascade).getByRole('row', { name: /Buyer name/ })
     expect(within(row).getByText('95.0%')).toBeInTheDocument() // synthetic-v1
     expect(within(row).getByText('—')).toBeInTheDocument() // no cascade-0.6 run on synthetic-scan
+  })
+
+  test('tab buttons show one part at a time and keep it in the URL', async () => {
+    stubApi({
+      '/eval/dashboard': { body: v1 },
+      '/eval/dashboard?dataset=synthetic-scan': { body: scan },
+    })
+    renderRoute('/dashboard')
+
+    await screen.findByRole('table', { name: 'Runs' })
+    expect(screen.queryByRole('table', { name: 'Escalation and review rates per config' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Escalation and review' }))
+    expect(await screen.findByRole('table', { name: 'Escalation and review rates per config' })).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Runs' })).toBeNull()
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'tab-routing')
+
+    // Arrow keys move between parts (ARIA tabs), wrapping at the ends.
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Escalation and review' }), { key: 'ArrowRight' })
+    expect(await screen.findByRole('table', { name: /Per-field accuracy of each included config/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Per-field accuracy' })).toHaveFocus()
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Per-field accuracy' }), { key: 'End' })
+    expect(screen.getByRole('tab', { name: 'Across datasets' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Across datasets' }), { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+
+    // Switching dataset keeps the part on screen.
+    fireEvent.click(screen.getByRole('tab', { name: 'Calibration' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Dataset' }), { target: { value: 'synthetic-scan' } })
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Dataset' })).toHaveValue('synthetic-scan'))
+    expect(screen.getByRole('tab', { name: 'Calibration' })).toHaveAttribute('aria-selected', 'true')
   })
 
   test('an unknown dataset and an empty history each get a plain message', async () => {
